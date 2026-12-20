@@ -281,7 +281,7 @@
 <!-- ============ 英文歌跟唱 ============ -->
 <section class="view" id="view-songs">
   <h1 style="font-size:clamp(24px,4.5vw,34px)">英文歌</h1>
-  <p class="lead">播放方法很簡單：按影片下面紅色的<b>「▶ 在這裡播放整首」</b>，或直接點影片中間的播放鍵，<b>就在這頁直接播完整首</b>。歌詞貼一次到下面，<b>每一字、每一句都能按</b>，之後自動保存。
+  <p class="lead">播放方法很簡單：按影片下面紅色的<b>「▶ 在這裡播放整首」</b>，或直接點影片中間的播放鍵，<b>就在這頁直接播完整首</b>。歌詞貼一次到下面，<b>每一句自動附中文</b>，<b>點任一句＝原唱影片跳到那句播原調</b>（不是機器唸），之後自動保存。
   想馬上整篇逐字點讀，先去 <b>雜誌／小說閱讀</b>，打開就有完整文章。</p>
 
   <div id="songLesson"></div>
@@ -309,7 +309,7 @@
 
   <div class="section-head">
     <h2>貼歌詞</h2>
-    <p>把整首歌詞貼進來，一鍵產出逐句課程：每一句都能點字聽發音、慢速拆解，還會自動抓最常出現的單字出填空題。歌名跟上面精選歌一樣時，會自動附上整首原唱播放器。</p>
+    <p>把整首歌詞貼進來，<b>每一句自動附中文翻譯</b>，還能 KTV 跟唱：<b>點任一句歌詞，原唱影片就跳到那句播原調</b>。歌名跟上面精選歌一樣時自動附原唱；其他歌貼上原唱 YouTube 連結也可以。</p>
   </div>
   <div class="card paste-box">
     <h3 style="font-size:19px">貼歌詞</h3>
@@ -319,6 +319,8 @@
       <div><label for="pasteArtist">歌手（可不填）</label>
         <input type="text" id="pasteArtist" placeholder="例如：Glass Animals" maxlength="80"></div>
     </div>
+    <div style="margin-top:12px"><label for="pasteYt">原唱 YouTube 連結（選填，有貼才能點句跳原唱）</label>
+      <input type="url" id="pasteYt" placeholder="例如：https://www.youtube.com/watch?v=…" maxlength="200"></div>
     <label for="pasteLyrics" style="margin-top:12px">歌詞（一句一行最好）</label>
     <textarea id="pasteLyrics" placeholder="把整首英文歌詞貼在這裡，一句一行。&#10;貼完按下面的按鈕，整首會逐句拆好給你練。"></textarea>
     <div class="cta-row">
@@ -326,7 +328,7 @@
       <button class="btn" id="pasteDemoBtn">先看範例</button>
       <button class="btn ghost" id="pasteClearBtn">清除</button>
     </div>
-    <p class="small muted" style="margin:12px 0 0;font-weight:700">你貼的歌詞只存在這台裝置的瀏覽器裡，不會上傳，下次打開還在「我的歌」裡。</p>
+    <p class="small muted" style="margin:12px 0 0;font-weight:700">歌詞和中文翻譯存在這台裝置的瀏覽器裡，下次打開還在「我的歌」裡；翻譯時每一句會送到免費翻譯服務查詢中文。</p>
     <div class="saved-songs" id="savedSongs"></div>
   </div>
 
