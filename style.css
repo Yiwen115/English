@@ -4608,6 +4608,16 @@ html[data-theme="dark"] .bk-sent .tap-word.bk-target{background:#2A4470;color:#E
 .bk-done{padding:32px 26px;text-align:center;border-radius:20px}
 .bk-done .nd-big{font-size:24px;font-weight:800}
 .bk-done .native-controls{justify-content:center}
+.bk-scene-first{margin-top:20px}
+.bk-confirm{margin-top:22px;padding-top:14px;border-top:1px dashed var(--line);
+  color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.7}
+.bk-confirm b{color:var(--ink);font-weight:800}
+.bk-confirm-sent{display:block;font-size:13px}
+.q-scene-sent{font-size:clamp(22px,5vw,30px);font-weight:700;line-height:1.55;text-align:left}
+.q-scene-blank{color:var(--coral);letter-spacing:.08em}
+.px-types{grid-template-columns:repeat(2,1fr)}
+@media (min-width:640px){.px-types{grid-template-columns:repeat(4,1fr)}}
+.px-scene-sent{font-size:clamp(21px,5.2vw,27px);font-weight:700;line-height:1.55;margin-top:10px;text-align:left}
 @media (max-width:560px){
   .bk-stage{padding:20px 18px 0}
   .bk-nav{margin:24px -18px 0;padding:12px 18px}

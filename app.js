@@ -389,7 +389,8 @@ const MICRO=[
 ];
 
 const MODES=[
-{id:"mixed",icon:"◆",name:"範圍綜合練習",desc:"在你選的範圍內，混合英翻中、中翻英、聽音題"},
+{id:"scene",icon:"◆",name:"情境選字",desc:"看情境句選正確單字，先想畫面不看中文"},
+{id:"mixed",icon:"◆",name:"範圍綜合練習",desc:"以情境選字為主，混聽音與中英對譯"},
 {id:"theme",icon:"◆",name:"主題練習",desc:"專攻一個主題，例如溝通表達、大學與研究"},
 {id:"en2zh",icon:"EN→中",name:"英翻中",desc:"看英文，選中文意思"},
 {id:"zh2en",icon:"中→EN",name:"中翻英",desc:"看中文，選正確英文"},
@@ -609,7 +610,7 @@ function sample(a,n){return shuffle(a).slice(0,n);}
 let toastTimer=null;
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);}
-/* 發音：瀏覽器 TTS，點了才唸（不帶音檔，檔案數壓下來才能公開分享） */
+/* 發音：瀏覽器 TTS（不帶音檔）；單字頁翻到下一字／上一字、進課程時自動唸該字，其餘點了才唸 */
 function speakText(text,rate,onEnd){
   let done=false;
   const finish=()=>{if(done)return;done=true;if(onEnd)onEnd();};
@@ -1022,8 +1023,9 @@ $("deckStart").addEventListener("click",()=>{loadDeck();
   toast(IMM?"Loaded "+deck.length+" cards":"已載入 "+deck.length+" 張卡片");});
 
 /* ================= 練習設定 ================= */
-let selMode="mixed",selCount=10;
+let selMode="scene",selCount=10;
 const MODE_EN={
+ scene:["Scene → Word","Read the sentence, pick the word that fits"],
  mixed:["Mixed Practice","Word, meaning, listening and pictures — mixed"],
  theme:["Theme Practice","Practice one theme at a time"],
  en2zh:["Word → Meaning","See the word, pick the meaning"],
@@ -1103,6 +1105,22 @@ function setupPractice(mode,themeId){
 
 /* ================= 測驗引擎 ================= */
 let quiz=null;
+function sceneBlank(w){
+  if(!w.ex)return null;
+  const t=String(w.en||"").toLowerCase(),forms={};
+  [t,t+"s",t+"es",t+"ed",t+"d",t+"ing"].forEach(f=>forms[f]=1);
+  if(/e$/.test(t))forms[t.slice(0,-1)+"ing"]=1;
+  if(/y$/.test(t)){forms[t.slice(0,-1)+"ies"]=1;forms[t.slice(0,-1)+"ied"]=1;}
+  let hit=false;
+  const out=String(w.ex).split(/(\s+)/).map(part=>{
+    if(!part||/^\s+$/.test(part))return part;
+    const m=part.match(/^([^A-Za-zÀ-ÖØ-öø-ÿ]*)([A-Za-zÀ-ÖØ-öø-ÿ]+(?:['\u2019-][A-Za-zÀ-ÖØ-öø-ÿ]+)*)([^A-Za-zÀ-ÖØ-öø-ÿ]*)$/);
+    if(m&&forms[m[2].toLowerCase()]){hit=true;
+      return esc(m[1])+'<span class="q-scene-blank">＿＿＿＿</span>'+esc(m[3]);}
+    return esc(part);
+  }).join("");
+  return hit?out:null;
+}
 function makeWordQuestion(w,type){
   let distractPool=WORDS.filter(x=>x.key!==w.key);
   if(IMM&&(type==="listenPic"))distractPool=distractPool.filter(x=>pxHasRealIcon(x));
@@ -1135,7 +1153,13 @@ function makeWordQuestion(w,type){
       q.options=shuffle([w].concat(others)).map(x=>({label:x.en,correct:x.key===w.key,en:true}));}
     return q;
   }
-  if(type==="en2zh"){q.kind="這個英文是什麼意思？";q.main=w.en;q.sub=w.ipa+" · 諧音："+w.homo;q.audio=false;
+  if(type==="scene"){
+    const blanked=sceneBlank(w);
+    if(!blanked)return makeWordQuestion(w,"listenEn");
+    q.kind="看情境句，選正確單字";q.main="";q.sub="先想畫面，再選字";q.audio=false;
+    q.mainHtml='<div class="q-scene-sent">'+blanked+'</div>';
+    q.options=shuffle([w].concat(others)).map(x=>({label:x.en,correct:x.key===w.key,en:true}));}
+  else if(type==="en2zh"){q.kind="這個英文是什麼意思？";q.main=w.en;q.sub=w.ipa+" · 諧音："+w.homo;q.audio=false;
     q.options=shuffle([w].concat(others)).map(x=>({label:x.zh,correct:x.key===w.key}));}
   else if(type==="zh2en"){q.kind="這個中文的英文是？";q.main=w.zh;q.sub=w.pos;q.audio=false;
     q.options=shuffle([w].concat(others)).map(x=>({label:x.en,correct:x.key===w.key,en:true}));}
@@ -1163,11 +1187,12 @@ function buildQuestions(){
       if(allPic.length>=4)pool=allPic;}
   }
   const types=IMM?["en2zh","zh2en","listenZh","listenEn","listenPic","picWord"]
-    :["en2zh","zh2en","listenZh","listenEn"];
+    :["scene","scene","listenEn","en2zh","zh2en","listenZh"];
   const words=[];let bag=[];
   while(words.length<selCount){if(!bag.length)bag=shuffle(pool);words.push(bag.pop());}
   return words.map(w=>{
     let type=selMode;
+    if(IMM&&type==="scene")type="listenEn";
     if(type==="mixed"||type==="theme"||type==="mistakes"){
       type=types[Math.floor(Math.random()*types.length)];
       if(IMM&&(type==="listenPic"||type==="picWord")&&!pxHasRealIcon(w))
@@ -2059,13 +2084,15 @@ $("rootDetail").addEventListener("click",e=>{
   const backBtn=e.target.closest("[data-root-back]");
   if(backBtn){rootShowLevel(backBtn.dataset.rootBack);return;}
   const memberBtn=e.target.closest("[data-root-member]");
-  if(memberBtn){rootMemberIdx=parseInt(memberBtn.dataset.rootMember);rootShowLevel("member");return;}
+  if(memberBtn){rootMemberIdx=parseInt(memberBtn.dataset.rootMember);rootShowLevel("member");speakText(rootFam().words[rootMemberIdx][0],0.82);return;}
   if(e.target.closest("[data-root-member-prev]")&&rootMemberIdx>0){
     rootMemberIdx--;renderRootMember();renderRootNav();
-    window.scrollTo({top:0,behavior:"instant"});return;}
+    window.scrollTo({top:0,behavior:"instant"});
+    speakText(rootFam().words[rootMemberIdx][0],0.82);return;}
   if(e.target.closest("[data-root-member-next]")&&rootMemberIdx<rootFam().words.length-1){
     rootMemberIdx++;renderRootMember();renderRootNav();
-    window.scrollTo({top:0,behavior:"instant"});return;}
+    window.scrollTo({top:0,behavior:"instant"});
+    speakText(rootFam().words[rootMemberIdx][0],0.82);return;}
   const wb=e.target.closest("[data-root-word]");
   if(wb){const known=wordByKey[wb.dataset.rootWord];
     if(known)playWord(known);else speakText(wb.dataset.rootWord);return;}
@@ -8489,6 +8516,8 @@ function libOpenWord(key,keys,backLevel){
   libWordCtx={keys:keys.slice(),idx:idx<0?0:idx,backLevel:backLevel,
     rootFam:(libWordCtx&&libWordCtx.backLevel==="root")?libWordCtx.rootFam:null};
   libShowLevel("word");
+  const aw=libFindWord(libWordCtx.keys[libWordCtx.idx]);
+  if(aw)playWord(aw);
 }
 function libWordEntry(w){
   const ctx=libWordCtx||{keys:[w.key],idx:0,backLevel:"words"};
@@ -9047,11 +9076,13 @@ $("view-library").addEventListener("click",e=>{
   }
   if(e.target.closest("[data-lib-word-prev]")&&libWordCtx&&libWordCtx.idx>0){
     libWordCtx.idx--;renderLibWordDetail();renderLibNav();
-    window.scrollTo({top:0,behavior:"instant"});return;
+    window.scrollTo({top:0,behavior:"instant"});
+    playWord(libFindWord(libWordCtx.keys[libWordCtx.idx]));return;
   }
   if(e.target.closest("[data-lib-word-next]")&&libWordCtx&&libWordCtx.idx<libWordCtx.keys.length-1){
     libWordCtx.idx++;renderLibWordDetail();renderLibNav();
-    window.scrollTo({top:0,behavior:"instant"});return;
+    window.scrollTo({top:0,behavior:"instant"});
+    playWord(libFindWord(libWordCtx.keys[libWordCtx.idx]));return;
   }
   const topicBtn=e.target.closest("[data-topic-id]");
   if(topicBtn){libTopic=topicBtn.dataset.topicId;libShowLevel("topicWords");return;}
@@ -14704,6 +14735,8 @@ function bkStart(day,part){
   st.last={day:day,part:part,idx:bkIdx};save();
   bkRender();
   window.scrollTo({top:0});
+  var cw=ws[bkIdx];
+  if(cw&&typeof speakText==="function")speakText(cw.en,0.82);
 }
 function bkRender(){
   var root=document.getElementById("toeicDayRoot");if(!root)return;
@@ -14718,10 +14751,12 @@ function bkRender(){
     +' · 第 '+(bkPart+1)+' 課</span><span class="bk-top-pos">'+(bkIdx+1)+' / '+ws.length+'</span></div>'
     +'<div class="bar bk-bar"><i style="width:'+((bkIdx+1)/ws.length*100)+'%"></i></div>'
     +(photo?'<div class="bk-photo"><img src="'+photo+'" alt="'+esc(w.en)+'"></div>':"")
+    +(sent.ex?'<div class="bk-scene bk-scene-first"><div class="bk-scene-label">情境句 · 先看畫面猜</div>'
+      +'<p class="bk-sent">'+bkTapSentence(sent.ex,w.en)+'</p>'
+      +'<div class="audio-row bk-sent-btns">'+sentenceBtns(sent.ex,"聽整句",true)+'</div></div>':"")
     +'<div class="bk-wordrow"><div class="bk-word-en'+(w.en.length>14?" long":"")+'">'+esc(w.en)+'</div>'
     +'<button class="bk-word-spk" data-say-text="'+esc(w.en)+'" aria-label="聽單字 '+esc(w.en)+'" title="點一下聽發音"></button></div>'
-    +'<div class="bk-meta">'+(w.ipa?'<span class="bk-ipa">'+esc(w.ipa)+'</span><span class="bk-dot">·</span>':"")
-    +'<b class="bk-zh-txt">'+esc(w.zh)+'</b>'
+    +'<div class="bk-meta">'+(w.ipa?'<span class="bk-ipa">'+esc(w.ipa)+'</span>':"")
     +(w.pos?'<span class="bk-dot">·</span><span class="bk-pos-txt">'+esc(w.pos)+'</span>':"")+'</div>'
     +'<div class="bk-split">'+splitParts.map(function(part,j){
         return '<span class="bk-syl"><span class="s-en">'+esc(part)+'</span>'
@@ -14729,10 +14764,8 @@ function bkRender(){
       }).join("")+'</div>'
     +(w.pun?'<p class="bk-pun">'+punDisplayHtml(w.en,w.pun)+'</p>':"")
     +(w.rel?'<div class="bk-rel">'+esc(w.rel)+'</div>':"")
-    +(sent.ex?'<div class="bk-scene"><div class="bk-scene-label">情境句</div>'
-      +'<p class="bk-sent">'+bkTapSentence(sent.ex,w.en)+'</p>'
-      +(sent.exZh?'<div class="bk-sent-zh">'+esc(sent.exZh)+'</div>':"")
-      +'<div class="audio-row bk-sent-btns">'+sentenceBtns(sent.ex,"聽整句",true)+'</div></div>':"")
+    +'<div class="bk-confirm">確認意思：<b>'+esc(w.zh)+'</b>'
+    +(sent.exZh?'<span class="bk-confirm-sent">'+esc(sent.exZh)+'</span>':"")+'</div>'
     +'<div class="bk-nav">'
     +'<button class="btn bk-prev" data-bk-prev '+(bkIdx===0?"disabled":"")+'>← 上一字</button>'
     +'<button class="btn primary bk-next" data-bk-next>'+(bkIdx<ws.length-1?"下一字 →":"完成這一課 ✓")+'</button>'
@@ -14807,17 +14840,23 @@ document.addEventListener("click",function(e){
   }
   if(e.target.closest("[data-bk-prev]")){
     if(bkIdx>0){bkIdx--;var st=bkState();st.pos[bkKey(bkDay,bkPart)]=bkIdx;
-      st.last={day:bkDay,part:bkPart,idx:bkIdx};save();bkRender();}
+      st.last={day:bkDay,part:bkPart,idx:bkIdx};save();bkRender();
+      var pw=bkWords(bkDay,bkPart)[bkIdx];
+      if(pw&&typeof speakText==="function")speakText(pw.en,0.82);}
     return;
   }
   if(e.target.closest("[data-bk-next]")){
     var ws=bkWords(bkDay,bkPart),w=ws[bkIdx],st2=bkState();
     if(w)markLearnedToday(String(w.en).toLowerCase());
-    if(typeof stopPronunciation==="function")stopPronunciation();
     if(bkIdx<ws.length-1){
       bkIdx++;st2.pos[bkKey(bkDay,bkPart)]=bkIdx;
       st2.last={day:bkDay,part:bkPart,idx:bkIdx};save();bkRender();
-    }else bkFinish();
+      var nw=ws[bkIdx];
+      if(nw&&typeof speakText==="function")speakText(nw.en,0.82);
+    }else{
+      if(typeof stopPronunciation==="function")stopPronunciation();
+      bkFinish();
+    }
   }
 });
 })();
@@ -14963,6 +15002,7 @@ var SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
   +'<path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/>'
   +'<path d="M14.5 9.2a4 4 0 0 1 0 5.6"/><path d="M17 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>';
 var TYPES={
+  scene:{name:"情境選字",ico:"◐",sub:"看情境句，選單字"},
   en2zh:{name:"看英選中",ico:"Aa",sub:"看到英文，選中文"},
   listen:{name:"聽音選字",ico:"♪",sub:"聽發音，選英文"},
   zh2en:{name:"看中選英",ico:"中→Aa",sub:"看到中文，選英文"}
@@ -14974,7 +15014,7 @@ function defaultDay(){
   }catch(e){}
   return 1;
 }
-var px={day:defaultDay(),type:"en2zh",count:10,qs:[],idx:0,correct:0,wrong:[],answered:false};
+var px={day:defaultDay(),type:"scene",count:10,qs:[],idx:0,correct:0,wrong:[],answered:false};
 
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){
   var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
@@ -15019,8 +15059,29 @@ function renderSetup(){
   window.scrollTo({top:0});
 }
 
+function pxSceneBlank(w){
+  var k=String(w.en||"").toLowerCase();
+  var ex=(typeof BK_EX!=="undefined"&&BK_EX[k])?BK_EX[k][0]:(w.ex||"");
+  if(!ex)return null;
+  var forms={};[k,k+"s",k+"es",k+"ed",k+"d",k+"ing"].forEach(function(f){forms[f]=1;});
+  if(/e$/.test(k))forms[k.slice(0,-1)+"ing"]=1;
+  if(/y$/.test(k)){forms[k.slice(0,-1)+"ies"]=1;forms[k.slice(0,-1)+"ied"]=1;}
+  var hit=false;
+  var out=String(ex).split(/(\s+)/).map(function(part){
+    if(!part||/^\s+$/.test(part))return part;
+    var m=part.match(/^([^A-Za-zÀ-ÖØ-öø-ÿ]*)([A-Za-zÀ-ÖØ-öø-ÿ]+(?:['\u2019-][A-Za-zÀ-ÖØ-öø-ÿ]+)*)([^A-Za-zÀ-ÖØ-öø-ÿ]*)$/);
+    if(m&&forms[m[2].toLowerCase()]){hit=true;
+      return escH(m[1])+'<span class="q-scene-blank">＿＿＿＿</span>'+escH(m[3]);}
+    return escH(part);
+  }).join("");
+  return hit?out:null;
+}
 function buildQuiz(){
   var ws=dayWords(px.day);
+  if(px.type==="scene"){
+    var sceneWs=ws.filter(function(w){return pxSceneBlank(w);});
+    if(sceneWs.length>=4)ws=sceneWs;
+  }
   var picked=shuffle(ws);
   if(px.count>0)picked=picked.slice(0,Math.min(px.count,ws.length));
   px.qs=picked.map(function(w){
@@ -15038,7 +15099,11 @@ function renderQuestion(){
   var q=px.qs[px.idx],w=q.w,themes=window.__bookDay.themes||[];
   px.answered=false;
   var prompt="";
-  if(px.type==="en2zh"){
+  if(px.type==="scene"){
+    prompt='<div class="px-kind">看情境句，選正確單字</div>'
+      +'<div class="px-scene-sent">'+(pxSceneBlank(w)||escH(w.en))+'</div>'
+      +'<div class="px-homo">先想畫面，再選字</div>';
+  }else if(px.type==="en2zh"){
     prompt='<div class="px-kind">這個英文是什麼意思？</div>'
       +'<div class="px-main">'+escH(w.en)+'</div>'
       +'<div class="px-homo">'+escH(String(w.homo||"").replace(/-/g,"－"))+'</div>';
