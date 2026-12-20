@@ -9004,7 +9004,7 @@ function renderLibWordDetail(){
           ?'<div class="wd-photo"><img src="'+(nativePhotoFor(w)||nativeScenePhotoFor(w)).src+'" alt="'+esc(w.en)+'"></div>':"")
         +(w.ipa?'<div class="wd-ipa">'+esc(w.ipa)+'</div>':""))
     +libWordBodyHtml(w)
-    +relatedHtml(w)
+    +(window.__usageHtml?window.__usageHtml(w,{lib:true}):relatedHtml(w))
     +'<div class="prev-next">'
     +'<button class="btn" data-lib-word-prev '+(prevW?"":"disabled")+'>'+(IMM?"← Prev":"← 上一字")+(prevW?' <span class="en">'+esc(prevW.en)+'</span>':"")+'</button>'
     +'<span class="pos">'+(libWordCtx.idx+1)+' / '+libWordCtx.keys.length+'</span>'
@@ -14684,10 +14684,10 @@ function renderDay(root){
                 +'</span><span class="s-homo">'+esc((w.homo.split(/[－-]/)[j])||"·")+'</span></span>';
             }).join("")+'</div>'
           +(w.pun?'<p class="native-pun">'+punDisplayHtml(w.en,w.pun)+'</p>':"")
-          +(w.rel?'<div class="td-rel"><span class="lbl">同義／衍生</span> '+esc(w.rel)+'</div>':"")
           +(w.ex?'<div class="lib-ex"><span class="en">'+tapWords(w.ex)+'</span>'
               +(w.exZh?'<div class="ex-zh">'+esc(w.exZh)+'</div>':"")+'</div>'
               +'<div class="audio-row">'+sentenceBtns(w.ex,"聽整句",true)+'</div>':"")
+          +(window.__usageHtml?window.__usageHtml(w,{ex:w.ex}):"")
           +'</div>';
       }
       return html+'</div>';
@@ -15133,9 +15133,9 @@ function bkRender(){
           +'<span class="s-homo">'+esc(homoParts[j]||"·")+'</span></span>';
       }).join("")+'</div>'
     +(w.pun?'<p class="bk-pun">'+punDisplayHtml(w.en,w.pun)+'</p>':"")
-    +(w.rel?'<div class="bk-rel">'+esc(w.rel)+'</div>':"")
     +'<div class="bk-confirm">確認意思：<b>'+esc(w.zh)+'</b>'
     +(sent.exZh?'<span class="bk-confirm-sent">'+esc(sent.exZh)+'</span>':"")+'</div>'
+    +(window.__usageHtml?window.__usageHtml(w,{ex:sent.ex}):"")
     +'<div class="bk-nav">'
     +'<button class="btn bk-prev" data-bk-prev '+(bkIdx===0?"disabled":"")+'>← 上一字</button>'
     +'<button class="btn primary bk-next" data-bk-next>'+(bkIdx<ws.length-1?"下一字 →":"完成這一課 ✓")+'</button>'
@@ -16206,4 +16206,1613 @@ if(top)top.addEventListener("click",function(){
 document.addEventListener("click",function(e){
   if(e.target.closest(".layer-back")&&typeof showView==="function")showView("landing");
 });
+})();
+
+
+/* ===== 相關用法產生器 =====
+   每個單字（Day 課程＋分級單字庫）都產生三區，永遠不空：
+   1 常見搭配詞組：手寫常用搭配優先，其次例句裡的真實搭配，再用詞性句型補齊
+   2 詞性變化／家族：詞根家族＋字庫裡真的存在的衍生字＋規則變化（複數／過去式／-ing…）
+   3 相似／易混詞：經典易混對＋同義／反義＋拼字相似字（附中文看差別）
+   點詞組＝聽發音；點單字＝跳到那個字的詳情並自動唸（字庫外則只唸）。 */
+(function(){
+"use strict";
+function escU(s){return (typeof esc==="function")?esc(s):String(s==null?"":s)
+  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function libAll(){return (typeof LIB_ALL!=="undefined")?LIB_ALL:{};}
+function isImm(){return (typeof IMM!=="undefined")&&IMM;}
+
+/* ---- 手寫常見搭配（多益／日常高頻字）：phrase|中文;phrase|中文 ---- */
+var COLLOC={
+apply:"apply for a job|應徵工作;apply for a position|申請職位;apply online|線上申請",
+application:"job application|求職申請;application form|申請表;submit an application|送出申請",
+interview:"job interview|工作面試;have an interview|參加面試;interview questions|面試問題",
+hire:"hire new staff|雇用新員工;get hired|被錄取;hiring process|招募流程",
+resume:"send your résumé|寄出履歷;update your résumé|更新履歷",
+"résumé":"send your résumé|寄出履歷;update your résumé|更新履歷",
+candidate:"job candidate|求職候選人;qualified candidate|合格候選人",
+position:"open position|職缺;apply for the position|申請這個職位;full-time position|全職職位",
+opening:"job opening|職缺;opening hours|營業時間",
+vacancy:"job vacancy|職缺;fill a vacancy|補上職缺",
+salary:"monthly salary|月薪;annual salary|年薪;salary increase|加薪",
+wage:"minimum wage|基本工資;hourly wage|時薪",
+employee:"new employee|新員工;full-time employee|全職員工",
+employer:"future employer|未來雇主",
+staff:"staff member|員工;office staff|辦公室員工",
+manager:"general manager|總經理;project manager|專案經理",
+department:"sales department|業務部門;human resources department|人資部門",
+company:"insurance company|保險公司;company policy|公司規定",
+office:"head office|總公司;office hours|辦公時間;out of office|不在辦公室",
+meeting:"have a meeting|開會;schedule a meeting|安排會議;meeting room|會議室",
+schedule:"tight schedule|行程很滿;ahead of schedule|提前;on schedule|準時照行程",
+deadline:"meet the deadline|趕上截止日;miss the deadline|錯過截止日;deadline is Friday|週五截止",
+appointment:"make an appointment|預約;schedule an appointment|安排約診／約見",
+email:"send an email|寄電子郵件;reply to an email|回覆郵件;email address|電子郵件地址",
+message:"leave a message|留言;send a message|傳訊息",
+report:"annual report|年度報告;submit a report|交報告",
+document:"official document|正式文件;required documents|所需文件",
+form:"application form|申請表;fill out a form|填表",
+policy:"company policy|公司規定;insurance policy|保險保單",
+regulation:"safety regulations|安全規定;follow the regulations|遵守規定",
+rule:"follow the rules|遵守規則;break the rules|違反規則",
+comply:"comply with the rules|遵守規定;comply with the law|遵守法律",
+adhere:"adhere to the schedule|遵守行程;adhere to the rules|遵守規則",
+refrain:"refrain from smoking|請勿吸菸;refrain from talking|請勿交談",
+permission:"ask for permission|請求許可;without permission|未經許可",
+approval:"get approval|得到核准;pending approval|等待核准",
+approve:"approve the plan|核准計畫;approve a request|核准申請",
+require:"require experience|需要經驗;as required|依規定",
+requirement:"job requirements|工作要求;meet the requirements|符合要求",
+experience:"work experience|工作經驗;years of experience|多年經驗",
+skill:"communication skills|溝通技巧;computer skills|電腦技能",
+training:"training program|培訓課程;on-the-job training|在職訓練",
+customer:"customer service|客服;regular customer|常客",
+client:"new client|新客戶;client meeting|客戶會議",
+service:"customer service|客服;delivery service|配送服務;out of service|故障停用",
+product:"new product|新產品;product launch|產品上市",
+price:"reasonable price|合理價格;price increase|漲價",
+discount:"get a discount|拿到折扣;20% discount|八折",
+offer:"special offer|特惠;job offer|錄取通知;make an offer|出價",
+purchase:"make a purchase|購買;purchase order|採購訂單",
+order:"place an order|下訂單;in order|井然有序;out of order|故障",
+delivery:"fast delivery|快速配送;delivery date|交貨日期",
+package:"send a package|寄包裹;package arrived|包裹到了",
+account:"bank account|銀行帳戶;open an account|開戶",
+payment:"make a payment|付款;monthly payment|每月付款",
+bill:"pay the bill|付帳單;electricity bill|電費帳單",
+charge:"free of charge|免費;service charge|服務費;in charge of|負責",
+fee:"annual fee|年費;late fee|逾期費",
+cost:"total cost|總成本;cut costs|削減成本;at no cost|免費",
+budget:"within budget|在預算內;over budget|超出預算",
+profit:"make a profit|獲利;net profit|淨利",
+tax:"income tax|所得稅;pay taxes|繳稅",
+refund:"get a refund|拿到退款;full refund|全額退款",
+receipt:"keep the receipt|保留收據",
+invoice:"send an invoice|寄發票／請款單;pay the invoice|付請款單",
+contract:"sign a contract|簽合約;contract expires|合約到期",
+agreement:"reach an agreement|達成協議;sign an agreement|簽協議",
+attend:"attend a meeting|出席會議;attend school|上學",
+participate:"participate in the event|參加活動",
+available:"available online|可線上取得;not available|無法提供;available now|現在有空／有貨",
+responsible:"responsible for the project|負責這個專案",
+responsibility:"take responsibility|負起責任;main responsibility|主要職責",
+interested:"interested in music|對音樂有興趣",
+interesting:"interesting story|有趣的故事",
+excited:"excited about the trip|對旅行很興奮",
+exciting:"exciting news|令人興奮的消息",
+tired:"feel tired|覺得累;get tired|變累",
+tiring:"tiring day|累人的一天",
+busy:"busy schedule|行程很忙;busy with work|忙於工作",
+important:"important decision|重要決定;very important|非常重要",
+necessary:"if necessary|如果需要的話;necessary skills|必要技能",
+possible:"as soon as possible|盡快;if possible|如果可以的話",
+convenient:"convenient location|地點方便;convenient time|方便的時間",
+comfortable:"comfortable seat|舒服的座位;feel comfortable|覺得自在",
+popular:"popular with students|受學生歡迎;very popular|非常受歡迎",
+famous:"famous for its food|以食物聞名",
+different:"different from others|和別人不一樣;completely different|完全不同",
+similar:"similar to mine|和我的很像",
+same:"the same as before|和以前一樣;at the same time|同時",
+increase:"increase in price|價格上漲;increase sales|增加銷量",
+decrease:"decrease in number|數量減少",
+reduce:"reduce costs|降低成本;reduce stress|減輕壓力",
+improve:"improve your English|提升英文;improve quality|改善品質",
+develop:"develop skills|培養技能;develop a product|開發產品",
+provide:"provide information|提供資訊;provide service|提供服務",
+support:"customer support|客戶支援;support the team|支持團隊",
+receive:"receive a letter|收到信;receive payment|收到付款",
+send:"send an email|寄郵件;send a message|傳訊息",
+submit:"submit an application|送出申請;submit a report|交報告",
+confirm:"confirm your booking|確認預訂;confirm the date|確認日期",
+cancel:"cancel the meeting|取消會議;cancel an order|取消訂單",
+postpone:"postpone the meeting|延後會議",
+delay:"flight delay|班機延誤;without delay|立刻、毫不耽擱",
+arrive:"arrive at the airport|抵達機場;arrive on time|準時到",
+depart:"depart from Taipei|從台北出發",
+flight:"direct flight|直飛航班;flight number|航班號碼",
+ticket:"buy a ticket|買票;round-trip ticket|來回票",
+hotel:"book a hotel|訂飯店;hotel room|飯店房間",
+reservation:"make a reservation|預訂;reservation number|訂位編號",
+book:"book a table|訂位;book a flight|訂機票",
+travel:"travel abroad|出國旅行;business travel|出差",
+trip:"business trip|出差;take a trip|去旅行",
+visit:"visit a museum|參觀博物館;pay a visit|拜訪",
+tour:"guided tour|導覽行程;city tour|城市觀光",
+traffic:"heavy traffic|交通壅塞;traffic jam|塞車",
+weather:"bad weather|壞天氣;weather forecast|天氣預報",
+forecast:"weather forecast|天氣預報;sales forecast|銷售預測",
+environment:"work environment|工作環境;protect the environment|保護環境",
+energy:"save energy|節約能源;solar energy|太陽能",
+health:"good health|身體健康;health insurance|健康保險",
+exercise:"do exercise|運動;regular exercise|規律運動",
+diet:"healthy diet|健康飲食;go on a diet|節食",
+decision:"make a decision|做決定;final decision|最終決定",
+choice:"make a choice|做選擇;have no choice|別無選擇",
+problem:"solve a problem|解決問題;no problem|沒問題",
+solution:"find a solution|找到解決方法",
+question:"ask a question|問問題;answer the question|回答問題",
+answer:"correct answer|正確答案;answer the phone|接電話",
+information:"more information|更多資訊;contact information|聯絡資訊",
+advice:"give advice|給建議;take my advice|聽我的建議",
+suggestion:"make a suggestion|提出建議",
+recommend:"recommend a restaurant|推薦餐廳;highly recommend|強力推薦",
+research:"do research|做研究;research results|研究結果",
+result:"test results|測驗結果;as a result|因此",
+effect:"side effect|副作用;have an effect on|對…有影響",
+affect:"affect your health|影響健康",
+cause:"cause damage|造成損壞;main cause|主要原因",
+reason:"main reason|主要原因;for this reason|因此",
+purpose:"main purpose|主要目的;on purpose|故意",
+opportunity:"job opportunity|工作機會;great opportunity|大好機會",
+chance:"have a chance|有機會;by chance|偶然",
+success:"great success|大成功;key to success|成功關鍵",
+successful:"successful business|成功的事業",
+fail:"fail the exam|考試不及格",
+effort:"make an effort|努力;best effort|盡最大努力",
+goal:"set a goal|設定目標;reach a goal|達成目標",
+plan:"make a plan|制定計畫;travel plan|旅行計畫",
+project:"start a project|開始專案;project manager|專案經理",
+task:"complete a task|完成任務;daily tasks|日常任務",
+work:"go to work|去上班;hard work|努力工作;work experience|工作經驗",
+job:"apply for a job|應徵工作;full-time job|全職工作;lose a job|失業",
+career:"career path|職涯道路;change careers|轉行",
+education:"higher education|高等教育;education system|教育制度",
+degree:"university degree|大學學位;master's degree|碩士學位",
+graduate:"graduate from university|大學畢業",
+student:"college student|大學生;exchange student|交換學生",
+teacher:"English teacher|英文老師",
+school:"go to school|上學;elementary school|國小",
+university:"go to university|上大學",
+library:"school library|學校圖書館",
+computer:"computer skills|電腦技能;turn on the computer|開電腦",
+internet:"on the internet|在網路上;internet access|網路連線",
+website:"official website|官方網站;visit a website|瀏覽網站",
+online:"online shopping|網路購物;online class|線上課程",
+download:"download a file|下載檔案;download an app|下載應用程式",
+file:"attach a file|附加檔案;save a file|存檔",
+data:"personal data|個人資料;collect data|蒐集資料",
+system:"computer system|電腦系統;education system|教育制度",
+technology:"modern technology|現代科技",
+machine:"washing machine|洗衣機;vending machine|自動販賣機",
+equipment:"office equipment|辦公設備;safety equipment|安全設備",
+safety:"safety rules|安全規則;for safety|為了安全",
+dangerous:"dangerous situation|危險情況",
+careful:"be careful|小心;careful with money|用錢謹慎",
+attention:"pay attention|注意;attract attention|吸引注意",
+focus:"focus on your work|專心工作",
+concentrate:"concentrate on studying|專心讀書",
+remember:"remember to call|記得打電話",
+forget:"forget your password|忘記密碼;don't forget|別忘了",
+learn:"learn English|學英文;learn from mistakes|從錯誤中學習",
+study:"study hard|用功讀書;study abroad|出國留學",
+practice:"practice speaking|練習口說;daily practice|每日練習",
+language:"foreign language|外語;language skills|語言能力",
+word:"new word|新單字;in other words|換句話說",
+sentence:"make a sentence|造句;complete sentence|完整句子",
+meaning:"word meaning|字義;the meaning of life|生命的意義",
+pronunciation:"correct pronunciation|正確發音",
+listen:"listen to music|聽音樂;listen carefully|仔細聽",
+speak:"speak English|說英文;speak slowly|慢慢說",
+talk:"talk to a friend|和朋友聊天;talk about work|談工作",
+tell:"tell a story|講故事;tell the truth|說實話",
+say:"say hello|打招呼;say sorry|道歉",
+ask:"ask a question|問問題;ask for help|請求幫忙",
+help:"ask for help|請求幫忙;help each other|互相幫忙",
+thank:"thank you very much|非常感謝",
+welcome:"welcome to Taiwan|歡迎來台灣;you're welcome|不客氣",
+sorry:"I'm sorry|對不起;say sorry|道歉",
+please:"please wait|請等一下",
+happy:"happy birthday|生日快樂;feel happy|覺得開心",
+sad:"feel sad|覺得難過",
+angry:"get angry|生氣;angry with me|對我生氣",
+worried:"worried about the exam|擔心考試",
+afraid:"afraid of dogs|怕狗",
+proud:"proud of you|以你為榮",
+surprised:"surprised at the news|對消息感到驚訝",
+surprising:"surprising news|令人驚訝的消息",
+bored:"feel bored|覺得無聊",
+boring:"boring movie|無聊的電影",
+delicious:"delicious food|美味的食物",
+hungry:"feel hungry|覺得餓",
+thirsty:"feel thirsty|覺得渴",
+healthy:"healthy food|健康食物;stay healthy|保持健康",
+strong:"strong wind|強風;strong coffee|濃咖啡",
+weak:"weak point|弱點",
+easy:"easy to use|容易使用;take it easy|放輕鬆",
+difficult:"difficult question|難題;find it difficult|覺得困難",
+hard:"work hard|努力工作;hard to say|很難說",
+simple:"simple question|簡單的問題;keep it simple|保持簡單",
+free:"free time|空閒時間;for free|免費;feel free to ask|儘管問",
+full:"full of people|滿是人;full-time job|全職工作",
+empty:"empty room|空房間;empty bottle|空瓶子",
+open:"open the door|開門;open 24 hours|24 小時營業",
+close:"close the door|關門;close to school|離學校近",
+start:"start a business|創業;start over|重新開始",
+begin:"begin to learn|開始學習",
+finish:"finish your homework|寫完功課;finish work|下班",
+complete:"complete a task|完成任務;complete the form|填完表格",
+prepare:"prepare for the exam|準備考試;prepare a meal|準備餐點",
+ready:"get ready|做好準備;ready to go|準備出發",
+wait:"wait for the bus|等公車;wait a minute|等一下",
+stay:"stay home|待在家;stay healthy|保持健康",
+leave:"leave home|離家;leave a message|留言",
+return:"return home|回家;return a book|還書",
+bring:"bring your passport|帶護照",
+take:"take a photo|拍照;take a break|休息一下;take care|保重",
+get:"get up early|早起;get a job|找到工作;get ready|做好準備",
+make:"make a decision|做決定;make money|賺錢;make friends|交朋友",
+do:"do homework|寫功課;do exercise|運動;do your best|盡力",
+have:"have breakfast|吃早餐;have a meeting|開會;have fun|玩得開心",
+go:"go shopping|去購物;go to school|上學;go abroad|出國",
+come:"come home|回家;come from Taiwan|來自台灣",
+see:"see a doctor|看醫生;see you later|待會見",
+look:"look at the picture|看圖片;look for a job|找工作;look like rain|看起來要下雨",
+watch:"watch TV|看電視;watch a movie|看電影",
+read:"read a book|讀書;read aloud|朗讀",
+write:"write an email|寫郵件;write down|寫下來",
+buy:"buy a ticket|買票;buy online|線上購買",
+sell:"sell products|賣產品;sell out|賣完",
+pay:"pay the bill|付帳單;pay attention|注意;pay by card|刷卡付",
+spend:"spend money|花錢;spend time|花時間",
+save:"save money|存錢;save time|省時間;save energy|節約能源",
+earn:"earn money|賺錢;earn a living|謀生",
+win:"win a prize|得獎;win the game|贏得比賽",
+lose:"lose weight|減重;lose a job|失業;lose your way|迷路",
+meet:"meet a friend|見朋友;meet the deadline|趕上截止日;nice to meet you|很高興認識你",
+join:"join a club|加入社團;join us|加入我們",
+share:"share a room|共用房間;share ideas|分享想法",
+agree:"agree with you|同意你",
+disagree:"disagree with the plan|不同意這個計畫",
+believe:"believe in yourself|相信自己",
+think:"think about it|想一想;think of a way|想個方法",
+know:"know the answer|知道答案;get to know|認識",
+understand:"understand English|懂英文;hard to understand|難以理解",
+explain:"explain the rule|解釋規則",
+describe:"describe the picture|描述圖片",
+introduce:"introduce yourself|自我介紹",
+invite:"invite friends|邀請朋友",
+accept:"accept the offer|接受邀約;accept an invitation|接受邀請",
+refuse:"refuse to help|拒絕幫忙",
+allow:"allow smoking|允許吸菸;not allowed|不允許",
+prevent:"prevent accidents|預防事故",
+protect:"protect the environment|保護環境",
+avoid:"avoid mistakes|避免犯錯",
+enjoy:"enjoy the trip|享受旅行;enjoy music|喜歡音樂",
+prefer:"prefer tea to coffee|比起咖啡更喜歡茶",
+hope:"hope to see you|希望見到你;I hope so|希望如此",
+wish:"wish you luck|祝你好運;best wishes|最美好的祝福",
+need:"need help|需要幫忙;need to rest|需要休息",
+want:"want to go|想去;want some water|想要一些水",
+like:"like music|喜歡音樂;look like|看起來像",
+love:"love music|熱愛音樂;fall in love|墜入愛河",
+hate:"hate waiting|討厭等待",
+try:"try your best|盡力;try again|再試一次;have a try|試試看",
+use:"use a computer|用電腦;in use|使用中",
+check:"check the time|看時間;check in|辦理入住／報到;check out|退房／結帳",
+change:"change your mind|改變主意;make a change|做出改變",
+move:"move to a new house|搬新家;move forward|向前進",
+grow:"grow up|長大;grow vegetables|種菜",
+build:"build a house|蓋房子;build a team|建立團隊",
+create:"create a website|建立網站",
+design:"design a logo|設計標誌",
+produce:"produce goods|生產商品",
+manage:"manage a team|管理團隊;manage time|管理時間",
+lead:"lead a team|帶領團隊;lead to success|通往成功",
+control:"control costs|控制成本;remote control|遙控器",
+handle:"handle a problem|處理問題",
+deal:"deal with customers|應付客戶;a good deal|划算的交易",
+serve:"serve customers|服務顧客",
+greet:"greet guests|迎接客人",
+present:"give a presentation|做簡報;at present|目前",
+presentation:"give a presentation|做簡報",
+discuss:"discuss the plan|討論計畫",
+negotiate:"negotiate the price|議價",
+sign:"sign a contract|簽合約;sign up|報名註冊",
+register:"register online|線上註冊;register for a course|報名課程",
+reserve:"reserve a table|訂位",
+announce:"announce the results|公布結果",
+publish:"publish a book|出版書",
+advertise:"advertise a product|宣傳產品",
+promote:"promote a product|推廣產品;get promoted|升職",
+launch:"launch a product|推出產品",
+release:"release a new product|發布新產品",
+update:"update your résumé|更新履歷;software update|軟體更新",
+install:"install an app|安裝應用程式",
+repair:"repair a car|修車;under repair|維修中",
+replace:"replace the battery|換電池",
+damage:"cause damage|造成損壞;damaged goods|損壞的貨品",
+quality:"high quality|高品質;quality control|品質管制",
+quantity:"large quantity|大量",
+amount:"large amount of money|大筆錢;total amount|總額",
+total:"total cost|總成本;in total|總共",
+average:"on average|平均而言;average price|平均價格",
+rate:"exchange rate|匯率;interest rate|利率",
+percent:"50 percent|百分之五十",
+level:"high level|高水準;next level|下一級",
+standard:"high standard|高標準;standard procedure|標準程序",
+procedure:"follow the procedure|照程序走",
+process:"long process|漫長過程;in the process|進行中",
+step:"step by step|一步一步;next step|下一步",
+method:"teaching method|教學方法;payment method|付款方式",
+way:"the best way|最好的方法;on the way|在路上;by the way|順便一提",
+manner:"good manners|有禮貌",
+behavior:"good behavior|好行為",
+habit:"good habit|好習慣;eating habits|飲食習慣",
+custom:"local custom|當地習俗",
+culture:"different culture|不同文化",
+society:"modern society|現代社會",
+government:"local government|地方政府",
+public:"public transport|大眾運輸;in public|在公開場合",
+private:"private school|私立學校;private information|私人資訊",
+personal:"personal information|個人資訊;personal experience|個人經驗",
+general:"in general|一般而言;general manager|總經理",
+special:"special offer|特惠;special event|特別活動",
+regular:"regular customer|常客;regular exercise|規律運動",
+normal:"normal life|正常生活",
+usual:"as usual|照常",
+common:"common mistake|常見錯誤;in common|共同點",
+rare:"rare chance|難得機會",
+certain:"make certain|確定;certain amount|一定數量",
+sure:"make sure|確保;I'm sure|我確定",
+clear:"clear answer|清楚的答案;make it clear|說清楚",
+obvious:"obvious mistake|明顯的錯誤",
+serious:"serious problem|嚴重的問題;take it seriously|認真看待",
+severe:"severe weather|惡劣天氣;severe punishment|嚴厲處罰",
+strict:"strict rules|嚴格的規定",
+flexible:"flexible schedule|彈性行程",
+recent:"recent news|最近的新聞;in recent years|近年來",
+current:"current job|目前的工作;current situation|目前情況",
+previous:"previous experience|先前經驗",
+former:"former teacher|以前的老師",
+future:"in the future|未來;future plan|未來計畫",
+past:"in the past|過去;past experience|過去經驗",
+early:"early morning|清晨;arrive early|提早到",
+late:"late at night|深夜;be late for school|上學遲到",
+soon:"as soon as possible|盡快;see you soon|很快見",
+already:"already finished|已經完成",
+yet:"not yet|還沒",
+still:"still waiting|還在等",
+always:"always on time|總是準時",
+usually:"usually get up early|通常早起",
+often:"often go shopping|常去購物",
+sometimes:"sometimes late|有時候遲到",
+never:"never give up|永不放棄",
+ever:"have you ever|你曾經…嗎",
+again:"try again|再試一次;see you again|再見",
+together:"work together|一起工作;get together|聚會",
+alone:"live alone|獨居;leave me alone|別煩我",
+each:"each other|彼此;each day|每天",
+every:"every day|每天;every week|每週",
+all:"all day|一整天;all of us|我們全部",
+both:"both of them|他們兩個都",
+either:"either way|哪種都可以",
+neither:"neither of them|他們兩個都不",
+another:"another chance|另一次機會;one another|彼此",
+other:"other people|其他人;each other|彼此",
+any:"any questions|有問題嗎",
+some:"some water|一些水",
+many:"many people|很多人;how many|多少（可數）",
+much:"much money|很多錢;how much|多少錢;thank you very much|非常感謝",
+few:"a few days|幾天;few people|很少人",
+little:"a little water|一點水;a little tired|有點累",
+enough:"enough time|足夠時間;good enough|夠好了",
+more:"more time|更多時間;more and more|越來越多",
+most:"most people|大多數人;most important|最重要的",
+less:"less money|較少的錢;less and less|越來越少",
+least:"at least|至少",
+very:"very good|非常好;very much|非常",
+quite:"quite good|相當好;quite a lot|相當多",
+too:"too much|太多;too late|太晚了;me too|我也是",
+also:"also known as|又稱為",
+just:"just now|剛剛;just a minute|等一下",
+only:"only one|只有一個",
+even:"even better|甚至更好",
+almost:"almost finished|快完成了",
+nearly:"nearly there|快到了",
+really:"really good|真的很好;not really|不太是",
+actually:"actually, I think|其實我覺得",
+probably:"probably right|大概是對的",
+maybe:"maybe tomorrow|也許明天",
+perhaps:"perhaps later|也許晚點",
+certainly:"certainly not|當然不",
+definitely:"definitely yes|絕對是",
+especially:"especially important|特別重要",
+particularly:"particularly useful|特別有用",
+mainly:"mainly students|主要是學生",
+mostly:"mostly sunny|大致晴天",
+generally:"generally speaking|一般來說",
+recently:"recently moved|最近搬家",
+finally:"finally finished|終於完成",
+suddenly:"suddenly stopped|突然停下",
+quickly:"quickly finish|快速完成",
+slowly:"speak slowly|慢慢說",
+carefully:"listen carefully|仔細聽",
+easily:"easily understand|容易懂",
+hardly:"hardly ever|幾乎從不",
+completely:"completely different|完全不同",
+totally:"totally agree|完全同意",
+exactly:"exactly right|完全正確",
+directly:"directly to school|直接去學校",
+immediately:"reply immediately|立刻回覆",
+gradually:"gradually improve|逐漸進步",
+frequently:"frequently asked questions|常見問題",
+regularly:"exercise regularly|規律運動",
+occasionally:"occasionally late|偶爾遲到",
+fast:"fast food|速食;as fast as possible|越快越好",
+well:"do well|做得好;as well|也;well done|做得好",
+badly:"badly hurt|傷得很重",
+good:"good job|做得好;good luck|祝好運;good at English|英文很好",
+bad:"bad weather|壞天氣;bad for health|對健康不好",
+great:"great job|做得太好了;great idea|好主意",
+excellent:"excellent work|出色的工作",
+wonderful:"wonderful trip|美好的旅行",
+amazing:"amazing view|驚人的景色",
+beautiful:"beautiful scenery|美麗的風景",
+pretty:"pretty good|相當好;pretty girl|漂亮的女孩",
+nice:"nice to meet you|很高興認識你;nice weather|好天氣",
+kind:"kind of|有點;be kind to others|對人友善",
+friendly:"friendly staff|友善的員工",
+polite:"polite manner|有禮貌的態度",
+rude:"rude behavior|無禮的行為",
+honest:"honest person|誠實的人;to be honest|老實說",
+brave:"brave enough|夠勇敢",
+smart:"smart phone|智慧型手機;smart student|聰明的學生",
+stupid:"stupid mistake|愚蠢的錯誤",
+funny:"funny story|好笑的故事",
+quiet:"quiet place|安靜的地方;be quiet|安靜",
+loud:"loud noise|大聲的噪音",
+soft:"soft music|輕柔的音樂",
+bright:"bright future|光明的未來;bright light|明亮的光",
+dark:"dark room|暗房間;in the dark|在黑暗中",
+clean:"clean room|乾淨的房間;keep clean|保持乾淨",
+dirty:"dirty clothes|髒衣服",
+safe:"safe place|安全的地方;drive safely|安全駕駛",
+danger:"in danger|處於危險中",
+sick:"feel sick|覺得不舒服;get sick|生病",
+ill:"seriously ill|病得很重",
+hurt:"get hurt|受傷;hurt your leg|傷到腿",
+pain:"back pain|背痛;in pain|疼痛中",
+medicine:"take medicine|吃藥",
+doctor:"see a doctor|看醫生",
+hospital:"go to hospital|去醫院",
+patient:"be patient|要有耐心;hospital patient|醫院病人",
+nurse:"school nurse|校護",
+food:"fast food|速食;healthy food|健康食物",
+meal:"have a meal|吃一餐;three meals a day|一天三餐",
+breakfast:"have breakfast|吃早餐",
+lunch:"have lunch|吃午餐;lunch break|午休",
+dinner:"have dinner|吃晚餐",
+restaurant:"Chinese restaurant|中式餐廳",
+menu:"look at the menu|看菜單",
+taste:"good taste|好品味;taste good|嚐起來好吃",
+smell:"smell good|聞起來香",
+fresh:"fresh air|新鮮空氣;fresh food|新鮮食物",
+sweet:"sweet cake|甜蛋糕",
+sour:"sour lemon|酸檸檬",
+bitter:"bitter coffee|苦咖啡",
+salty:"salty food|鹹的食物",
+spicy:"spicy food|辣的食物",
+hot:"hot weather|炎熱天氣;hot coffee|熱咖啡",
+cold:"cold weather|寒冷天氣;catch a cold|感冒",
+warm:"warm weather|溫暖天氣;keep warm|保暖",
+cool:"cool weather|涼爽天氣;cool down|冷靜下來",
+wet:"wet clothes|濕衣服;get wet|弄濕",
+dry:"dry clothes|乾衣服",
+rain:"heavy rain|大雨;rain hard|下大雨",
+snow:"heavy snow|大雪",
+wind:"strong wind|強風",
+cloud:"dark clouds|烏雲",
+sun:"in the sun|在陽光下",
+sky:"blue sky|藍天",
+sea:"by the sea|在海邊",
+beach:"go to the beach|去海灘",
+mountain:"climb a mountain|爬山",
+river:"by the river|在河邊",
+lake:"by the lake|在湖邊",
+forest:"in the forest|在森林裡",
+park:"in the park|在公園;park a car|停車",
+garden:"in the garden|在花園",
+tree:"under the tree|在樹下",
+flower:"beautiful flowers|美麗的花",
+animal:"wild animal|野生動物",
+dog:"pet dog|寵物狗",
+cat:"pet cat|寵物貓",
+bird:"singing bird|唱歌的鳥",
+fish:"fresh fish|新鮮的魚;go fishing|去釣魚",
+horse:"ride a horse|騎馬",
+house:"big house|大房子;at home|在家",
+home:"go home|回家;at home|在家;homework|功課",
+room:"living room|客廳;meeting room|會議室",
+kitchen:"in the kitchen|在廚房",
+bathroom:"go to the bathroom|上廁所",
+bedroom:"in the bedroom|在臥室",
+door:"open the door|開門;front door|前門",
+window:"open the window|開窗;by the window|靠窗",
+wall:"on the wall|在牆上",
+floor:"on the floor|在地板上;first floor|一樓",
+stairs:"go upstairs|上樓",
+roof:"on the roof|在屋頂",
+street:"on the street|在街上;street food|街頭小吃",
+road:"on the road|在路上",
+bridge:"cross the bridge|過橋",
+city:"big city|大城市;city center|市中心",
+town:"small town|小鎮",
+village:"small village|小村莊",
+country:"foreign country|外國;in the country|在鄉下",
+world:"around the world|環遊世界;in the world|在世界上",
+place:"take place|發生;in place|就位",
+area:"parking area|停車區;in this area|在這一帶",
+center:"city center|市中心;shopping center|購物中心",
+corner:"on the corner|在轉角;in the corner|在角落",
+side:"on the other side|在另一邊;side by side|並肩",
+front:"in front of|在…前面",
+back:"go back|回去;at the back|在後面",
+top:"on top of|在…上面;at the top|在頂端",
+bottom:"at the bottom|在底部",
+middle:"in the middle|在中間",
+edge:"on the edge|在邊緣",
+line:"stand in line|排隊;online|線上",
+point:"main point|重點;point of view|觀點",
+part:"take part in|參加;part of|…的一部分",
+piece:"a piece of cake|小菜一碟;a piece of paper|一張紙",
+type:"blood type|血型;different types|不同類型",
+sort:"sort of|有點;all sorts of|各式各樣的",
+group:"study group|讀書小組;in a group|成群",
+team:"work as a team|團隊合作;team member|隊員",
+member:"team member|隊員;family member|家人",
+leader:"team leader|隊長",
+friend:"best friend|最好的朋友;make friends|交朋友",
+family:"family member|家人;family trip|家庭旅行",
+parent:"single parent|單親家長",
+child:"small child|小孩子",
+baby:"baby boy|男嬰",
+man:"young man|年輕男子",
+woman:"young woman|年輕女子",
+people:"many people|很多人;young people|年輕人",
+person:"kind person|親切的人;in person|親自",
+human:"human being|人類;human resources|人力資源",
+life:"daily life|日常生活;in life|在一生中",
+death:"cause of death|死因",
+birth:"date of birth|出生日期;give birth|生孩子",
+age:"at the age of|在…歲時;old age|老年",
+time:"on time|準時;in time|及時;free time|空閒時間;spend time|花時間",
+day:"every day|每天;all day|一整天;one day|有一天",
+night:"at night|在夜裡;last night|昨晚",
+morning:"in the morning|在早上;good morning|早安",
+afternoon:"in the afternoon|在下午",
+evening:"in the evening|在傍晚;good evening|晚安（見面）",
+week:"last week|上週;next week|下週;this week|這週",
+month:"last month|上個月;every month|每月",
+year:"last year|去年;next year|明年;every year|每年",
+today:"today's news|今天的新聞",
+tomorrow:"see you tomorrow|明天見",
+yesterday:"yesterday morning|昨天早上",
+weekend:"on the weekend|在週末;last weekend|上週末",
+holiday:"school holiday|學校假期;on holiday|度假中",
+vacation:"summer vacation|暑假;on vacation|度假中",
+birthday:"happy birthday|生日快樂;birthday party|生日派對",
+party:"birthday party|生日派對;have a party|辦派對",
+gift:"birthday gift|生日禮物",
+money:"save money|存錢;spend money|花錢;make money|賺錢",
+bank:"bank account|銀行帳戶;go to the bank|去銀行",
+market:"night market|夜市;stock market|股市",
+shop:"coffee shop|咖啡店;go shopping|去購物",
+store:"department store|百貨公司;convenience store|便利商店",
+supermarket:"go to the supermarket|去超市",
+museum:"visit a museum|參觀博物館",
+theater:"movie theater|電影院",
+movie:"watch a movie|看電影;movie star|電影明星",
+music:"listen to music|聽音樂;music class|音樂課",
+song:"sing a song|唱歌;pop song|流行歌",
+book:"read a book|讀書;textbook|教科書",
+story:"tell a story|講故事;short story|短篇故事",
+news:"good news|好消息;watch the news|看新聞",
+letter:"write a letter|寫信;letter of recommendation|推薦信",
+photo:"take a photo|拍照",
+picture:"take a picture|拍照;in the picture|在圖片裡",
+video:"watch a video|看影片;make a video|拍影片",
+game:"play a game|玩遊戲;video game|電玩遊戲",
+sport:"play sports|做運動;sports center|運動中心",
+ball:"play ball|打球",
+race:"car race|賽車;human race|人類",
+prize:"win a prize|得獎;first prize|首獎",
+award:"win an award|獲獎",
+exam:"take an exam|參加考試;pass the exam|通過考試",
+test:"take a test|參加測驗;test results|測驗結果",
+score:"high score|高分;test score|測驗分數",
+grade:"good grades|好成績;first grade|一年級",
+class:"English class|英文課;in class|在課堂上",
+lesson:"English lesson|英文課;take lessons|上課",
+course:"English course|英文課程;online course|線上課程",
+subject:"school subject|學校科目",
+homework:"do homework|寫功課",
+idea:"good idea|好主意;have an idea|有個想法",
+thought:"deep thought|深思",
+mind:"make up your mind|下定決心;change your mind|改變主意;in my mind|在我心裡",
+heart:"broken heart|心碎;from the bottom of my heart|打從心底",
+body:"human body|人體;body language|肢體語言",
+head:"headache|頭痛;head of department|部門主管",
+face:"face to face|面對面;make a face|做鬼臉",
+eye:"keep an eye on|留意;in my eyes|在我眼中",
+ear:"listen with ears|用耳朵聽",
+mouth:"open your mouth|張開嘴",
+hand:"raise your hand|舉手;by hand|手工;give a hand|幫忙",
+arm:"in my arms|在我懷裡",
+leg:"hurt your leg|傷到腿",
+foot:"on foot|走路;bare foot|光腳",
+hair:"long hair|長髮;cut hair|剪頭髮",
+voice:"loud voice|大嗓門;in a low voice|小聲地",
+sound:"make a sound|發出聲音;sounds good|聽起來不錯",
+noise:"make noise|製造噪音;loud noise|大噪音",
+light:"turn on the light|開燈;traffic light|紅綠燈",
+color:"favorite color|最喜歡的顏色",
+size:"shoe size|鞋子尺寸;same size|同尺寸",
+shape:"in good shape|身材好;round shape|圓形",
+weight:"lose weight|減重;gain weight|增重",
+height:"average height|平均身高",
+length:"full length|全長",
+speed:"high speed|高速;speed limit|速限",
+distance:"long distance|長距離;in the distance|在遠處",
+direction:"wrong direction|方向錯了;follow directions|照指示做",
+location:"convenient location|地點方便;current location|目前位置",
+address:"email address|電子郵件地址;home address|住家地址",
+number:"phone number|電話號碼;a number of|許多",
+phone:"mobile phone|手機;answer the phone|接電話",
+call:"make a call|打電話;call back|回電",
+key:"house key|家門鑰匙;key point|重點",
+card:"credit card|信用卡;ID card|身分證件",
+passport:"apply for a passport|申請護照",
+visa:"apply for a visa|申請簽證",
+license:"driver's license|駕照",
+certificate:"birth certificate|出生證明",
+diploma:"high school diploma|高中畢業證書",
+record:"keep a record|留下紀錄;world record|世界紀錄",
+history:"in history|在歷史上;history class|歷史課",
+science:"science class|科學課;computer science|資訊科學",
+math:"math class|數學課;good at math|數學好",
+english:"speak English|說英文;English class|英文課",
+chinese:"speak Chinese|說中文",
+art:"art class|美術課;work of art|藝術品",
+nature:"in nature|在大自然中;human nature|人性",
+earth:"on earth|在地球上;planet Earth|地球",
+space:"outer space|外太空;parking space|停車位",
+air:"fresh air|新鮮空氣;in the air|在空中",
+water:"drink water|喝水;hot water|熱水",
+fire:"on fire|著火;make a fire|生火",
+land:"on land|在陸地上",
+island:"small island|小島",
+desert:"in the desert|在沙漠",
+season:"rainy season|雨季;four seasons|四季",
+spring:"in spring|在春天;spring break|春假",
+summer:"in summer|在夏天;summer vacation|暑假",
+autumn:"in autumn|在秋天",
+winter:"in winter|在冬天;winter clothes|冬衣",
+clothes:"wear clothes|穿衣服;winter clothes|冬衣",
+dress:"wear a dress|穿洋裝;dress code|服裝規定",
+shirt:"white shirt|白襯衫",
+shoes:"wear shoes|穿鞋;running shoes|跑鞋",
+hat:"wear a hat|戴帽子",
+bag:"school bag|書包;plastic bag|塑膠袋",
+glasses:"wear glasses|戴眼鏡",
+car:"drive a car|開車;by car|搭車;car park|停車場",
+bus:"take a bus|搭公車;bus stop|公車站",
+train:"take a train|搭火車;train station|火車站",
+plane:"by plane|搭飛機",
+bike:"ride a bike|騎腳踏車",
+ship:"by ship|搭船",
+boat:"take a boat|搭船",
+taxi:"take a taxi|搭計程車",
+driver:"bus driver|公車司機;taxi driver|計程車司機",
+passenger:"bus passenger|公車乘客",
+station:"train station|火車站;bus station|客運站",
+airport:"at the airport|在機場;airport bus|機場巴士",
+map:"look at the map|看地圖;city map|城市地圖",
+guide:"tour guide|導遊;guide book|指南書",
+tourist:"foreign tourist|外國觀光客",
+visitor:"welcome visitors|歡迎訪客",
+guest:"hotel guest|飯店客人;special guest|特別來賓",
+host:"TV host|電視主持人",
+audience:"in the audience|在觀眾席",
+partner:"business partner|生意夥伴",
+boss:"my boss|我的老闆",
+worker:"office worker|上班族;hard worker|勤奮的人",
+farmer:"rice farmer|稻農",
+cook:"good cook|好廚師;cook dinner|煮晚餐",
+waiter:"ask the waiter|問服務生",
+police:"call the police|報警;police officer|警察",
+officer:"police officer|警察",
+soldier:"young soldier|年輕士兵",
+king:"the king|國王",
+queen:"the queen|女王",
+president:"company president|公司總裁",
+minister:"prime minister|首相",
+citizen:"senior citizen|年長公民",
+neighbor:"next-door neighbor|隔壁鄰居",
+stranger:"complete stranger|完全陌生人",
+adult:"young adult|年輕成人",
+teenager:"young teenager|青少年",
+boy:"little boy|小男孩",
+girl:"little girl|小女孩",
+father:"my father|我父親",
+mother:"my mother|我母親",
+brother:"elder brother|哥哥",
+sister:"elder sister|姊姊",
+son:"only son|獨生子",
+daughter:"only daughter|獨生女",
+husband:"her husband|她丈夫",
+wife:"his wife|他妻子",
+grandfather:"my grandfather|我爺爺",
+grandmother:"my grandmother|我奶奶",
+uncle:"my uncle|我叔叔",
+aunt:"my aunt|我阿姨",
+cousin:"my cousin|我表親",
+relative:"close relative|近親",
+couple:"married couple|已婚夫妻;a couple of days|幾天",
+marriage:"happy marriage|幸福婚姻",
+wedding:"wedding party|婚宴",
+enemy:"make enemies|樹敵",
+war:"during the war|戰爭期間;world war|世界大戰",
+peace:"world peace|世界和平;in peace|安詳地",
+army:"join the army|從軍",
+weapon:"dangerous weapon|危險武器",
+attack:"heart attack|心臟病發;under attack|遭受攻擊",
+fight:"fight for freedom|為自由而戰",
+beat:"beat the team|打敗那隊;heartbeat|心跳",
+kill:"kill time|消磨時間",
+die:"die of hunger|死於飢餓",
+dead:"dead body|屍體",
+alive:"stay alive|活下去",
+born:"be born in Taiwan|在台灣出生",
+raise:"raise children|養育孩子;raise your hand|舉手;raise money|募款",
+feed:"feed the dog|餵狗",
+catch:"catch a cold|感冒;catch the bus|趕上公車",
+throw:"throw a ball|丟球;throw away|丟掉",
+kick:"kick a ball|踢球",
+hit:"hit the ball|擊球",
+push:"push the door|推門",
+pull:"pull the door|拉門",
+carry:"carry a bag|提包包",
+hold:"hold a meeting|舉行會議;hold on|等一下",
+keep:"keep quiet|保持安靜;keep in touch|保持聯絡;keep trying|繼續努力",
+let:"let me see|讓我想想;let's go|走吧",
+force:"air force|空軍;force someone to|強迫某人",
+break:"take a break|休息一下;break the rules|違反規則;break down|故障",
+cut:"cut hair|剪頭髮;cut costs|削減成本",
+drop:"drop out of school|輟學;drop by|順道拜訪",
+fall:"fall down|跌倒;fall asleep|睡著;fall in love|墜入愛河",
+rise:"rise early|早起;price rise|漲價",
+climb:"climb a mountain|爬山;climb stairs|爬樓梯",
+jump:"jump up|跳起來",
+run:"run fast|跑得快;run a business|經營生意;run out of|用完",
+walk:"walk to school|走路上學;take a walk|散步",
+swim:"swim in the pool|在泳池游泳",
+fly:"fly to Japan|飛去日本",
+drive:"drive a car|開車;drive carefully|小心開車",
+ride:"ride a bike|騎腳踏車;ride a horse|騎馬",
+reach:"reach the top|到達頂端;reach a goal|達成目標",
+enter:"enter the room|進入房間;enter a school|入學",
+exit:"emergency exit|緊急出口",
+cross:"cross the street|過馬路;cross the bridge|過橋",
+pass:"pass the exam|通過考試;pass by|經過",
+follow:"follow the rules|遵守規則;follow me|跟我來",
+show:"show your ticket|出示票;TV show|電視節目;show up|出現",
+hide:"hide and seek|捉迷藏",
+search:"search for information|搜尋資訊",
+find:"find a job|找工作;find out|查明",
+discover:"discover the truth|發現真相",
+invent:"invent a machine|發明機器",
+choose:"choose a course|選課;choose wisely|明智選擇",
+decide:"decide to go|決定去",
+stop:"stop smoking|戒菸;bus stop|公車站;stop doing|停止做",
+continue:"continue working|繼續工作;continue to learn|繼續學習",
+repeat:"repeat after me|跟我唸",
+review:"review your notes|複習筆記;book review|書評",
+argue:"argue with friends|和朋友爭論",
+doubt:"no doubt|毫無疑問",
+guess:"guess the answer|猜答案;I guess so|我想是吧",
+imagine:"imagine the future|想像未來",
+dream:"have a dream|做夢;dream job|夢想工作",
+fear:"fear of failure|對失敗的恐懼",
+worry:"worry about money|擔心錢;don't worry|別擔心",
+care:"take care|保重;care about others|關心別人;health care|醫療照護",
+notice:"notice the difference|注意到差別;without notice|未經通知",
+realize:"realize the truth|意識到真相",
+recognize:"recognize a face|認出一張臉",
+identify:"identify the problem|找出問題",
+compare:"compare prices|比價;compare with others|和別人比較",
+contrast:"in contrast|相較之下",
+measure:"measure the length|量長度",
+count:"count the money|數錢;count on me|靠我",
+calculate:"calculate the cost|計算成本",
+add:"add sugar|加糖;add up|加總",
+subtract:"subtract five|減五",
+multiply:"multiply by two|乘以二",
+divide:"divide into groups|分成小組",
+turn:"turn left|左轉;turn on|打開;turn off|關掉;take turns|輪流",
+shake:"shake hands|握手;shake your head|搖頭",
+wave:"wave your hand|揮手",
+smile:"smile at me|對我微笑",
+laugh:"laugh at jokes|笑話逗笑;make me laugh|逗我笑",
+cry:"cry for help|哭喊求救",
+shout:"shout at me|對我大喊",
+whisper:"whisper to me|對我耳語",
+sing:"sing a song|唱歌",
+dance:"dance to music|隨音樂跳舞",
+play:"play games|玩遊戲;play the piano|彈鋼琴;play with friends|和朋友玩",
+draw:"draw a picture|畫圖",
+paint:"paint a wall|粉刷牆",
+feel:"feel happy|覺得開心;feel like|想要;feel tired|覺得累",
+seem:"seem happy|看起來開心;it seems that|似乎",
+become:"become a teacher|成為老師;become famous|變有名",
+remain:"remain calm|保持冷靜;remain silent|保持沉默",
+happen:"what happened|發生什麼事;happen to meet|碰巧遇見",
+occur:"occur to me|我想到",
+exist:"exist in nature|存在於自然中",
+belong:"belong to me|屬於我",
+own:"own a house|擁有一棟房子;on my own|靠我自己",
+possess:"possess skills|具備技能",
+contain:"contain sugar|含有糖",
+include:"include tax|含稅;including me|包括我",
+consist:"consist of three parts|由三部分組成",
+involve:"involve hard work|涉及辛苦工作",
+relate:"relate to work|與工作有關",
+connect:"connect to the internet|連上網路",
+attach:"attach a file|附加檔案;attached file|附件",
+separate:"separate rooms|分開的房間;separate into groups|分成小組",
+combine:"combine work and study|工作與學習兼顧",
+mix:"mix together|混合在一起",
+match:"match the colors|顏色搭配;football match|足球比賽",
+fit:"fit well|很合身;keep fit|保持健康",
+suit:"suit you well|很適合你;business suit|西裝",
+wear:"wear glasses|戴眼鏡;wear a uniform|穿制服",
+put:"put on clothes|穿上衣服;put away|收好;put off|延期",
+give:"give a gift|送禮物;give up|放棄;give a speech|演講",
+supply:"supply water|供應水;office supplies|辦公用品",
+borrow:"borrow money|借錢（借入）;borrow a book|借書",
+lend:"lend money|借錢（借出）",
+rent:"rent a house|租房子;pay rent|付房租",
+employ:"employ staff|雇用員工",
+business:"do business|做生意;business trip|出差;business hours|營業時間",
+trade:"international trade|國際貿易;trade fair|商展",
+industry:"tourism industry|觀光業",
+agriculture:"modern agriculture|現代農業",
+factory:"car factory|汽車工廠",
+knowledge:"gain knowledge|獲得知識;general knowledge|常識",
+wisdom:"words of wisdom|智慧之言",
+truth:"tell the truth|說實話;in truth|事實上",
+lie:"tell a lie|說謊;lie down|躺下",
+secret:"keep a secret|保守秘密;top secret|最高機密",
+mystery:"solve a mystery|解開謎團",
+magic:"magic show|魔術表演",
+luck:"good luck|祝好運;bad luck|運氣不好",
+fortune:"make a fortune|發財",
+fate:"by fate|命中注定",
+destiny:"meet your destiny|遇見命運",
+soul:"soul mate|靈魂伴侶",
+spirit:"team spirit|團隊精神;in good spirits|心情好",
+ghost:"ghost story|鬼故事",
+god:"thank God|謝天謝地",
+heaven:"in heaven|在天堂",
+hell:"go to hell|下地獄",
+angel:"like an angel|像天使一樣",
+devil:"the devil|魔鬼",
+prince:"the prince|王子",
+princess:"the princess|公主",
+hero:"action hero|動作英雄",
+closing:"closing time|打烊時間",
+beginning:"at the beginning|在開始時;from beginning to end|從頭到尾",
+ending:"happy ending|快樂結局"
+};
+
+/* ---- 經典易混對 ---- */
+var CONFUSE={
+affect:"effect",effect:"affect",accept:"except",except:"accept,expect",
+advice:"advise",advise:"advice",lose:"loose",loose:"lose",
+quiet:"quite,quit",quite:"quiet,quit",quit:"quiet,quite",
+through:"thorough,though",thorough:"through",though:"through,thought",
+principal:"principle",principle:"principal",
+stationary:"stationery",stationery:"stationary",
+complement:"compliment",compliment:"complement",
+ensure:"insure,assure",insure:"ensure",assure:"ensure",
+later:"latter,latest",latter:"later",beside:"besides",besides:"beside",
+economic:"economical",economical:"economic",
+historic:"historical",historical:"historic",
+sensitive:"sensible",sensible:"sensitive",
+raise:"rise",rise:"raise",lay:"lie",lie:"lay",
+borrow:"lend",lend:"borrow",bring:"take",take:"bring",
+say:"tell,speak,talk",tell:"say,speak,talk",
+speak:"talk,say,tell",talk:"speak,say,tell",
+job:"work",work:"job",price:"cost",cost:"price",
+customer:"client",client:"customer",salary:"wage",wage:"salary",
+hire:"recruit",recruit:"hire",apply:"application",application:"apply",
+interested:"interesting",interesting:"interested",
+excited:"exciting",exciting:"excited",tired:"tiring",tiring:"tired",
+bored:"boring",boring:"bored",surprised:"surprising",surprising:"surprised",
+amazed:"amazing",amazing:"amazed",relaxed:"relaxing",relaxing:"relaxed",
+satisfied:"satisfying",satisfying:"satisfied",
+disappointed:"disappointing",disappointing:"disappointed",
+confused:"confusing",confusing:"confused",
+embarrassed:"embarrassing",embarrassing:"embarrassed",
+frightened:"frightening",frightening:"frightened",
+pleased:"pleasing",pleasing:"pleased",
+worried:"worrying",worrying:"worried",
+annoyed:"annoying",annoying:"annoyed",
+shocked:"shocking",shocking:"shocked",
+depressed:"depressing",depressing:"depressed",
+exhausted:"exhausting",exhausting:"exhausted",
+inspired:"inspiring",inspiring:"inspired",
+motivated:"motivating",motivating:"motivated",
+challenged:"challenging",challenging:"challenged",
+rewarded:"rewarding",rewarding:"rewarded",
+moved:"moving",moving:"moved",touched:"touching",touching:"touched",
+convinced:"convincing",convincing:"convinced",
+promising:"promised",promised:"promising",
+outstanding:"outstanding",remarkable:"remarkable",
+considerable:"considerate",considerate:"considerable",
+respectable:"respectful,respective",respectful:"respectable,respective",
+respective:"respectable,respectful",
+successive:"successful",successful:"successive",
+comprehensive:"comprehensible",comprehensible:"comprehensive",
+practical:"practicable",practicable:"practical",
+industrial:"industrious",industrious:"industrial",
+continual:"continuous",continuous:"continual",
+effective:"efficient",efficient:"effective",
+favorite:"favorable",favorable:"favorite",
+literary:"literal",literal:"literary",
+moral:"morale",morale:"moral",personal:"personnel",personnel:"personal",
+policy:"police",police:"policy",desert:"dessert",dessert:"desert",
+diary:"dairy",dairy:"diary",angle:"angel",angel:"angle",
+brake:"break",break:"brake",breath:"breathe",breathe:"breath",
+cloth:"clothes,clothing",clothes:"cloth,clothing",clothing:"clothes,cloth",
+costume:"custom",custom:"costume,customs",customs:"custom",
+decent:"descent",descent:"decent",device:"devise",devise:"device",
+envelop:"envelope",envelope:"envelop",expand:"expend",expend:"expand",
+expect:"except,accept",formal:"former",former:"formal",
+forth:"fourth",fourth:"forth",health:"healthy",healthy:"health",
+image:"imagine",imagine:"image",invention:"intention",intention:"invention",
+journey:"journal",journal:"journey",label:"libel",libel:"label",
+local:"locate",locate:"local",marry:"merry",merry:"marry",
+medal:"metal",metal:"medal",naval:"navel",navel:"naval",
+opportunity:"opportunistic",organ:"origin",origin:"organ",
+patience:"patient",patient:"patience",peace:"piece",piece:"peace",
+plain:"plane,plan",plane:"plain,plan",plan:"plain,plane",
+popular:"population",population:"popular",
+pray:"prey",prey:"pray",prize:"price",pride:"prize",
+rain:"reign",reign:"rain",real:"reel",reel:"real",
+recent:"resent",resent:"recent",remember:"remind",remind:"remember",
+respect:"respective",role:"roll",roll:"role",root:"route",route:"root",
+sail:"sale",sale:"sail",scene:"seen",seen:"scene",sew:"sow",sow:"sew",
+sight:"site",site:"sight",sole:"soul",soul:"sole",staff:"stuff",stuff:"staff",
+steal:"steel",steel:"steal",story:"storey",storey:"story",
+suite:"suit",suit:"suite",tail:"tale",tale:"tail",team:"teem",teem:"team",
+their:"there,they're",there:"their,they're",tire:"tyre",tyre:"tire",
+to:"too,two",too:"to,two",two:"to,too",vain:"vein",vein:"vain",
+waist:"waste",waste:"waist",wait:"weight",weight:"wait",
+wear:"where",where:"wear",weather:"whether",whether:"weather",
+week:"weak",weak:"week",whole:"hole",hole:"whole",
+write:"right",right:"write",your:"you're","you're":"your",
+hear:"here",here:"hear",meet:"meat",meat:"meet",sea:"see",see:"sea",
+sun:"son",son:"sun",flower:"flour",flour:"flower",
+hair:"hare",hare:"hair",pair:"pear",pear:"pair",stair:"stare",stare:"stair",
+board:"bored",cell:"sell",sell:"cell",cent:"scent,sent",
+scent:"cent,sent",sent:"cent,scent",dear:"deer",deer:"dear",
+fair:"fare",fare:"fair",flea:"flee",flee:"flea",grate:"great",great:"grate",
+groan:"grown",grown:"groan",heal:"heel",heel:"heal",him:"hymn",hymn:"him",
+idle:"idol",idol:"idle",knew:"new",new:"knew",knight:"night",night:"knight",
+knot:"not",not:"knot",lead:"led",led:"lead",lessen:"lesson",lesson:"lessen",
+loan:"lone",lone:"loan",made:"maid",maid:"made",mail:"male",male:"mail",
+main:"mane",mane:"main",maize:"maze",maze:"maize",morning:"mourning",
+mourning:"morning",none:"nun",nun:"none",oar:"or,ore",or:"oar,ore",ore:"oar,or",
+pail:"pale",pale:"pail",pain:"pane",pane:"pain",past:"passed",passed:"past",
+pause:"paws",paws:"pause",peak:"peek",peek:"peak",peer:"pier",pier:"peer",
+pole:"poll",poll:"pole",poor:"pour",pour:"poor",
+profit:"prophet",prophet:"profit",
+read:"reed",reed:"read",ring:"wring",wring:"ring",
+road:"rode",rode:"road",rose:"rows",rows:"rose",
+some:"sum",sum:"some"
+};
+
+/* ---- 不規則變化 ---- */
+var IRREG={
+be:["was/were","been","being"],have:["had","had","having"],do:["did","done","doing"],
+go:["went","gone","going"],come:["came","come","coming"],see:["saw","seen","seeing"],
+take:["took","taken","taking"],make:["made","made","making"],give:["gave","given","giving"],
+get:["got","gotten","getting"],say:["said","said","saying"],know:["knew","known","knowing"],
+think:["thought","thought","thinking"],buy:["bought","bought","buying"],
+bring:["brought","brought","bringing"],teach:["taught","taught","teaching"],
+catch:["caught","caught","catching"],sell:["sold","sold","selling"],
+tell:["told","told","telling"],find:["found","found","finding"],
+leave:["left","left","leaving"],feel:["felt","felt","feeling"],
+keep:["kept","kept","keeping"],sleep:["slept","slept","sleeping"],
+meet:["met","met","meeting"],pay:["paid","paid","paying"],
+send:["sent","sent","sending"],build:["built","built","building"],
+spend:["spent","spent","spending"],win:["won","won","winning"],
+lose:["lost","lost","losing"],grow:["grew","grown","growing"],
+write:["wrote","written","writing"],speak:["spoke","spoken","speaking"],
+break:["broke","broken","breaking"],choose:["chose","chosen","choosing"],
+drive:["drove","driven","driving"],eat:["ate","eaten","eating"],
+fall:["fell","fallen","falling"],forget:["forgot","forgotten","forgetting"],
+begin:["began","begun","beginning"],drink:["drank","drunk","drinking"],
+run:["ran","run","running"],sing:["sang","sung","singing"],
+sit:["sat","sat","sitting"],stand:["stood","stood","standing"],
+understand:["understood","understood","understanding"],
+wear:["wore","worn","wearing"],throw:["threw","thrown","throwing"],
+draw:["drew","drawn","drawing"],fly:["flew","flown","flying"],
+hear:["heard","heard","hearing"],hold:["held","held","holding"],
+lead:["led","led","leading"],read:["read","read","reading"],
+rise:["rose","risen","rising"],shake:["shook","shaken","shaking"],
+show:["showed","shown","showing"],shut:["shut","shut","shutting"],
+steal:["stole","stolen","stealing"],swim:["swam","swum","swimming"],
+wake:["woke","woken","waking"],cut:["cut","cut","cutting"],
+put:["put","put","putting"],set:["set","set","setting"],
+hit:["hit","hit","hitting"],let:["let","let","letting"],
+cost:["cost","cost","costing"],hurt:["hurt","hurt","hurting"],
+become:["became","become","becoming"],overcome:["overcame","overcome","overcoming"],
+undergo:["underwent","undergone","undergoing"],
+withdraw:["withdrew","withdrawn","withdrawing"],
+child:["children","",""],man:["men","",""],woman:["women","",""],
+foot:["feet","",""],tooth:["teeth","",""],goose:["geese","",""],
+mouse:["mice","",""],person:["people","",""],leaf:["leaves","",""],
+life:["lives","",""],wife:["wives","",""],knife:["knives","",""],
+wolf:["wolves","",""],shelf:["shelves","",""],half:["halves","",""],
+tomato:["tomatoes","",""],potato:["potatoes","",""],hero:["heroes","",""],
+photo:["photos","",""],piano:["pianos","",""],radio:["radios","",""],
+video:["videos","",""],zoo:["zoos","",""],kangaroo:["kangaroos","",""],
+good:["better","best",""],bad:["worse","worst",""],far:["farther","farthest",""],
+little:["less","least",""],much:["more","most",""],many:["more","most",""],
+well:["better","best",""],old:["older","oldest",""]
+};
+var UNCOUNT={information:1,advice:1,equipment:1,furniture:1,luggage:1,baggage:1,
+traffic:1,money:1,news:1,knowledge:1,homework:1,evidence:1,progress:1,
+research:1,education:1,health:1,wealth:1,weather:1,music:1,art:1,
+history:1,science:1,math:1,english:1,chinese:1,water:1,rice:1,
+bread:1,milk:1,coffee:1,tea:1,sugar:1,salt:1,oil:1,air:1,
+energy:1,power:1,time:1,work:1,business:1,fun:1,happiness:1,
+love:1,peace:1,war:1,nature:1,space:1,land:1,ground:1,
+hair:1,food:1,fruit:1,meat:1,fish:1,sheep:1,deer:1,
+series:1,species:1,means:1,goods:1,clothes:1,thanks:1,
+congratulations:1,scissors:1,glasses:1,pants:1,shorts:1,
+jeans:1,police:1,people:1,staff:1,feedback:1,software:1,
+hardware:1,data:1,media:1,athletics:1,economics:1,physics:1,
+politics:1,statistics:1,mathematics:1,linguistics:1};
+var FUNC_FAM={
+i:"me,my,mine,myself",me:"I,my,mine",my:"I,me,mine",mine:"I,me,my",
+you:"your,yours,yourself",your:"you,yours",he:"him,his,himself",
+him:"he,his",his:"he,him",she:"her,hers,herself",her:"she,hers",
+we:"us,our,ours",us:"we,our",our:"we,us,ours",they:"them,their,theirs",
+them:"they,their",their:"they,them",it:"its,itself",its:"it",
+this:"these,that,those",that:"this,these,those",these:"this,those",
+those:"that,these",a:"an,the",an:"a,the",the:"a,an",
+can:"could,cannot,can't",could:"can",will:"would",would:"will",
+shall:"should",should:"shall",may:"might",might:"may",
+must:"have to",be:"am,is,are,was,were,been,being",
+am:"is,are,was,were",is:"am,are,was,were",are:"am,is,was,were",
+was:"were,been",were:"was,been",have:"has,had,having",has:"have,had",
+do:"does,did,done,doing",does:"do,did",did:"do,does,done",
+who:"whom,whose,which,what",whom:"who,whose",whose:"who,whom",
+which:"what,who",what:"which,who",where:"when,why,how",
+when:"where,why,how",why:"where,when,how",how:"where,when,why",
+and:"but,or,so",but:"and,or",or:"and,but",so:"and,but,because",
+because:"so,since,as",if:"unless,whether",unless:"if",
+although:"though,even though",though:"although",
+in:"on,at,into,inside",on:"in,at,onto",at:"in,on",
+to:"from,for",from:"to",for:"to,of",of:"for,from",
+with:"without,by",without:"with",by:"with,near",
+about:"around,of",over:"under,above",under:"over,below",
+between:"among",among:"between",through:"across,throughout",
+during:"while,for",before:"after",after:"before",
+since:"for,because",until:"till,before",while:"during,when",
+very:"quite,really,too",quite:"very,rather",too:"also,very",
+also:"too,as well",just:"only,simply",only:"just,merely",
+even:"still,also",still:"yet,even",already:"yet",yet:"already,still",
+always:"usually,often,never",usually:"always,often,sometimes",
+often:"usually,sometimes,rarely",sometimes:"often,rarely",
+rarely:"seldom,often",never:"always,ever",ever:"never,always",
+here:"there",there:"here",now:"then",then:"now",
+today:"tomorrow,yesterday",tomorrow:"today,yesterday",
+yesterday:"today,tomorrow",up:"down",down:"up",
+out:"in,inside,outside",off:"on",away:"back",
+back:"away,forward",forward:"back,backward",
+one:"two,first,once",two:"one,second,twice",three:"third",
+first:"second,third,once",second:"first,third,twice",
+yes:"no",no:"yes,not",not:"no,never",
+please:"thank you",thank:"thanks",hello:"hi,goodbye",
+hi:"hello",goodbye:"hello,bye",bye:"goodbye",
+sorry:"excuse me",welcome:"thank you"
+};
+var ATTR_ONLY={former:1,main:1,certain:1,particular:1,principal:1,
+chief:1,elder:1,upper:1,lower:1,inner:1,outer:1,prior:1,
+latter:1,utter:1,mere:1,sheer:1,very2:1,own:1,only2:1,
+single:1,whole:1,entire:1,complete:1,total:1,full:1,
+daily:1,weekly:1,monthly:1,yearly:1,annual:1,
+medical:1,legal:1,financial:1,social:1,political:1,
+economic:1,industrial:1,commercial:1,technical:1,
+scientific:1,historical:1,national:1,international:1,
+local:1,central:1,public:1,private:1,personal:1,
+general:1,special:1,regular:1,normal:1,usual:1,common:1};
+var FREQ_ADV={always:1,usually:1,often:1,sometimes:1,rarely:1,
+seldom:1,never:1,ever:1,already:1,yet:1,still:1,just:1,
+now:1,then:1,today:1,tomorrow:1,yesterday:1,here:1,there:1,
+very:1,quite:1,too:1,also:1,only:1,even:1,almost:1,nearly:1,
+really:1,actually:1,probably:1,maybe:1,perhaps:1,certainly:1,
+definitely:1,especially:1,particularly:1,mainly:1,mostly:1,
+generally:1,recently:1,finally:1,suddenly:1,hardly:1,
+completely:1,totally:1,exactly:1,directly:1,immediately:1,
+gradually:1,frequently:1,regularly:1,occasionally:1};
+
+function normPos(w){
+  var p=String(w.pos||"").toLowerCase();
+  var lib=libAll()[(w.key||w.en||"").toLowerCase()];
+  if(!p&&lib)p=String(lib.pos||"").toLowerCase();
+  if(/名詞|^n\.?$|noun/.test(p))return "n";
+  if(/動詞|^v[ti]?\.?$|verb/.test(p))return "v";
+  if(/形容詞|^adj\.?$|adjective/.test(p))return "adj";
+  if(/副詞|^adv\.?$|adverb/.test(p))return "adv";
+  if(/介系詞|^prep\.?$|preposition/.test(p))return "prep";
+  if(/連接詞|^conj\.?$|conjunction/.test(p))return "conj";
+  if(/代名詞|^pron\.?$|pronoun/.test(p))return "pron";
+  if(/數詞|^num\.?$/.test(p))return "num";
+  if(/感嘆|^int\.?$/.test(p))return "int";
+  if(/冠詞|^art\.?$/.test(p))return "art";
+  if(/助動詞|^aux\.?$/.test(p))return "aux";
+  if(/縮寫|^abbr\.?$/.test(p))return "abbr";
+  var en=String(w.en||"").toLowerCase();
+  if(/ly$/.test(en)&&en.length>3)return "adv";
+  if(/(tion|sion|ness|ment|ity|ance|ence|ship|hood|dom|ism|ist)$/.test(en))return "n";
+  if(/(ous|ful|less|ive|able|ible|ical|ic|al)$/.test(en))return "adj";
+  if(/(ize|ise|ify|ate)$/.test(en))return "v";
+  if(/(er|or|ee)$/.test(en))return "n";
+  return "n";
+}
+function zhShort(w){
+  var z=String(w.zh||"").split(/[；;]/)[0].trim();
+  if(!z){var lib=libAll()[(w.key||w.en||"").toLowerCase()];if(lib)z=String(lib.zh||"").split(/[；;]/)[0].trim();}
+  return z.replace(/的$/,"");
+}
+function isVowel(c){return "aeiou".indexOf(c)>=0;}
+function doubleFinal(en){
+  if(en.length<3)return false;
+  var a=en[en.length-3],b=en[en.length-2],c=en[en.length-1];
+  if(isVowel(a)||!isVowel(b)||isVowel(c))return false;
+  if("wxy".indexOf(c)>=0)return false;
+  var vowels=en.match(/[aeiou]+/g);
+  return vowels&&vowels.length===1;
+}
+function plural(en){
+  if(IRREG[en]&&IRREG[en][0]&&!IRREG[en][1])return IRREG[en][0];
+  if(/(s|x|z|ch|sh)$/.test(en))return en+"es";
+  if(/[^aeiou]y$/.test(en))return en.slice(0,-1)+"ies";
+  if(/[^aeiou]o$/.test(en))return en+"es";
+  if(/fe$/.test(en))return en.slice(0,-2)+"ves";
+  if(/f$/.test(en)&&en.length>2)return en.slice(0,-1)+"ves";
+  return en+"s";
+}
+function thirdPerson(en){
+  if(/(s|x|z|ch|sh|o)$/.test(en))return en+"es";
+  if(/[^aeiou]y$/.test(en))return en.slice(0,-1)+"ies";
+  return en+"s";
+}
+function pastForm(en){
+  if(IRREG[en])return IRREG[en][0];
+  if(/e$/.test(en))return en+"d";
+  if(/[^aeiou]y$/.test(en))return en.slice(0,-1)+"ied";
+  if(doubleFinal(en))return en+en[en.length-1]+"ed";
+  return en+"ed";
+}
+function ingForm(en){
+  if(IRREG[en]&&IRREG[en][2])return IRREG[en][2];
+  if(/ie$/.test(en))return en.slice(0,-2)+"ying";
+  if(/[^aeiou]e$/.test(en)&&en.length>2)return en.slice(0,-1)+"ing";
+  if(doubleFinal(en))return en+en[en.length-1]+"ing";
+  return en+"ing";
+}
+function compForm(en,superl){
+  if(IRREG[en]&&(superl?IRREG[en][1]:IRREG[en][0])&&en!=="old")
+    return superl?IRREG[en][1]:IRREG[en][0];
+  if(/[^aeiou]y$/.test(en))return en.slice(0,-1)+(superl?"iest":"ier");
+  if(/e$/.test(en))return en+(superl?"st":"r");
+  if(doubleFinal(en))return en+en[en.length-1]+(superl?"est":"er");
+  return en+(superl?"est":"er");
+}
+function lyForm(en){
+  if(en==="good")return "well";
+  if(en==="true")return "truly";
+  if(/ic$/.test(en))return en+"ally";
+  if(/[^aeiou]y$/.test(en))return en.slice(0,-1)+"ily";
+  if(/le$/.test(en)&&en.length>3&&!isVowel(en[en.length-3]))return en.slice(0,-1)+"y";
+  if(/ll$/.test(en))return en+"y";
+  return en+"ly";
+}
+function stemVariants(en){
+  var out=[],seen={};
+  function add(s){if(s&&s.length>=2&&s!==en&&!seen[s]){seen[s]=1;out.push(s);}}
+  var sufs=["ingly","edly","ingly","ness","ment","tion","sion","ity","ance","ence",
+    "able","ible","ful","less","ous","ive","ical","ally","ly","ing","ed","er","est",
+    "al","ic","ist","ism","ize","ise","ify","en","y","s","es"];
+  sufs.forEach(function(suf){
+    if(en.length>suf.length+1&&en.slice(-suf.length)===suf){
+      var stem=en.slice(0,-suf.length);
+      add(stem);add(stem+"e");
+      if(/i$/.test(stem))add(stem.slice(0,-1)+"y");
+      if(stem.length>2&&stem[stem.length-1]===stem[stem.length-2])
+        add(stem.slice(0,-1));
+    }
+  });
+  ["un","in","im","ir","il","dis","non","re","pre","over","under","mis","anti","de"]
+    .forEach(function(pre){
+      if(en.indexOf(pre)===0&&en.length-pre.length>=4)add(en.slice(pre.length));
+    });
+  return out;
+}
+function derivCandidates(en,pos){
+  var out=[],seen={};
+  function add(s){if(s&&s!==en&&!seen[s]){seen[s]=1;out.push(s);}}
+  var bases=[en];
+  if(/e$/.test(en))bases.push(en.slice(0,-1));
+  if(/[^aeiou]y$/.test(en))bases.push(en.slice(0,-1)+"i");
+  bases.forEach(function(b){
+    ["ness","ment","ity","tion","sion","ance","ence","ful","less","able","ible",
+     "ive","al","ical","ous","ic","ist","ism","ize","ise","ify","en","er","or",
+     "ship","hood","dom","ly","ing","ed","s","es"].forEach(function(suf){
+      add(b+suf);
+    });
+  });
+  if(pos==="v")bases.forEach(function(b){add(b+"er");add(b+"or");});
+  if(en.length>=4)["un","in","im","ir","il","dis","non","mis","over","under"]
+    .forEach(function(pre){add(pre+en);});
+  return out;
+}
+function lev(a,b){
+  if(Math.abs(a.length-b.length)>3)return 99;
+  var prev=[],i,j;
+  for(j=0;j<=b.length;j++)prev[j]=j;
+  for(i=1;i<=a.length;i++){
+    var cur=[i];
+    for(j=1;j<=b.length;j++)
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    prev=cur;
+  }
+  return prev[b.length];
+}
+
+function chipHtml(item,libMode){
+  var en=item.en,sub=item.sub||"";
+  var key=en.toLowerCase();
+  var inLib=!!libAll()[key];
+  var attrs,cls="usage-chip";
+  if(item.jump&&inLib){
+    cls+=" u-jump";
+    attrs=libMode?('data-related-key="'+escU(key)+'"')
+                 :('data-syn-word="'+escU(key)+'"');
+  }else{
+    attrs='data-say-text="'+escU((item.say||en).replace(/\//g,', '))+'"';
+  }
+  var label=(item.jump&&inLib)
+    ?(isImm()?("Open "+en):("跳到 "+en+" 詳情並聽發音"))
+    :(isImm()?("Listen: "+(item.say||en)):("聽發音："+(item.say||en)));
+  return '<button type="button" class="'+cls+'" '+attrs+' aria-label="'+escU(label)+'">'
+    +'<span class="u-en en">'+escU(en)+'</span>'
+    +(sub?'<span class="u-sub">'+escU(sub)+'</span>':"")
+    +'</button>';
+}
+function groupHtml(label,items,libMode,note){
+  if(!items.length)return "";
+  return '<div class="usage-group"><div class="usage-glabel">'+escU(label)+'</div>'
+    +'<div class="usage-chips">'
+    +items.map(function(it){return chipHtml(it,libMode);}).join("")
+    +'</div>'
+    +(note?'<p class="usage-note">'+escU(note)+'</p>':"")
+    +'</div>';
+}
+
+function relParts(w){
+  var rel=String(w.rel||"").trim(),out={phrases:[],syn:[],ant:[]};
+  if(!rel)return out;
+  var m;
+  if((m=rel.match(/同義\s*([^；;]+)/)))
+    out.syn=m[1].split(/[、,]/).map(function(s){return s.trim();}).filter(Boolean);
+  if((m=rel.match(/反義\s*([^；;]+)/)))
+    out.ant=m[1].split(/[、,]/).map(function(s){return s.trim();}).filter(Boolean);
+  if(out.syn.length||out.ant.length)return out;
+  rel.split(/[；;]/).forEach(function(part){
+    part=part.trim();if(!part)return;
+    var mm=part.match(/^([A-Za-z][A-Za-z'’\- ]*[A-Za-z])\s*(.*)$/)
+      ||part.match(/^([A-Za-z]+)\s*(.*)$/);
+    if(mm)out.phrases.push({en:mm[1].trim(),sub:(mm[2]||"").trim()});
+  });
+  return out;
+}
+function examplePhrase(w,ex){
+  if(!ex)return null;
+  var en=String(w.en||"").toLowerCase();
+  var forms={};forms[en]=1;forms[plural(en)]=1;forms[thirdPerson(en)]=1;
+  forms[pastForm(en)]=1;forms[ingForm(en)]=1;
+  if(IRREG[en])IRREG[en].forEach(function(f){
+    String(f).split("/").forEach(function(x){if(x)forms[x]=1;});});
+  en.split(/[\s/]+/).forEach(function(p){if(p)forms[p]=1;});
+  var toks=String(ex).replace(/[“”"]/g,"").split(/\s+/)
+    .map(function(t){return t.replace(/^[^A-Za-z'’\-]+|[^A-Za-z'’\-]+$/g,"");})
+    .filter(Boolean);
+  var idx=-1,i;
+  for(i=0;i<toks.length;i++){if(forms[toks[i].toLowerCase()]){idx=i;break;}}
+  if(idx<0)return null;
+  var prep={for:1,to:1,with:1,in:1,on:1,at:1,of:1,from:1,about:1,into:1,by:1,as:1};
+  var before={a:1,an:1,the:1,this:1,that:1,my:1,your:1,his:1,her:1,our:1,their:1,
+    very:1,more:1,most:1,so:1,too:1,to:1,can:1,will:1,would:1,should:1,must:1,
+    is:1,are:1,was:1,were:1,be:1,been:1,being:1,feel:1,feels:1,look:1,looks:1,
+    get:1,gets:1,make:1,makes:1,take:1,takes:1,have:1,has:1,do:1,does:1};
+  var start=idx,end=idx;
+  if(idx+1<toks.length&&prep[toks[idx+1].toLowerCase()]){
+    end=Math.min(toks.length-1,idx+2);
+    if(end+1<toks.length&&/^(a|an|the|my|your|his|her|our|their|this|that)$/i.test(toks[end]))
+      end=Math.min(toks.length-1,end+1);
+  }else if(idx>0&&before[toks[idx-1].toLowerCase()]){
+    start=idx-1;
+    if(idx+1<toks.length&&!/^(is|are|was|were|and|but|or|to|for|with|in|on|at)$/i.test(toks[idx+1])
+       &&start===idx-1&&/^(a|an|the|this|that|my|your)$/i.test(toks[start]))
+      end=idx; /* a/the + 名詞 就夠 */
+  }else if(idx+1<toks.length){
+    end=idx+1;
+  }else if(idx>0){
+    start=idx-1;
+  }
+  var phrase=toks.slice(start,end+1).join(" ");
+  if(phrase.toLowerCase()===en)return null;
+  return phrase;
+}
+
+function collocations(w,pos,ex,rel){
+  var en=String(w.en||""),key=en.toLowerCase(),zh=zhShort(w);
+  var items=[],seen={};
+  function add(phrase,sub,say){
+    var k=phrase.toLowerCase();
+    if(!phrase||seen[k])return;seen[k]=1;
+    items.push({en:phrase,sub:isImm()?"":(sub||""),say:say||phrase.replace(/\s*\+.*$/,"")});
+  }
+  var cur=COLLOC[key];
+  if(cur)cur.split(";").forEach(function(p){
+    var a=p.split("|");add(a[0],a[1]||"");
+  });
+  rel.phrases.forEach(function(p){
+    if(p.en.indexOf(" ")>=0)add(p.en,p.sub);
+  });
+  var ep=examplePhrase(w,ex);
+  if(ep)add(ep,"例句裡這樣用");
+  var art=/^[aeiou]/i.test(en)?"an":"a";
+  if(pos==="n"){
+    if(/^[A-Z]/.test(en)&&en.length>1&&en.slice(1)!==en.slice(1).toUpperCase()){
+      add(en+" + 名詞","專有名詞後接名詞",en);
+    }else if(/s$/.test(key)&&UNCOUNT[key]){
+      add("these "+en,"這些"+zh);add("the "+en,"這個"+zh);
+    }else{
+      add("the "+en,"這個"+zh);
+      if(!UNCOUNT[key])add(art+" "+en,"一個"+zh);
+      add("my "+en,"我的"+zh);
+    }
+  }else if(pos==="v"){
+    if(/(ing|ed)$/.test(key)){
+      add("be "+en,"正在／已經"+zh);add("very "+en,"非常"+zh);
+    }else{
+      add("to "+en,"去"+zh);add("can "+en,"可以"+zh);
+      add("want to "+en,"想要"+zh);
+    }
+  }else if(pos==="adj"){
+    if(ATTR_ONLY[key]){
+      add(art+" "+en+" + 名詞",zh+"的（放名詞前）",art+" "+en);
+      add("the "+en+" + 名詞","那個"+zh+"的", "the "+en);
+    }else{
+      add("be "+en,"是"+zh+"的");add("very "+en,"非常"+zh);
+      add("so "+en,"好"+zh);
+    }
+  }else if(pos==="adv"){
+    if(FREQ_ADV[key]){
+      add(en+" + 動詞","放動詞前後",en);
+      add("動詞 + "+en,"修飾動作",en);
+    }else{
+      add("do it "+en,zh+"做");
+      add(en+" + 動詞","修飾動作",en);
+      if(/ly$/.test(key))add("very "+en,"非常"+zh);
+    }
+  }else if(pos==="prep"){
+    add(en+" + 名詞","後面接名詞",en);
+    add(en+" me / you","接人稱代名詞",en);
+  }else if(pos==="conj"){
+    add(en+" + 子句","連接句子",en);
+    add(en+" I ...","後面接完整句子",en);
+  }else if(pos==="pron"){
+    add(en+" + 動詞","當主詞／受詞",en);
+  }else if(pos==="num"){
+    add(en+" + 名詞複數","數量＋名詞",en);
+    add("number "+en,"第"+en+"號");
+  }else if(pos==="int"){
+    add(en+"!","打招呼／感嘆",en);
+  }else if(pos==="aux"){
+    add(en+" + 動詞原形","後面接原形動詞",en);
+  }else if(pos==="art"){
+    add(en+" + 名詞","冠詞＋名詞",en);
+  }else{
+    add("the "+en,"這個"+zh);add(en+" + 名詞","後接名詞",en);
+  }
+  return items.slice(0,5);
+}
+
+function familyItems(w,pos,rel){
+  var en=String(w.en||""),key=en.toLowerCase(),lib=libAll();
+  var items=[],seen={};seen[key]=1;
+  function add(form,label){
+    var k=String(form||"").toLowerCase().trim();
+    if(!k||seen[k]||k.indexOf("/")>=0&&false)return;
+    if(seen[k])return;seen[k]=1;
+    var lw=lib[k];
+    var sub=label||"";
+    if(lw&&lw.zh&&!isImm()){
+      var z=String(lw.zh).split(/[；;]/)[0];
+      sub=sub?(sub+" · "+z):z;
+    }
+    items.push({en:form,sub:isImm()?(label||""):sub,jump:!!lw});
+  }
+  /* 詞根家族（站內已有資料） */
+  try{
+    var ri=(typeof ROOT_BY_WORD!=="undefined")?ROOT_BY_WORD[key]:null;
+    if(ri)ri.fam.words.forEach(function(r){
+      if(r[0]!==key)add(r[0],isImm()?"word family":"詞根家族");
+    });
+  }catch(e){}
+  /* 功能字家族 */
+  if(FUNC_FAM[key])FUNC_FAM[key].split(",").forEach(function(f){
+    add(f.trim(),isImm()?"family":"同家族");
+  });
+  /* rel 裡的單字 */
+  rel.phrases.forEach(function(p){
+    if(p.en.indexOf(" ")<0)add(p.en,p.sub||(isImm()?"related":"相關字"));
+  });
+  /* 規則變化 */
+  if(pos==="n"&&!/^[A-Z]/.test(en)){
+    if(!UNCOUNT[key]&&!/s$/.test(key))add(plural(key),isImm()?"plural":"複數");
+    else if(IRREG[key])add(IRREG[key][0],isImm()?"plural":"複數");
+  }else if(key==="be"||key==="have"||key==="do"){
+    ({be:[["am","現在式"],["is","現在式"],["are","現在式"],["was","過去式"],["were","過去式"],["been","過去分詞"],["being","-ing 形"]],
+      have:[["has","第三人稱"],["had","過去式"],["having","-ing 形"]],
+      do:[["does","第三人稱"],["did","過去式"],["done","過去分詞"],["doing","-ing 形"]]})[key]
+      .forEach(function(f){add(f[0],isImm()?"form":f[1]);});
+  }else if(pos==="v"&&!/(ing|ed)$/.test(key)){
+    add(thirdPerson(key),isImm()?"he/she form":"第三人稱");
+    add(pastForm(key),isImm()?"past tense":"過去式");
+    if(IRREG[key]&&IRREG[key][1]&&IRREG[key][1]!==IRREG[key][0])
+      add(IRREG[key][1],isImm()?"past participle":"過去分詞");
+    add(ingForm(key),isImm()?"-ing form":"-ing 形");
+  }else if(pos==="adj"){
+    if(!ATTR_ONLY[key]&&(key.length<=5||/y$/.test(key)||/(le|ow|er)$/.test(key))&&!/(ful|ous|ive|al|ic|able|ible)$/.test(key)&&!{double:1,triple:1,modern:1,recent:1,proper:1,single:1}[key]){
+      add(compForm(key,false),isImm()?"comparative":"比較級");
+      add(compForm(key,true),isImm()?"superlative":"最高級");
+    }
+    if(!/ly$/.test(key))add(lyForm(key),isImm()?"adverb":"副詞");
+  }else if(pos==="adv"&&/ly$/.test(key)){
+    stemVariants(key).forEach(function(s){
+      if(lib[s])add(s,isImm()?"adjective":"形容詞原形");
+    });
+  }
+  /* 字庫裡真的存在的衍生／同幹字 */
+  derivCandidates(key,pos).forEach(function(c){
+    if(lib[c])add(c,isImm()?"word family":"衍生字");
+  });
+  stemVariants(key).forEach(function(s){
+    if(lib[s])add(s,isImm()?"word family":"同家族");
+  });
+  /* 保底：同前綴字 */
+  if(items.length<2){
+    Object.keys(lib).filter(function(k){
+      return k!==key&&k.slice(0,Math.min(4,key.length))===key.slice(0,Math.min(4,key.length));
+    }).slice(0,4).forEach(function(k){add(k,isImm()?"word family":"同家族");});
+  }
+  if(items.length<2&&pos!=="v")add(plural(key),isImm()?"plural":"複數／變化形");
+  if(items.length<2)add(ingForm(key),isImm()?"-ing form":"-ing 形");
+  return items.slice(0,8);
+}
+
+function similarItems(w,rel){
+  var en=String(w.en||""),key=en.toLowerCase(),lib=libAll();
+  var items=[],seen={};seen[key]=1;
+  function add(form,label){
+    var k=String(form||"").toLowerCase().trim();
+    if(!k||seen[k])return;seen[k]=1;
+    var lw=lib[k],sub=label||"";
+    if(lw&&lw.zh&&!isImm()){
+      var z=String(lw.zh).split(/[；;]/)[0];
+      sub=sub?(sub+" · "+z):z;
+    }
+    items.push({en:form,sub:isImm()?(label||""):sub,jump:!!lw});
+  }
+  if(CONFUSE[key])CONFUSE[key].split(",").forEach(function(f){
+    add(f.trim(),isImm()?"easy to mix up":"易混");
+  });
+  /* 同義／反義（EN_DEF 資料＋Day rel） */
+  var syn=rel.syn.slice(),ant=rel.ant.slice();
+  try{
+    var d=(typeof defOf==="function")?defOf({key:key,en:en}):null;
+    if(d){syn=syn.concat(d.syn||[]);ant=ant.concat(d.ant||[]);}
+  }catch(e){}
+  syn.slice(0,3).forEach(function(s){add(s,isImm()?"same meaning":"同義");});
+  ant.slice(0,2).forEach(function(s){add(s,isImm()?"opposite":"反義");});
+  /* 拼字相似 */
+  var sim=[];
+  try{
+    if(typeof similarWords==="function")
+      sim=similarWords({key:key,en:en,zh:w.zh||""})||[];
+  }catch(e){}
+  sim.slice(0,5).forEach(function(x){add(x.en||x.key,isImm()?"similar spelling":"拼字像");});
+  if(items.length<3){
+    var cand=[];
+    Object.keys(lib).forEach(function(k){
+      if(k===key||k[0]!==key[0]||Math.abs(k.length-key.length)>3)return;
+      var d=lev(key,k);
+      if(d<=3)cand.push({k:k,d:d});
+    });
+    cand.sort(function(a,b){return a.d-b.d;});
+    cand.slice(0,6).forEach(function(c){
+      add(c.k,isImm()?"similar spelling":"拼字像");
+    });
+  }
+  if(items.length<2){
+    Object.keys(lib).filter(function(k){
+      return k!==key&&k.slice(0,2)===key.slice(0,2);
+    }).slice(0,4).forEach(function(k){add(k,isImm()?"similar spelling":"拼字像");});
+  }
+  return items.slice(0,8);
+}
+
+window.__usageHtml=function(w,opts){
+  opts=opts||{};
+  if(!w||!w.en)return "";
+  var libMode=!!opts.lib;
+  var ex=opts.ex||w.ex||"";
+  if(!ex&&libMode){
+    try{ex=(typeof libExample==="function")?libExample(w).ex:"";}catch(e){}
+  }
+  var pos=normPos(w),rel=relParts(w);
+  var col=collocations(w,pos,ex,rel);
+  var fam=familyItems(w,pos,rel);
+  var sim=similarItems(w,rel);
+  /* 分級庫詳情：讓 data-related-key 的上一字／下一字能在相關字之間跳 */
+  if(libMode){
+    var keys=[];
+    fam.concat(sim).forEach(function(it){
+      var k=it.en.toLowerCase();
+      if(it.jump&&keys.indexOf(k)<0)keys.push(k);
+    });
+    try{relatedKeysCurrent=keys;}catch(e){}
+  }
+  var imm=isImm();
+  return '<div class="usage-box" data-usage-box>'
+    +'<div class="usage-title">'+(imm?"Related usage":"相關用法")
+    +'<span class="usage-hint">'
+    +(imm?"Tap to listen · tap a word to open it":"點詞組聽發音 · 點單字跳過去看")
+    +'</span></div>'
+    +groupHtml(imm?"Common phrases":"常見搭配詞組",col,libMode)
+    +groupHtml(imm?"Word family":"詞性變化／家族",fam,libMode)
+    +groupHtml(imm?"Similar and easy to mix up":"相似／易混詞",sim,libMode,
+      imm?"Look at the meaning — similar spelling, different word."
+         :"拼字或意思很像，中文不同，別看混了。")
+    +'</div>';
+};
 })();

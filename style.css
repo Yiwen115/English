@@ -5710,3 +5710,24 @@ input:focus,select:focus,textarea:focus{border-color:#F2A9C0!important;box-shado
   .stage-player.ktv-sticky .ktv-cap-zh{font-size:14.5px}
   .stage-player.ktv-sticky .ktv-cap-next{display:none}
 }
+
+
+/* ===== 相關用法：搭配詞組／詞性變化家族／相似易混詞（每字都有，點了能聽能跳） ===== */
+.usage-box{margin-top:22px;text-align:left;background:var(--surface2);border-radius:16px;padding:18px 20px 16px}
+.usage-title{font-weight:900;font-size:16px;color:var(--ink)}
+.usage-hint{color:var(--muted);font-weight:600;font-size:13px;margin-left:8px}
+.usage-group{margin-top:14px}
+.usage-glabel{font-size:12.5px;font-weight:900;letter-spacing:.08em;color:var(--muted)}
+.usage-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.usage-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-height:44px;
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;
+  padding:7px 15px;color:var(--ink);cursor:pointer;text-align:left}
+.usage-chip:hover{border-color:var(--coral)}
+.usage-chip .u-en{font-weight:800;font-size:15.5px;overflow-wrap:anywhere}
+.usage-chip .u-sub{color:var(--muted);font-weight:600;font-size:13px;overflow-wrap:anywhere}
+.usage-chip .spk-ico{flex:none;color:var(--coral)}
+.usage-chip.u-jump .u-en{color:var(--coral)}
+.usage-note{color:var(--muted);font-weight:600;font-size:13px;margin:8px 0 0;line-height:1.6}
+.bk-stage .usage-box{margin-bottom:4px}
+.td-detail .usage-box{margin-top:16px}
+@media (max-width:560px){.usage-box{padding:16px 14px 14px}.usage-hint{display:block;margin:2px 0 0}}
