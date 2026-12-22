@@ -1958,8 +1958,8 @@ function renderRootMember(){
 function renderRoots(){
   if(!S.rootLearned)S.rootLearned={};
   const done=ROOT_FAMILIES.filter(f=>S.rootLearned[f.id]).length;
-  $("rootProgressText").textContent=done+" / "+ROOT_FAMILIES.length+(IMM?" families":" 個家族");
-  $("rootProgressBar").style.width=(done/ROOT_FAMILIES.length*100)+"%";
+  if($("rootProgressText"))$("rootProgressText").textContent=done+" / "+ROOT_FAMILIES.length;
+  if($("rootProgressBar"))$("rootProgressBar").style.width=(done/ROOT_FAMILIES.length*100)+"%";
   $("rootBestText").textContent=S.rootBest
     ?("詞根測驗最佳成績："+Math.round(S.rootBest/10)+" 題"):"";
   document.querySelectorAll("#rootFilterSeg button").forEach(b=>{
@@ -2458,8 +2458,8 @@ if(listenIdx===-1)listenIdx=0;
 let listenRate=1;
 function renderListen(){
   const doneCount=Object.keys(S.listenDone).length;
-  $("listenProgressText").textContent=doneCount+" / "+LISTEN_LESSONS.length+(IMM?" lessons":" 課");
-  $("listenProgressBar").style.width=(doneCount/LISTEN_LESSONS.length*100)+"%";
+  if($("listenProgressText"))$("listenProgressText").textContent=doneCount+" / "+LISTEN_LESSONS.length;
+  if($("listenProgressBar"))$("listenProgressBar").style.width=(doneCount/LISTEN_LESSONS.length*100)+"%";
   $("lessonGrid").innerHTML=LISTEN_LESSONS.map((l,i)=>
     '<button class="card lesson-pick-card" data-lesson="'+i+'" aria-pressed="'+String(i===listenIdx)+'">'
     +'<div class="no">'+(IMM?"Lesson "+(i+1)+" · "+esc(LISTEN_EN[i].tag)
@@ -2844,26 +2844,16 @@ const STOPWORDS=new Set(("the a an and or but if then so as at by for from in in
  "do does did done have has had having will would can could shall should may might must not no yes oh ooh yeah la na " +
  "what when where who whom why how which there here all any some more most other than too very just").split(" "));
 
-function updateSongProgress(){
-  const done=SONGS.filter(s=>S.songDone[s.id]).length;
-  const t=$("songProgressText"),b=$("songProgressBar");
-  if(t)t.textContent=done+" / "+SONGS.length+" 首";
-  if(b)b.style.width=Math.round(done/SONGS.length*100)+"%";
-}
+function updateSongProgress(){}
 function renderSongGrid(){
   $("songGrid").innerHTML=SONGS.map(s=>
     '<button class="card song-card'+(s.featured?" featured":"")+'" data-song-id="'+s.id+'" aria-pressed="'+String(s.id===selectedSongId)+'">'
-    +(S.songDone[s.id]?'<span class="done-tag">✓ '+(IMM?"Sung":"唱過了")+'</span>'
-      :(s.featured?'<span class="pick-tag">'+(IMM?"Your pick":"你點的歌")+'</span>':""))
+    +(s.featured?'<span class="pick-tag">'+(IMM?"Your pick":"你點的歌")+'</span>':"")
     +'<div class="disc" aria-hidden="true">'+s.disc+'</div>'
     +'<h3 class="en">'+esc(s.title)+'</h3>'
     +'<div class="artist">'+esc(IMM?i18nText(s.artist):s.artist)+'</div>'
-    +(IMM?'<p>Sing along, tap the words, fill in the chorus.</p>':'<p>'+esc(s.why)+'</p>')
-    +'<span class="chip basic">▶ '+(IMM?"Play here":"在這頁播整首")+'</span> '
-    +'<span class="chip">'+esc(IMM?i18nText(s.level):s.level)+'</span> '
-    +'<span class="chip">'+esc(IMM?i18nText(s.theme):s.theme)+'</span>'
+    +'<span class="chip basic">▶ '+(IMM?"Original audio":"原唱跟唱")+'</span>'
     +'</button>').join("");
-  updateSongProgress();
 }
 function songSayBtn(text,label,rate,small){
   return '<button class="sentence-btn'+(small?" small":"")+(rate&&rate<0.7?" slow":"")+'" data-song-say="'+esc(text)+'"'
@@ -2886,35 +2876,27 @@ function ytEmbedUrl(s){
 function stageHtml(s,autoplay,plain,frameId){
   return '<div class="stage-player" id="stagePlayer">'
   +'<div class="stage-top"><span class="disc-spin" aria-hidden="true">♪</span>'
-  +'<div><h3>'+(IMM?"Sing the whole song":"整首原唱跟唱")+'</h3><div class="sub">'
-  +esc(s.title)+' ・ '+esc(IMM?i18nText(s.artist):s.artist)+' ・ '+(IMM?"press play and sing along":"按播放，整首跟著唱")+'</div></div>'
+  +'<div><h3>'+(IMM?"Sing along — original audio":"原唱跟唱")+'</h3><div class="sub">'
+  +esc(s.title)+' ・ '+esc(IMM?i18nText(s.artist):s.artist)+'</div></div>'
   +'<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>'
-  +'<div class="yt-wrap"><iframe id="'+esc(frameId||"ytFrame")+'" src="'+esc(ytEmbedUrl(s))+'" title="'+esc(s.title)+' 官方影片"'
+  /* 影片畫面藏起來（CSS .stage-player .yt-wrap），只用它的原唱聲音 */
+  +'<div class="yt-wrap" aria-hidden="true"><iframe id="'+esc(frameId||"ytFrame")+'" src="'+esc(ytEmbedUrl(s))+'" title="'+esc(s.title)+' 原唱" tabindex="-1"'
   +' sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen'
-  +' referrerpolicy="strict-origin-when-cross-origin"'+(plain?' loading="lazy"':"")+'></iframe></div>'
+  +' referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
   +'<div class="ktv-caption" hidden><div class="ktv-cap-main"><div class="ktv-cap-en en"></div>'
   +'<div class="ktv-cap-zh"></div><div class="ktv-cap-next en"></div></div>'
   +'<button type="button" class="btn small ktv-cap-pause" data-ktv-pause aria-label="原唱播放或暫停">⏯ 原唱</button></div>'
-  +'<p class="yt-src">'+esc(IMM?"Official video, embedded":(s.srcLabel||"官方影片嵌入播放"))
-  +' ・ <a href="https://www.youtube.com/watch?v='+ytVideoId(s.url)+'" target="_blank" rel="noopener">YouTube '+(IMM?"source":"來源")+' ↗</a></p>'
-  +(plain
-    ? '<p class="sing-status">▶ '+(IMM?"Tap the play button in the middle of the video — it plays right here. Break down each line below."
-      :"播放方法：點影片中間的播放鍵，就在這頁直接播原調。下面點任一句歌詞，影片會跳到那句。")+'</p>'
-    : '<div class="sing-controls">'
-      +'<button class="btn coral play-main" data-sing="play" id="singPlayBtn">▶ '+(IMM?"Play the whole song here":"在這裡播放整首")+'</button>'
-      +'<button class="btn" data-sing="back10">⏪ '+(IMM?"Back 10s":"倒退 10 秒")+'</button>'
-      +'<button class="btn" data-sing="fwd10">'+(IMM?"Forward 10s":"快進 10 秒")+' ⏩</button>'
-      +'<button class="btn" data-sing="restart">↺ '+(IMM?"From the start":"從頭唱")+'</button>'
-      +'<button class="btn" data-sing="speed" data-rate="0.5" aria-pressed="false">0.5x</button>'
-      +'<button class="btn" data-sing="speed" data-rate="0.75" aria-pressed="false">0.75x '+(IMM?"sing along":"跟唱")+'</button>'
-      +'<button class="btn" data-sing="speed" data-rate="1" aria-pressed="true">1x '+(IMM?"original":"原速")+'</button>'
-      +'<button class="btn sunny" data-sing="loop-a">↻ '+(IMM?"Loop start":"循環起點")+'</button>'
-      +'<button class="btn sunny" data-sing="loop-b">'+(IMM?"Loop end":"循環終點")+'</button>'
-      +'<button class="btn ghost" data-sing="loop-clear" style="color:#fff">'+(IMM?"Clear loop":"清除循環")+'</button>'
-      +'</div>'
-      +'<p class="sing-status" id="singStatus" aria-live="polite">'
-      +(IMM?"Tap the play button in the middle of the video, or press the red button below. Chorus too fast? Use 0.75x or set a loop."
-        :"播放方法：點影片中間的播放鍵，或按下面的紅色按鈕，就在這頁播。副歌跟不上就切 0.75 倍，或設循環一直唱。")+'</p>')
+  +'<div class="sing-controls">'
+  +'<button class="btn coral play-main" data-sing="play" id="singPlayBtn">▶ '+(IMM?"Play original":"播放原唱")+'</button>'
+  +'<button class="btn" data-sing="back10">⏪ '+(IMM?"Back 10s":"倒退 10 秒")+'</button>'
+  +'<button class="btn" data-sing="restart">↺ '+(IMM?"From the start":"從頭唱")+'</button>'
+  +'<button class="btn" data-sing="speed" data-rate="0.75" aria-pressed="false">0.75x '+(IMM?"slow":"慢一點")+'</button>'
+  +'<button class="btn" data-sing="speed" data-rate="1" aria-pressed="true">1x '+(IMM?"original":"原速")+'</button>'
+  +'</div>'
+  +'<p class="sing-status" id="singStatus" aria-live="polite">'
+  +(IMM?"Original audio only. Tap any lyric line to jump there."
+    :"只播原唱聲音，沒有影片畫面。點任一句歌詞就跳到那句。")+'</p>'
+  +'<p class="yt-src"><a href="https://www.youtube.com/watch?v='+ytVideoId(s.url)+'" target="_blank" rel="noopener">YouTube '+(IMM?"source":"來源")+' ↗</a></p>'
   +'</div>';
 }
 function sectionMapHtml(s){
@@ -2945,7 +2927,7 @@ function ensureYtApi(cb){
     ytApiLoading=true;
     const sc=document.createElement("script");
     sc.src="https://www.youtube.com/iframe_api";sc.async=true;
-    sc.onerror=function(){ytApiLoading=false;singStatus("點影片中間的播放鍵，就在這頁直接播 ▶");};
+    sc.onerror=function(){ytApiLoading=false;singStatus("按「播放原唱」就開始 ▶");};
     document.head.appendChild(sc);
   }
 }
@@ -2959,7 +2941,7 @@ function initSongPlayer(){
     if(!$("ytFrame")||!window.YT||!window.YT.Player)return;
     try{
       ytPlayer=new window.YT.Player("ytFrame",{events:{
-        onReady:function(){ytReady=true;try{ytPlayer.setPlaybackRate(ytSpeed);}catch(e){}},
+        onReady:function(){ytReady=true;try{ytPlayer.setPlaybackRate(ytSpeed);}catch(e){}if(window.__pendingSongPlay){window.__pendingSongPlay=false;try{ytPlayer.playVideo();}catch(e){}checkPlayStarted();}},
         onError:function(ev){
           ytReady=false;
           singStatus(ev.data===101||ev.data===150
@@ -2996,126 +2978,60 @@ function checkPlayStarted(){
   ytPlayCheck=setTimeout(()=>{
     try{
       const st=ytPlayer&&ytReady?ytPlayer.getPlayerState():-1;
-      if(st!==1&&st!==3)singStatus("點一下影片中間的播放鍵，就在這頁直接播 ▶");
+      if(st!==1&&st!==3)singStatus("再按一次「播放原唱」 ▶");
     }catch(e){}
   },1600);
 }
+function activeSongPlayer(){
+  if(ytPlayer&&ytReady)return ytPlayer;
+  if(typeof ktvState!=="undefined"&&ktvState.player&&ktvState.playerReady)return ktvState.player;
+  return null;
+}
 function handleSingControl(btn){
   const act=btn.dataset.sing;
-  if(act==="back10"||act==="fwd10"||act==="restart"){
-    if(!ytPlayer||!ytReady){toast("先點影片中間的播放鍵開始，再用快進倒退 ⏩");return;}
-    try{
-      const t=ytPlayer.getCurrentTime();
-      ytPlayer.seekTo(act==="restart"?0:Math.max(0,t+(act==="back10"?-10:10)),true);
-      ytPlayer.playVideo();checkPlayStarted();
-      singStatus(act==="restart"?"↺ 從頭開始，整首再唱一次！":(act==="back10"?"⏪ 倒退 10 秒，剛剛那句再聽一次。":"⏩ 快進 10 秒。"));
-    }catch(e){}
-    return;
-  }
+  const player=activeSongPlayer();
   if(act==="play"){
     stopPronunciation();
-    if(ytPlayer&&ytReady){
+    if(typeof ktvSetEnabled==="function")ktvSetEnabled(true);
+    if(player){
       try{
-        if(ytPlayer.getPlayerState()===1)ytPlayer.pauseVideo();
-        else{ytPlayer.playVideo();checkPlayStarted();}
+        if(player.getPlayerState()===1)player.pauseVideo();
+        else{player.playVideo();checkPlayStarted();}
         return;
       }catch(e){}
     }
-    /* API 還沒就緒時不重載 iframe（重載＋autoplay 在 iOS 會被擋），直接引導點影片播放鍵。 */
-    singStatus("點一下影片中間的播放鍵，就在這頁直接播 ▶");
-    const frame=$("ytFrame");
-    if(frame)frame.scrollIntoView({behavior:"smooth",block:"center"});
+    /* 播放器還沒載好：排隊，載好自動播原唱（不露影片畫面） */
+    window.__pendingSongPlay=true;
+    if(typeof ktvState!=="undefined")ktvState.pendingPlay=true;
+    initSongPlayer();
+    singStatus("原唱載入中…載好就自動播 ▶");
     return;
   }
   if(act==="speed"){
     ytSpeed=parseFloat(btn.dataset.rate);
     document.querySelectorAll('[data-sing="speed"]').forEach(b=>
       b.setAttribute("aria-pressed",String(parseFloat(b.dataset.rate)===ytSpeed)));
-    if(ytPlayer&&ytReady){try{ytPlayer.setPlaybackRate(ytSpeed);}catch(e){}}
+    if(player){try{player.setPlaybackRate(ytSpeed);}catch(e){}}
     singStatus(ytSpeed<1?"已切 "+ytSpeed+" 倍慢速，唱順了再切回 1 倍原速。":"▶ 已切回 1 倍原速，跟原唱一起唱！");
     return;
   }
-  if(act==="loop-clear"){
-    ytLoopA=null;ytLoopB=null;singStatus("循環清除了，整首繼續唱。");return;
-  }
-  if(!ytPlayer||!ytReady){toast("先點影片中間的播放鍵，唱到想循環的那段再設起點 ↻");return;}
-  let t=0;try{t=ytPlayer.getCurrentTime();}catch(e){}
-  if(act==="loop-a"){
-    ytLoopA=t;ytLoopB=null;
-    singStatus("↻ 循環起點設在 "+fmtTime(t)+"，唱完這段時按「循環終點」。");
-  }else if(act==="loop-b"){
-    if(ytLoopA===null){toast("先按「循環起點」，再按終點 ↻");return;}
-    if(t<ytLoopA+2){toast("終點太接近起點了，再唱幾秒再按");return;}
-    ytLoopB=t;
-    singStatus("↻ 循環 "+fmtTime(ytLoopA)+"–"+fmtTime(ytLoopB)+"，這段會一直重複，唱到順為止！");
-  }
+  if(!player){toast("先按「播放原唱」開始 ⏩");return;}
+  try{
+    const t=player.getCurrentTime();
+    player.seekTo(act==="restart"?0:Math.max(0,t+(act==="back10"?-10:10)),true);
+    player.playVideo();checkPlayStarted();
+    singStatus(act==="restart"?"↺ 從頭開始，整首再唱一次！":"⏪ 倒退 10 秒，剛剛那句再聽一次。");
+  }catch(e){}
 }
 function renderSongLesson(autoplay){
   const s=SONGS.find(x=>x.id===selectedSongId)||SONGS[0];
-  const shadow=S.songShadow[s.id]||0;
-  const blanked=s.hook.replace(new RegExp("\\b"+s.blank+"\\b","i"),"______");
-  const opts=shuffle([s.blank].concat(shuffle(s.vocab.map(v=>v[0]).filter(w=>w!==s.blank)).slice(0,2)));
   $("songLesson").innerHTML=
   '<div class="card song-lesson" id="songLessonCard">'
-  +'<div class="stage-head"><div class="n">♪</div><div><h3 class="en" style="font-size:28px">'+tapWords(s.title)+'</h3>'
-  +'<div class="muted small" style="font-weight:900">'+esc(IMM?i18nText(s.artist):s.artist)+' ・ '
-  +esc(IMM?i18nText(s.level):s.level)+' ・ '+esc(IMM?i18nText(s.theme):s.theme)+'</div></div>'
-  +'<span style="flex:1"></span>'
-  +'<span class="chip basic">▶ '+(IMM?"Video plays below — no jumping out":"影片在下面直接播，不用跳出去")+'</span></div>'
-  +(IMM?'<p class="lead" style="margin:6px 0 0">Listen, sing, tap the words. The chorus repeats — that is your practice.</p>'
-    :'<p class="lead" style="margin:6px 0 0">'+esc(s.why)+'</p>')
+  +'<div class="stage-head"><div class="n">♪</div><div style="min-width:0"><h3 class="en" style="font-size:24px;line-height:1.35;overflow-wrap:anywhere">'+tapWords(s.title)+'</h3>'
+  +'<div class="muted small" style="font-weight:900">'+esc(IMM?i18nText(s.artist):s.artist)+'</div></div></div>'
   +stageHtml(s,autoplay,false)
   +fullLyricsHtml(s)
-  +sectionMapHtml(s)
-
-  +'<h2 style="margin-top:26px">'+(IMM?"Step 1: "+s.vocab.length+" key words first"
-      :"第 1 步：先認 "+s.vocab.length+" 個關鍵字")+'</h2>'
-  +'<p class="small muted" style="font-weight:800;margin:0">'
-  +(IMM?"Hear each word. Tap any word in the sentence. Know these, then sing again — you will hear much more."
-    :"點喇叭聽單字，例句每個字也能點。先懂這些字，再回去唱一次會聽出很多。")+'</p>'
-  +'<div class="song-vocab">'+s.vocab.map(v=>IMM
-      ?'<div class="preteach">'+pxSceneHtml({en:v[0],key:v[0].toLowerCase()},"med")
-        +'<div class="w en">'+tapWords(v[0])+'</div>'
-        +'<div class="fc-def" style="font-size:16px;text-align:left;margin:2px 0">'
-        +esc(shortDef({en:v[0],key:v[0].toLowerCase()},60))+'</div>'
-        +'<div class="ex"><span class="en">'+tapWords(v[3])+'</span><br>'
-        +songSayBtn(v[0],"Word",0.72,true)+" "+songSayBtn(v[3],"Sentence",0.6,true)
-        +'</div><div style="margin-top:6px">'+peekHtml(v[1])+'</div></div>'
-      :'<div class="preteach"><div class="w en">'+tapWords(v[0])+'</div>'
-        +'<div class="homo">→ '+esc(v[2])+'</div><div class="zh">'+esc(v[1])+'</div>'
-        +'<div class="ex"><span class="en">'+tapWords(v[3])+'</span><br>'+esc(v[4])+'<br>'
-        +songSayBtn(v[0],"唸單字",0.72,true)+" "+songSayBtn(v[3],"例句",0.6,true)
-        +'</div></div>').join("")+'</div>'
-
-  +'<h2 style="margin-top:26px">'+(IMM?"Chorus":"副歌")+'</h2>'
-  +'<div class="hook-box"><div class="hook-label">♪ '+(IMM?"Key chorus line (tap any word)":"副歌關鍵句（點任何一個字聽發音）")+'</div>'
-  +'<div class="hook-line en">'+tapWords(s.hook)+'</div>'
-  +(IMM?'<div style="margin:6px 0">'+peekHtml(s.hookZh)+'</div>'
-    :'<div class="hook-zh">'+esc(s.hookZh)+'</div>')
-  +'<div class="cta-row">'
-  +'<button class="btn sunny" data-song-say="'+esc(s.hook)+'" data-song-rate="0.55">'+(IMM?"Say it slow":"慢速跟唸")+'</button>'
-  +'<button class="btn" data-song-say="'+esc(s.hook)+'" data-song-rate="0.85">▶ '+(IMM?"Normal speed":"正常速度唸")+'</button>'
-  +'<button class="btn primary" id="songShadowBtn">'+(IMM?"I sang along once (":"我跟唱了一次（")+'<span id="songShadowCount">'+shadow+'</span>'+(IMM?")":"）")+'</button>'
-  +'</div><p class="small" style="margin:10px 0 0;font-weight:800;opacity:.92">'
-  +(IMM?"Slow reading breaks the sounds apart. Sing with the real song above, loop the chorus."
-    :"這裡是拆發音用的慢速唸法；唱歌請用上面整首原唱，副歌循環唱到順。")+'</p></div>'
-
-  +'<div class="phrase-row">'+s.phrases.map(p=>
-      '<div class="phrase-card"><div class="p-en en">'+tapWords(p[0])+'</div>'
-      +(IMM?'<div style="margin:6px 0">'+peekHtml(p[1])+'</div>'
-        :'<div style="font-weight:900;margin-top:2px">'+esc(p[1])+'</div>'
-          +'<p class="small muted" style="margin:6px 0 10px;font-weight:700">'+esc(p[2])+'</p>')
-      +songSayBtn(p[0],IMM?"Say this phrase":"唸這個片語",0.65,true)+'</div>').join("")+'</div>'
-
-  +'<div class="song-quiz"><h2 style="margin-top:0">'+(IMM?"Step 3: Fill in the chorus":"第 3 步：填空挑戰")
-  +(S.songDone[s.id]?' <span class="chip basic">✓ '+(IMM?"Done":"已完成")+'</span>':"")+'</h2>'
-  +'<p style="font-weight:800;margin:0">'+(IMM?"One word is missing. Pick the right one:":"副歌句挖掉了一個字，選出正確的：")+'</p>'
-  +'<p class="en" style="font-size:32px;font-weight:800;margin:10px 0">'+tapWords(blanked)+'</p>'
-  +'<div class="listen-opts" id="songQuizOpts">'+opts.map(o=>
-      '<button class="en" data-song-quiz="'+esc(o)+'">'+esc(o)+'</button>').join("")+'</div>'
-  +'<p id="songQuizWhy" style="font-weight:900;margin:12px 0 0" aria-live="polite"></p>'
-  +'<div class="cta-row"><button class="btn" id="songPasteHint">▤ '+(IMM?"Back to tap-the-lyrics":"回到整首歌詞逐字點讀")+'</button></div>'
-  +'</div></div>';
+  +'</div>';
   initSongPlayer();
   populateFullLyrics(s);
 }
@@ -3132,8 +3048,8 @@ function fullLyricsHtml(s){
   return '<div class="full-lyrics" id="fullLyricsLesson">'
   +'<h2 style="margin-top:14px">▤ '+(IMM?"Lyrics":"歌詞")+'</h2>'
   +'<p class="small muted" style="font-weight:800;margin:0">'
-  +(IMM?"Tap a <b>word</b> to hear it, tap a <b>line</b> to hear the line, use Slow to break it down. Sing with the original above."
-    :"每句下面都有<b>中文</b>。<b>點歌詞文字任一處＝上面原唱影片跳到那句播原調</b>（不是機器唸）。按「🎤 原唱 KTV 跟唱」歌詞會跟著原唱一句一句亮起來。")+'</p>'
+  +(IMM?"Tap any line — the original jumps there. Chinese under every line."
+    :"每句下面都有<b>中文</b>。<b>點任一句＝原唱跳到那句</b>。")+'</p>'
   +'<div id="fullLyricsBody"></div></div>';
 }
 function populateFullLyrics(s){
@@ -3144,7 +3060,7 @@ function populateFullLyrics(s){
   +(IMM?"Paste the full lyrics once — saved automatically:":"整首歌詞貼一次就好（只貼這一次，之後自動保存）：")+'</p>'
   +'<div class="cta-row" style="margin:0 0 10px"><button class="btn coral" id="fullLyricsClipboard" style="font-size:16px;padding:13px 20px">▤ '
   +(IMM?"I copied the lyrics — paste and make tappable":"我已複製歌詞，一鍵貼上變可點")+'</button>'
-  +'<button class="btn sunny" data-go-reading>'+(IMM?"Or read a full article first":"先去閱讀區整篇點讀")+'</button></div>'
+  +'</div>'
   +'<textarea id="fullLyricsInput" aria-label="'+(IMM?"Full lyrics":"整首歌詞")+'" placeholder="'
   +(IMM?"Or paste the English lyrics here, one line each. Then tap the button below."
     :"或把整首英文歌詞貼在這裡，一句一行。&#10;貼完按下面的按鈕，整首每一字、每一句馬上變成可以按的。")+'"></textarea>'
@@ -3152,7 +3068,7 @@ function populateFullLyrics(s){
   +(IMM?"Done — make every word tappable":"貼好了，整首變成可點歌詞")+'</button></div>'
   +'<p class="small muted" style="margin:10px 0 0;font-weight:700">'
   +(IMM?"Lyrics stay in this browser. Next time you open this song, they are already here."
-    :"歌詞和中文翻譯存在你這台裝置的瀏覽器裡，下次打開自動出現，不用再貼；翻譯時每一句會送到免費翻譯服務查詢中文。")+'</p>';
+    :"貼一次就保存，下次打開自動出現。")+'</p>';
 }
 function renderSavedSongs(){
   const box=$("savedSongs");
@@ -3204,39 +3120,6 @@ $("songLesson").addEventListener("click",async e=>{
   if(e.target.closest("#fullLyricsLesson")&&handleCustomLessonClick(e,$("fullLyricsBody")))return;
   const sing=e.target.closest("[data-sing]");
   if(sing){handleSingControl(sing);return;}
-  const say=e.target.closest("[data-song-say]");
-  if(say){speakText(say.dataset.songSay,parseFloat(say.dataset.songRate||"0.8"));return;}
-  const s=SONGS.find(x=>x.id===selectedSongId)||SONGS[0];
-  if(e.target.closest("#songShadowBtn")){
-    const n=(S.songShadow[s.id]||0)+1;S.songShadow[s.id]=n;
-    if(n<=5){addPoints(2);toast("跟唱 +1 次，唱滿 3 次副歌就黏住了");}
-    else toast("跟唱 +1 次 越唱越順！");
-    $("songShadowCount").textContent=n;
-    if(window.__refreshUsefulStats)window.__refreshUsefulStats();save();return;
-  }
-  if(e.target.closest("#songPasteHint")){
-    const panel=$("fullLyricsLesson");
-    if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});
-    return;
-  }
-  const q=e.target.closest("[data-song-quiz]");
-  if(q){
-    const why=$("songQuizWhy");
-    document.querySelectorAll("#songQuizOpts button").forEach(b=>b.disabled=true);
-    if(q.dataset.songQuiz===s.blank){
-      q.classList.add("correct");sfx("correct");
-      if(!S.songDone[s.id]){
-        S.songDone[s.id]=true;addPoints(10);burst();
-        why.textContent="✓ 答對了！回去用上面播放器整首唱一次，副歌大聲唱 ♪";
-      }else why.textContent="✓ 答對了！這句副歌已經刻進腦袋了 ♪";
-      if(window.__refreshUsefulStats)window.__refreshUsefulStats();save();renderSongGrid();
-    }else{
-      q.classList.add("wrong");sfx("wrong");
-      document.querySelectorAll("#songQuizOpts button").forEach(b=>{
-        if(b.dataset.songQuiz===s.blank)b.classList.add("correct");});
-      why.textContent="✗ 差一點！正確的是 "+s.blank+"。再按一次慢速跟唸，邊唸邊記。";
-    }
-  }
 });
 
 /* ---- 貼歌詞：自動拆解成跟唱課程 ---- */
@@ -3448,7 +3331,7 @@ function ktvSetEnabled(on){
 }
 function ktvPlayOriginal(){
   if(!ktvState.hasVideo){
-    toast("這首還沒有原唱影片，先貼 YouTube 連結才能播原調 🎤");
+    toast("這首還沒有原唱，先貼 YouTube 連結 🎤");
     const input=ktvState.box&&ktvState.box.querySelector("[data-ktv-yt-input]");
     if(input){input.scrollIntoView({behavior:"smooth",block:"center"});input.focus();}
     return;
@@ -3459,8 +3342,9 @@ function ktvPlayOriginal(){
     try{p.playVideo();}catch(e){}
     toast("🎤 原唱 KTV 跟唱開始，點任一句跳到那句");
   }else{
+    ktvState.pendingPlay=true;window.__pendingSongPlay=true;
     if(ktvState.stageEl)ktvState.stageEl.scrollIntoView({behavior:"smooth",block:"center"});
-    toast("點原唱影片中間的播放鍵，歌詞就會跟著唱 🎤");
+    toast("原唱載入中，載好就自動播 🎤");
   }
 }
 function ktvSeekLine(i){
@@ -3471,7 +3355,7 @@ function ktvSeekLine(i){
     ktvState.pendingSeek=i;
     ktvSetIdx(i,false);
     if(ktvState.stageEl)ktvState.stageEl.scrollIntoView({behavior:"smooth",block:"center"});
-    toast("點原唱影片播放鍵，就會跳到第 "+(i+1)+" 句播原調 🎤");
+    toast("原唱載入中，會跳到第 "+(i+1)+" 句 🎤");
     return true;
   }
   try{
@@ -3490,7 +3374,7 @@ function initCustomKtvPlayer(frameId){
     if(!document.getElementById(frameId)||ktvState.box!==$("customLesson"))return;
     try{
       ktvState.player=new window.YT.Player(frameId,{events:{
-        onReady:function(){ktvState.playerReady=true;},
+        onReady:function(){ktvState.playerReady=true;if(ktvState.pendingPlay){ktvState.pendingPlay=false;try{ktvState.player.playVideo();}catch(e){}}},
         onStateChange:function(ev){
           if(ktvState.stageEl)ktvState.stageEl.classList.toggle("playing",ev.data===1);
           ktvSyncTick();
@@ -3498,20 +3382,6 @@ function initCustomKtvPlayer(frameId){
     }catch(e){}
   });
   ktvPoll=setInterval(ktvSyncTick,300);
-}
-function makeCustomQuiz(lines,freq){
-  const cands=lines.map((l,i)=>({l:l,i:i,
-    words:(l.match(/[A-Za-z]+(?:'[A-Za-z]+)?/g)||[])
-      .filter(w=>{const k=w.toLowerCase();return k.length>=3&&!STOPWORDS.has(k);})}))
-    .filter(c=>c.words.length>=2);
-  if(!cands.length)return null;
-  const c=cands[Math.floor(Math.random()*cands.length)];
-  const answer=c.words[Math.floor(Math.random()*c.words.length)];
-  const pool=Object.keys(freq).filter(w=>w!==answer.toLowerCase());
-  const opts=shuffle([answer.toLowerCase()].concat(shuffle(pool).slice(0,2)));
-  if(opts.length<2)return null;
-  return{line:c.l,answer:answer.toLowerCase(),opts:opts,
-    blanked:c.l.replace(new RegExp("\\b"+answer.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i"),"______")};
 }
 function renderCustomLesson(song,target,embedded){
   const box=target||$("customLesson");
@@ -3525,33 +3395,16 @@ function renderCustomLesson(song,target,embedded){
       ?{title:song.title||"我的歌",artist:song.artist||"",url:song.ytUrl,srcLabel:"你貼的原唱影片"}
       :null));
   const hasVideo=!!videoSong;
-  customQuizState=embedded?null:makeCustomQuiz(a.lines,a.freq);
-  const quizHtml=embedded?"":(customQuizState?
-    '<div class="song-quiz"><h2 style="margin-top:0">填空挑戰</h2>'
-    +'<p class="en" style="font-size:30px;font-weight:800;margin:8px 0">'+tapWords(customQuizState.blanked)+'</p>'
-    +'<div class="listen-opts custom-quiz-opts">'+customQuizState.opts.map(o=>
-        '<button class="en" data-custom-quiz="'+esc(o)+'">'+esc(o)+'</button>').join("")+'</div>'
-    +'<p class="custom-quiz-why" style="font-weight:900;margin:12px 0 0" aria-live="polite"></p>'
-    +'<div class="cta-row"><button class="btn small" data-custom-quiz-again>◆ 換一題</button></div></div>'
-    :'<p class="small muted" style="font-weight:800;margin-top:16px">歌詞再多貼幾句，就能自動出填空題喔。</p>');
+  customQuizState=null;
   const ytFormHtml=(!embedded&&!hasVideo)?
     '<div class="ktv-yt-form"><b>🎤 這首還沒有原唱影片</b>'
-    +'<p class="small muted" style="font-weight:800;margin:4px 0 10px">貼上原唱 YouTube 連結，就能原調 KTV 跟唱、點句跳到那句。沒有影片就只有機器慢速唸，那不是唱歌。</p>'
+    +'<p class="small muted" style="font-weight:800;margin:4px 0 10px">貼上原唱 YouTube 連結，就能聽原唱 KTV 跟唱、點句跳到那句。</p>'
     +'<div class="ktv-yt-row"><input type="url" data-ktv-yt-input placeholder="貼原唱 YouTube 連結" maxlength="200" aria-label="原唱 YouTube 連結">'
-    +'<button class="btn coral" data-ktv-yt-add>放入原唱影片</button></div></div>':"";
-  const headHtml=embedded?"":
+    +'<button class="btn coral" data-ktv-yt-add>放入原唱</button></div></div>':"";
+  const headHtml=embedded?"":(
     '<div class="stage-head"><div class="n">♪</div><div><h3 style="font-size:24px">'+esc(song.title||"我的歌")+'</h3>'
-    +'<div class="muted small" style="font-weight:900">'+esc(song.artist||"")+' ・ '+a.lines.length+' 句 ・ '
-    +a.unique+' 個關鍵單字 ・ 其中 '+a.known.length+' 個是站內 200 字</div></div></div>'
-    +(hasVideo?stageHtml(videoSong,false,true,"ytFrameCustom"):ytFormHtml)
-    +'<h2 style="margin-top:22px">關鍵字</h2>'
-    +'<p class="small muted" style="font-weight:800;margin:0">出現越多次的字越值得先學。點一下聽發音，有中文的是站內學過的字。</p>'
-    +'<div class="freq-row">'+a.top.map(w=>
-        '<button class="freq-chip" data-song-say="'+esc(w)+'" data-song-rate="0.72">'
-        +'<span class="en" style="font-size:21px">'+esc(w)+'</span> <span class="cnt">×'+a.freq[w]+'</span>'
-        +(wordByKey[w]?' <span style="color:var(--teal-dark)">'+esc(wordByKey[w].zh)+'</span>':"")
-        +'</button>').join("")+'</div>'
-    +'<h2 style="margin-top:26px">歌詞跟唱（中英對照）</h2>';
+    +'<div class="muted small" style="font-weight:900">'+esc(song.artist||"")+'</div></div></div>'
+    +(hasVideo?stageHtml(videoSong,false,true,"ytFrameCustom"):ytFormHtml));
   const offset=Number(song.ktvOffset||0);
   box.classList.remove("hide-zh");
   box.innerHTML=
@@ -3567,29 +3420,19 @@ function renderCustomLesson(song,target,embedded){
   +'<button class="btn small ghost" data-ktv-offset-reset>重設</button></span>'
   +'<button class="btn" data-zh-toggle aria-pressed="true">中文：開</button>'
   +'</div>'
-  +'<p class="ktv-hint">🎤 <b>點任一句歌詞＝原唱影片跳到那句播原調</b>（不是機器唸）。'
-  +(hasVideo?"唱到哪一句，那一句會放大亮起來並自動捲動；時間依整首長度均分估算，對不上用提前／延後微調，會保存。"
-            :"這首先貼上原唱連結，才有原調可以跳句跟唱。")
+  +'<p class="ktv-hint">🎤 <b>點任一句歌詞＝原唱跳到那句</b>。'
+  +(hasVideo?"唱到哪一句，那一句會亮起來。字幕對不上用提前／延後微調。"
+            :"先貼上原唱連結，才能點句跟唱。")
   +'</p>'
   +'<p class="small ktv-zh-status" data-zh-status aria-live="polite">中文翻譯準備中…</p>'
-  +'<div class="karaoke-bar"><span class="karaoke-label">拆發音練習（機器慢速唸，不是唱歌）：</span>'
-  +'<button class="btn" data-karaoke="play">▶ 逐句慢速唸整首</button>'
-  +'<button class="btn" data-karaoke="stop">⏹ 停止</button>'
-  +'<label style="font-weight:900;font-size:14px">速度 <select class="karaoke-rate" aria-label="拆發音速度">'
-  +'<option value="0.55">很慢</option><option value="0.72" selected>慢速</option><option value="0.92">接近原速</option></select></label>'
-  +'<button class="btn" data-karaoke="loop" aria-pressed="false">↻ 單句循環：關</button>'
-  +'</div>'
   +'<div class="lyric-list">'+a.lines.map((l,i)=>{
       const zh=(song.zhLines&&song.zhLines[i])||"中文翻譯中…";
-      return '<div class="lyric-line" data-line-row="'+i+'" title="點這一句：原唱影片跳到這句播原調"><span class="no">'+(i+1)+'</span>'
-      +'<div class="line-text"><span class="en">'+(hasVideo?esc(l):tapWords(l))+'</span>'
+      return '<div class="lyric-line" data-line-row="'+i+'" title="點這一句：原唱跳到這句"><span class="no">'+(i+1)+'</span>'
+      +'<div class="line-text"><span class="en">'+tapWords(l)+'</span>'
       +'<div class="lyric-zh" data-zh-line="'+i+'">'+esc(zh)+'</div>'
       +'</div>'
       +(hasVideo?'<button class="sentence-btn small ktv-seek-btn" data-line-seek="'+i+'" aria-label="原唱跳到第 '+(i+1)+' 句">🎤 原唱</button>':"")
-      +'<button class="sentence-btn small" data-line-play="'+i+'" aria-label="機器唸第 '+(i+1)+' 句">唸整句</button>'
-      +'<button class="sentence-btn small slow" data-line-slow="'+i+'" aria-label="慢速唸第 '+(i+1)+' 句">慢速</button>'
       +'</div>';}).join("")+'</div>'
-  +quizHtml
   +(embedded?"":'</div>');
   box.dataset.lines=JSON.stringify(a.lines);
   box.dataset.title=song.title||"我的歌";
@@ -3709,53 +3552,13 @@ function handleCustomLessonClick(e,container){
     if(!ytVideoId(url)){toast("連結看不懂，貼 YouTube 影片連結喔 🎤");if(input)input.focus();return true;}
     const song=ktvState.song||S.customSongs.find(c=>c.title===box.dataset.title);
     if(song){song.ytUrl=url;save();renderCustomLesson(song);
-      toast("原唱影片放好了 🎤 點任一句就跳到那句播原調");}
+      toast("原唱放好了 🎤 點任一句就跳到那句");}
     return true;
   }
+  const sing=e.target.closest("[data-sing]");
+  if(sing){handleSingControl(sing);return true;}
   const seekBtn=e.target.closest("[data-line-seek]");
   if(seekBtn){stopKaraoke();stopPronunciation();ktvSeekLine(parseInt(seekBtn.dataset.lineSeek));return true;}
-  const say=e.target.closest("[data-song-say]");
-  if(say){speakText(say.dataset.songSay,parseFloat(say.dataset.songRate||"0.75"));return true;}
-  const raw=box.dataset.lines;
-  const lines=raw?JSON.parse(raw):[];
-  const lp=e.target.closest("[data-line-play]");
-  if(lp){stopKaraoke();speakText(lines[parseInt(lp.dataset.linePlay)],0.85);return true;}
-  const ls=e.target.closest("[data-line-slow]");
-  if(ls){stopKaraoke();speakText(lines[parseInt(ls.dataset.lineSlow)],0.55);return true;}
-  const kb=e.target.closest("[data-karaoke]");
-  if(kb){
-    if(kb.dataset.karaoke==="play")playKaraoke(0,box);
-    else if(kb.dataset.karaoke==="stop"){stopKaraoke();stopPronunciation();}
-    else{
-      karaokeLoop=!karaokeLoop;
-      kb.setAttribute("aria-pressed",String(karaokeLoop));
-      kb.textContent="↻ 單句循環："+(karaokeLoop?"開（卡住的那句一直唸）":"關");
-    }
-    return true;
-  }
-  if(e.target.closest("[data-custom-quiz-again]")){
-    renderCustomLesson(ktvState.song&&ktvState.box===box?ktvState.song
-      :{title:box.dataset.title||"我的歌",artist:box.dataset.artist||"",lyrics:lines.join("\n")},box,false);
-    const q=box.querySelector(".custom-quiz-opts");if(q)q.scrollIntoView({behavior:"smooth",block:"center"});
-    return true;
-  }
-  const q=e.target.closest("[data-custom-quiz]");
-  if(q&&customQuizState){
-    const why=box.querySelector(".custom-quiz-why");
-    box.querySelectorAll(".custom-quiz-opts button").forEach(b=>b.disabled=true);
-    if(q.dataset.customQuiz===customQuizState.answer){
-      q.classList.add("correct");sfx("correct");addPoints(5);
-      if(window.__refreshUsefulStats)window.__refreshUsefulStats();save();
-      if(why)why.textContent="✓ 答對了！原句是："+customQuizState.line;
-    }else{
-      q.classList.add("wrong");sfx("wrong");
-      box.querySelectorAll(".custom-quiz-opts button").forEach(b=>{
-        if(b.dataset.customQuiz===customQuizState.answer)b.classList.add("correct");});
-      if(why)why.textContent="✗ 正確的是 "+customQuizState.answer+"。原句是："+customQuizState.line;
-    }
-    speakText(customQuizState.line,0.72);
-    return true;
-  }
   const row=e.target.closest("[data-line-row]");
   if(row&&!e.target.closest("button")){
     const idx=parseInt(row.dataset.lineRow);
@@ -3766,9 +3569,7 @@ function handleCustomLessonClick(e,container){
       ktvSeekLine(idx);
       return true;
     }
-    document.querySelectorAll(".lyric-line.now").forEach(x=>x.classList.remove("now"));
-    row.classList.add("now");
-    speakText(lines[idx],0.85);
+    toast("先貼上原唱 YouTube 連結，才能點句跟唱 🎤");
     return true;
   }
   return false;
@@ -12627,6 +12428,8 @@ document.addEventListener("click",e=>{
     if(more)more.setAttribute("aria-expanded",String(open));
   }
   if(more)more.addEventListener("click",function(){setSheet(sheet.hidden);});
+  document.querySelectorAll("[data-open-more]").forEach(function(b){
+    b.addEventListener("click",function(){setSheet(true);});});
   if(back)back.addEventListener("click",function(){setSheet(false);});
   if(sheet)sheet.addEventListener("click",function(e){
     if(e.target.closest("[data-go-view],#ctaListen"))setSheet(false);
@@ -15344,10 +15147,10 @@ if(tabs){
   var moreBtn=document.getElementById("moreBtn");
   tabs.innerHTML=
     '<button data-view="landing"><span class="bn-ico" aria-hidden="true">⌂</span>首頁</button>'
-    +'<button data-view="toeicday"><span class="bn-ico" aria-hidden="true">▦</span>Day地圖</button>'
-    +'<button id="navLesson"><span class="bn-ico" aria-hidden="true">▶</span>單字課</button>'
+    +'<button data-view="toeicday"><span class="bn-ico" aria-hidden="true">▦</span>Day課程</button>'
     +'<button data-view="practice"><span class="bn-ico" aria-hidden="true">✎</span>練習</button>'
-    +'<button data-view="library"><span class="bn-ico" aria-hidden="true">Aa</span>單字庫</button>';
+    +'<button data-view="songs"><span class="bn-ico" aria-hidden="true">♫</span>英文歌</button>'
+    +'<button data-view="reading"><span class="bn-ico" aria-hidden="true">☰</span>閱讀</button>';
   if(moreBtn)tabs.appendChild(moreBtn);
   var lessonBtn=document.getElementById("navLesson");
   if(lessonBtn)lessonBtn.addEventListener("click",function(){

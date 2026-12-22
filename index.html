@@ -21,13 +21,13 @@
       <span class="brand-txt">英文學習<small>ENGLISH STUDIO</small></span>
     </button>
     <nav class="official-nav" aria-label="主要導覽">
-      <button data-go-view="toeicday">課程</button>
+      <button data-go-view="toeicday">Day 課程</button>
       <button data-go-view="practice">練習</button>
+      <button data-go-view="songs">英文歌</button>
       <button data-go-view="reading">閱讀</button>
-      <button data-go-view="library">單字庫</button>
+      <button data-open-more aria-haspopup="dialog">更多</button>
     </nav>
     <div class="top-actions">
-      <button class="official-cta" id="topStartBtn" type="button">開始學習</button>
       <button class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="切換夜間模式" title="切換夜間模式"><svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
     </div>
   </div>
@@ -35,111 +35,35 @@
 <main class="wrap">
 <!-- ============ 主首頁（官方首頁）：點 CTA 才一層層進課程 ============ -->
 <section class="view active" id="view-landing">
-  <div class="official-hero">
-    <div class="oh-copy">
-      <span class="oh-sticker">TOEIC Day01–30 · 諧音拆字</span>
-      <h1 class="oh-title">Learn English,<br><span class="oh-mark">the cute way.</span></h1>
-      <p class="oh-sub">多益單字照 Day 一課一課學：拆音節、配諧音、放進情境句，點一下就聽發音，不用硬背。</p>
-      <div class="oh-cta">
-        <button class="btn primary home-main-btn" id="homeStartBtn" data-bk-start="1-0">開始學習 · Day 01 雇用 第1課<span aria-hidden="true">→</span></button>
-        <button class="oh-ghost" data-go-view="toeicday">看課程地圖</button>
+  
+  <div class="simple-home">
+    <h1>英文學習</h1>
+    <p class="sh-sub">選一個開始就好</p>
+    <div class="sh-list">
+      <div class="sh-entry sh-day">
+        <span class="sh-ico" aria-hidden="true">D1</span>
+        <span style="flex:1;min-width:0"><b>Day 課程</b><small>多益單字照 Day 一課一課學</small>
+          <button class="btn primary home-main-btn" id="homeStartBtn" data-bk-start="1-0">開始學習 · Day 01 雇用 第1課<span aria-hidden="true">→</span></button>
+        </span>
       </div>
-      <div class="oh-chips" aria-hidden="true"><span>Day01–30 情境課</span><span>每課約 20 字</span><span>點字聽發音</span></div>
+      <button class="sh-entry" data-go-view="practice">
+        <span class="sh-ico" aria-hidden="true">✎</span>
+        <span><b>練習</b><small>小遊戲複習剛學的字</small></span>
+        <span class="sh-go" aria-hidden="true">›</span>
+      </button>
+      <button class="sh-entry" data-go-view="songs">
+        <span class="sh-ico" aria-hidden="true">♫</span>
+        <span><b>英文歌</b><small>原唱 KTV 跟唱，每句有中文</small></span>
+        <span class="sh-go" aria-hidden="true">›</span>
+      </button>
+      <button class="sh-entry" data-go-view="reading">
+        <span class="sh-ico" aria-hidden="true">☰</span>
+        <span><b>閱讀</b><small>雜誌與論文短文，點字聽發音</small></span>
+        <span class="sh-go" aria-hidden="true">›</span>
+      </button>
     </div>
-    <div class="oh-visual">
-      <div class="oh-arch" aria-hidden="true"></div>
-      <div class="oh-ring oh-ring-a" aria-hidden="true"></div>
-      <div class="oh-ring oh-ring-b" aria-hidden="true"></div>
-      <div class="oh-phone">
-        <div class="oh-phone-top"><span>Day 01 · 雇用</span><span class="oh-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
-        <div class="oh-word">opening<button class="oh-spk" data-say-text="opening" aria-label="聽 opening 發音" title="點一下聽發音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path d="M14.5 9.2a4 4 0 0 1 0 5.6"/><path d="M17 6.8a7.4 7.4 0 0 1 0 10.4"/></svg></button></div>
-        <div class="oh-syl"><span>o<b>歐</b></span><span>pen<b>噴</b></span><span>ing<b>林</b></span></div>
-        <p class="oh-zh">空缺；職缺</p>
-        <p class="oh-ex">There is an opening in the sales team.<small>業務團隊有一個職缺。</small></p>
-        <button class="oh-phone-btn" data-bk-start="1-0">開始 Day 01 第1課 <span aria-hidden="true">→</span></button>
-      </div>
-      <div class="oh-float oh-float-a" aria-hidden="true">résumé<small>瑞-澤-梅 · 履歷表</small></div>
-      <div class="oh-float oh-float-b" aria-hidden="true">schedule<small>斯給揪 · 行程表</small></div>
-      <div class="oh-badge" aria-hidden="true">諧音拆字</div>
-    </div>
+    <button class="sh-more" data-open-more aria-haspopup="dialog">更多功能 ›</button>
   </div>
-
-  <section class="oh-section" aria-label="功能介紹">
-    <div class="oh-sec-head">
-      <span class="oh-kicker">FEATURES</span>
-      <h2>三種學法，輪著來</h2>
-      <p>先上課、再玩遊戲複習，累了就讀雜誌和論文。</p>
-    </div>
-    <div class="oh-features">
-      <button class="oh-feature oh-f-pink" data-go-view="toeicday">
-        <span class="oh-f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 18V5.5"/><path d="M8.5 7.5h7M8.5 11h5"/></svg></span>
-        <span class="oh-f-tag">主課程</span>
-        <b>Day 課程</b>
-        <small>Day01–30 情境課照順序上，每課約 20 字：單字＋諧音＋情境句。</small>
-        <span class="oh-f-go">開始上課 <span aria-hidden="true">→</span></span>
-      </button>
-      <button class="oh-feature oh-f-blue" data-go-view="practice">
-        <span class="oh-f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="16" cy="11" r=".6" fill="currentColor"/><circle cx="18.2" cy="13.6" r=".6" fill="currentColor"/></svg></span>
-        <span class="oh-f-tag">小遊戲</span>
-        <b>練習遊戲</b>
-        <small>配對消除、聽音搶答、翻卡滑動，選一個 Day 就開玩。</small>
-        <span class="oh-f-go">去玩練習 <span aria-hidden="true">→</span></span>
-      </button>
-      <button class="oh-feature oh-f-lav" data-go-view="reading">
-        <span class="oh-f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h2.5A1.5 1.5 0 0 1 21 10.5V17a2 2 0 0 1-2 2h-2"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/></svg></span>
-        <span class="oh-f-tag">閱讀</span>
-        <b>雜誌論文</b>
-        <small>生活雜誌與教育科技論文短文，每個字都能點聽、整句慢速唸。</small>
-        <span class="oh-f-go">開始閱讀 <span aria-hidden="true">→</span></span>
-      </button>
-    </div>
-  </section>
-
-  <section class="oh-section" aria-label="課程預覽">
-    <div class="oh-sec-head">
-      <span class="oh-kicker">CURRICULUM</span>
-      <h2>Day 課程預覽</h2>
-      <p>照書順序 Day01–30，每 Day 拆 2 課，點一張就直接上課。</p>
-    </div>
-    <div class="oh-days">
-      <button class="oh-day oh-day-1" data-bk-start="1-0"><span class="oh-day-top"><span class="oh-day-no">Day 01</span><span class="oh-day-go" aria-hidden="true">→</span></span><b>雇用</b><small>2 課情境課 · 諧音＋情境句</small></button>
-      <button class="oh-day oh-day-2" data-bk-start="2-0"><span class="oh-day-top"><span class="oh-day-no">Day 02</span><span class="oh-day-go" aria-hidden="true">→</span></span><b>規則、法律</b><small>2 課情境課 · 諧音＋情境句</small></button>
-      <button class="oh-day oh-day-3" data-bk-start="3-0"><span class="oh-day-top"><span class="oh-day-no">Day 03</span><span class="oh-day-go" aria-hidden="true">→</span></span><b>一般工作（1）</b><small>2 課情境課 · 諧音＋情境句</small></button>
-      <button class="oh-day oh-day-4" data-bk-start="4-0"><span class="oh-day-top"><span class="oh-day-no">Day 04</span><span class="oh-day-go" aria-hidden="true">→</span></span><b>一般工作（2）</b><small>2 課情境課 · 諧音＋情境句</small></button>
-      <button class="oh-day oh-day-5" data-bk-start="5-0"><span class="oh-day-top"><span class="oh-day-no">Day 05</span><span class="oh-day-go" aria-hidden="true">→</span></span><b>一般工作（3）</b><small>2 課情境課 · 諧音＋情境句</small></button>
-      <button class="oh-day oh-day-6" data-bk-start="6-0"><span class="oh-day-top"><span class="oh-day-no">Day 06</span><span class="oh-day-go" aria-hidden="true">→</span></span><b>休閒、社交</b><small>2 課情境課 · 諧音＋情境句</small></button>
-    </div>
-    <div class="oh-more"><button class="oh-ghost" data-go-view="toeicday">查看全部 Day01–30 <span aria-hidden="true">→</span></button></div>
-  </section>
-
-  <section class="oh-banner" aria-label="諧音拆字">
-    <div class="oh-banner-copy">
-      <span class="oh-kicker oh-kicker-white">HOW IT WORKS</span>
-      <h2>拆開唸，就記住了</h2>
-      <p>每個字拆成音節，配上中文諧音，先唸得出來，再放進情境句裡用一次。</p>
-      <button class="oh-banner-btn" data-bk-start="1-0">試上 Day 01 <span aria-hidden="true">→</span></button>
-    </div>
-    <div class="oh-banner-words" aria-hidden="true">
-      <div class="oh-bw"><b>opening</b><span class="oh-bw-syl"><i>歐</i><i>噴</i><i>林</i></span><small>職缺</small></div>
-      <div class="oh-bw"><b>résumé</b><span class="oh-bw-syl"><i>瑞</i><i>澤</i><i>梅</i></span><small>履歷表</small></div>
-      <div class="oh-bw"><b>interview</b><span class="oh-bw-syl"><i>因</i><i>特</i><i>維優</i></span><small>面試</small></div>
-    </div>
-  </section>
-
-  <footer class="oh-footer">
-    <div class="oh-foot-brand">
-      <span class="brand-ico" aria-hidden="true">Aa</span>
-      <span><b>英文學習</b><small>ENGLISH STUDIO</small></span>
-    </div>
-    <nav class="oh-foot-nav" aria-label="頁尾導覽">
-      <button data-go-view="toeicday">Day 課程</button>
-      <button data-go-view="practice">練習遊戲</button>
-      <button data-go-view="reading">雜誌論文</button>
-      <button data-go-view="library">分級單字庫</button>
-      <button data-go-view="ear">上班磨耳朵</button>
-    </nav>
-    <p class="oh-foot-small">多益 Day01–30 情境課 · 諧音拆字 · 雜誌與論文閱讀，慢慢學也沒關係。</p>
-  </footer>
   <div id="landContinue" hidden></div>
   <div id="landReco" hidden></div>
 </section>
@@ -280,55 +204,37 @@
 
 <!-- ============ 英文歌跟唱 ============ -->
 <section class="view" id="view-songs">
+  
   <h1 style="font-size:clamp(24px,4.5vw,34px)">英文歌</h1>
-  <p class="lead">播放方法很簡單：按影片下面紅色的<b>「▶ 在這裡播放整首」</b>，或直接點影片中間的播放鍵，<b>就在這頁直接播完整首</b>。歌詞貼一次到下面，<b>每一句自動附中文</b>，<b>點任一句＝原唱影片跳到那句播原調</b>（不是機器唸），之後自動保存。
-  想馬上整篇逐字點讀，先去 <b>雜誌／小說閱讀</b>，打開就有完整文章。</p>
+  <p class="lead">按播放聽<b>原唱</b>跟唱，<b>點任一句歌詞</b>就跳到那句。每句都有中文。</p>
 
   <div id="songLesson"></div>
 
-  <div class="card song-hero">
-    <h2 style="margin:0">跟唱</h2>
-    <div class="song-steps">
-      <div class="card song-step"><div class="n">1</div><h3>整首原唱跟唱</h3>
-        <p class="small muted" style="margin:0;font-weight:700">先按播放，整首跟著原唱唱一遍。聽不懂沒關係，先抓旋律和副歌。</p></div>
-      <div class="card song-step"><div class="n">2</div><h3>慢速＋循環副歌</h3>
-        <p class="small muted" style="margin:0;font-weight:700">副歌跟不上就切 0.75 倍，再把那一段設成循環，唱順了切回原速。</p></div>
-      <div class="card song-step"><div class="n">3</div><h3>認關鍵字打勾</h3>
-        <p class="small muted" style="margin:0;font-weight:700">唱完再認歌裡的關鍵字和片語，最後填空挑戰，答對就打勾完成。</p></div>
-    </div>
-    <div class="progress-line" style="margin-top:18px"><b>精選歌完成進度</b><span class="muted" id="songProgressText">0 / 7 首</span></div>
-    <div class="bar sun"><i id="songProgressBar"></i></div>
-  </div>
-
-
   <div class="section-head">
-    <h2>歌曲</h2>
-    <p>第一首就是你點的 The Other Side Of Paradise。其他首也都有整首原唱，點了馬上換過去唱。</p>
+    <h2>換一首</h2>
   </div>
   <div class="song-grid" id="songGrid"></div>
 
   <div class="section-head">
     <h2>貼歌詞</h2>
-    <p>把整首歌詞貼進來，<b>每一句自動附中文翻譯</b>，還能 KTV 跟唱：<b>點任一句歌詞，原唱影片就跳到那句播原調</b>。歌名跟上面精選歌一樣時自動附原唱；其他歌貼上原唱 YouTube 連結也可以。</p>
+    <p>貼整首歌詞，每句自動附中文；貼上原唱 YouTube 連結就能點句跟唱。</p>
   </div>
   <div class="card paste-box">
-    <h3 style="font-size:19px">貼歌詞</h3>
     <div class="paste-grid">
       <div><label for="pasteTitle">歌名</label>
         <input type="text" id="pasteTitle" placeholder="例如：The Other Side Of Paradise" maxlength="80"></div>
       <div><label for="pasteArtist">歌手（可不填）</label>
         <input type="text" id="pasteArtist" placeholder="例如：Glass Animals" maxlength="80"></div>
     </div>
-    <div style="margin-top:12px"><label for="pasteYt">原唱 YouTube 連結（選填，有貼才能點句跳原唱）</label>
+    <div style="margin-top:12px"><label for="pasteYt">原唱 YouTube 連結</label>
       <input type="url" id="pasteYt" placeholder="例如：https://www.youtube.com/watch?v=…" maxlength="200"></div>
-    <label for="pasteLyrics" style="margin-top:12px">歌詞（一句一行最好）</label>
-    <textarea id="pasteLyrics" placeholder="把整首英文歌詞貼在這裡，一句一行。&#10;貼完按下面的按鈕，整首會逐句拆好給你練。"></textarea>
+    <label for="pasteLyrics" style="margin-top:12px">歌詞（一句一行）</label>
+    <textarea id="pasteLyrics" placeholder="把整首英文歌詞貼在這裡，一句一行。"></textarea>
     <div class="cta-row">
-      <button class="btn coral" id="pasteMakeBtn" style="font-size:16px;padding:13px 20px">產出跟唱課程</button>
+      <button class="btn coral" id="pasteMakeBtn" style="font-size:16px;padding:13px 20px">開始跟唱</button>
       <button class="btn" id="pasteDemoBtn">先看範例</button>
       <button class="btn ghost" id="pasteClearBtn">清除</button>
     </div>
-    <p class="small muted" style="margin:12px 0 0;font-weight:700">歌詞和中文翻譯存在這台裝置的瀏覽器裡，下次打開還在「我的歌」裡；翻譯時每一句會送到免費翻譯服務查詢中文。</p>
     <div class="saved-songs" id="savedSongs"></div>
   </div>
 
@@ -347,8 +253,6 @@
     <button data-read-filter="論文" aria-pressed="false">論文閱讀</button>
     <button data-read-filter="小說" aria-pressed="false">英文短篇</button>
   </div>
-  <div class="progress-line" style="margin-top:16px"><b>閱讀完成進度</b><span class="muted" id="readProgressText">0 / 4 篇</span></div>
-  <div class="bar sun"><i id="readProgressBar"></i></div>
   <div class="read-grid" id="readGrid"></div>
   <div id="readArticle"></div>
 </section>
@@ -360,10 +264,6 @@
   句子裡的字你都先看過了，所以聽得懂。10 課從 also 開始，慢慢接到論文關鍵字和推甄面試問題。
   一天一課，約 12 分鐘。</p>
 
-  <div class="card progress-card" style="margin-top:0">
-    <div class="progress-line"><b>聽力練習進度</b><span class="muted" id="listenProgressText">0 / 10 課</span></div>
-    <div class="bar sun"><i id="listenProgressBar"></i></div>
-  </div>
 
   <div class="lesson-grid" id="lessonGrid"></div>
 
@@ -631,8 +531,6 @@
     </div>
   </div>
 
-  <div class="card progress-card">
-    <div class="progress-line"><b>詞根家族進度</b><span class="muted" id="rootProgressText">0 / 35 個家族</span></div>
     <div class="bar purple"><i id="rootProgressBar"></i></div>
     <p class="small muted" style="margin:10px 0 0">一次學一個家族就好。點一個家族進去，再點成員看拆解；記住了就按「我學會了」收集星星。</p>
   </div>
@@ -821,12 +719,10 @@
   <h2 class="sheet-title">更多功能</h2>
   <div class="sheet-grid">
     <button data-go-view="home"><span aria-hidden="true">◎</span>大廳</button>
-    <button data-go-view="toeicday"><span aria-hidden="true">D1</span>多益 Day</button>
+    <button data-go-view="library"><span aria-hidden="true">Aa</span>分級單字庫</button>
     <button data-go-view="topics"><span aria-hidden="true">▦</span>主題分類</button>
     <button data-go-view="cards"><span aria-hidden="true">▤</span>單字卡</button>
     <button data-go-view="listen"><span aria-hidden="true">♪</span>聽力練習</button>
-    <button data-go-view="songs"><span aria-hidden="true">♫</span>英文歌</button>
-    <button data-go-view="reading"><span aria-hidden="true">☰</span>閱讀</button>
     <button data-go-view="roots"><span aria-hidden="true">⚘</span>詞根拆字</button>
     <button data-go-view="grammar"><span aria-hidden="true">§</span>文法教室</button>
     <button data-go-view="video"><span aria-hidden="true">▷</span>影片課</button>
