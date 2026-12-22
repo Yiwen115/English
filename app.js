@@ -2863,15 +2863,25 @@ function songSayBtn(text,label,rate,small){
 
 /* ---- 整首原唱播放器（官方影片嵌入，可慢速 / 循環段落跟唱） ---- */
 let ytPlayer=null,ytReady=false,ytSpeed=1,ytLoopA=null,ytLoopB=null,ytPoll=null,ytApiLoading=false;
+let ytFrameEl=null,ytWatchdog=null,ytRetryCount=0,ytApiCallbacks=[],ytApiPoll=null,ytApiTries=0;
 function ytVideoId(url){
   const m=String(url||"").match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);
   return m?m[1]:"";
 }
-function ytEmbedUrl(s){
-  /* 官方嵌入：playsinline 讓 iPhone 在頁面內播；不加 autoplay（iOS 會擋有聲自動播放，
-     改由使用者點影片中間的播放鍵，或按紅色按鈕走 IFrame API）。 */
-  return "https://www.youtube-nocookie.com/embed/"+ytVideoId(s.url)
-    +"?rel=0&playsinline=1&cc_load_policy=1&cc_lang_pref=en&enablejsapi=1";
+function ytEmbedUrlById(id){
+  /* 官方嵌入：playsinline 讓 iPhone 在頁面內播；不加 autoplay（iOS 會擋有聲自動播放）。
+     enablejsapi 讓 IFrame API 能跟這個 iframe 通訊。 */
+  return "https://www.youtube-nocookie.com/embed/"+id
+    +"?rel=0&playsinline=1&controls=1&cc_load_policy=1&cc_lang_pref=en&enablejsapi=1";
+}
+function ytEmbedUrl(s){return ytEmbedUrlById(ytVideoId(s.url));}
+function ytFrameHtml(frameId,videoId,title){
+  /* 不加 sandbox / aria-hidden / tabindex=-1：sandbox 會擋官方播放器初始化，
+     aria-hidden 會讓逾時露出的可點播放區點不到。尺寸給真實 560x315。 */
+  return '<iframe id="'+esc(frameId)+'" src="'+esc(ytEmbedUrlById(videoId))+'" title="'+esc(title||"原唱")+'"'
+    +' width="560" height="315" loading="eager" playsinline'
+    +' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen'
+    +' referrerpolicy="strict-origin-when-cross-origin"></iframe>';
 }
 function stageHtml(s,autoplay,plain,frameId){
   return '<div class="stage-player" id="stagePlayer">'
@@ -2879,10 +2889,9 @@ function stageHtml(s,autoplay,plain,frameId){
   +'<div><h3>'+(IMM?"Sing along — original audio":"原唱跟唱")+'</h3><div class="sub">'
   +esc(s.title)+' ・ '+esc(IMM?i18nText(s.artist):s.artist)+'</div></div>'
   +'<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>'
-  /* 影片畫面藏起來（CSS .stage-player .yt-wrap），只用它的原唱聲音 */
-  +'<div class="yt-wrap" aria-hidden="true"><iframe id="'+esc(frameId||"ytFrame")+'" src="'+esc(ytEmbedUrl(s))+'" title="'+esc(s.title)+' 原唱" tabindex="-1"'
-  +' sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen'
-  +' referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
+  /* 影片畫面透明藏起來（CSS .stage-player .yt-wrap，真實尺寸），只用它的原唱聲音；
+     載入逾時會自動露出這塊讓使用者直接點官方播放鍵。 */
+  +'<div class="yt-wrap">'+ytFrameHtml(frameId||"ytFrame",ytVideoId(s.url),s.title+" 原唱")+'</div>'
   +'<div class="ktv-caption" hidden><div class="ktv-cap-main"><div class="ktv-cap-en en"></div>'
   +'<div class="ktv-cap-zh"></div><div class="ktv-cap-next en"></div></div>'
   +'<button type="button" class="btn small ktv-cap-pause" data-ktv-pause aria-label="原唱播放或暫停">⏯ 原唱</button></div>'
@@ -2919,44 +2928,119 @@ function pauseSongPlayer(){
   try{if(ytPlayer&&ytReady)ytPlayer.pauseVideo();}catch(e){}
   const st=$("stagePlayer");if(st)st.classList.remove("playing");
 }
-function ensureYtApi(cb){
-  if(window.YT&&window.YT.Player){cb();return;}
-  const prev=window.onYouTubeIframeAPIReady;
-  window.onYouTubeIframeAPIReady=function(){if(prev)prev();cb();};
-  if(!ytApiLoading){
-    ytApiLoading=true;
-    const sc=document.createElement("script");
-    sc.src="https://www.youtube.com/iframe_api";sc.async=true;
-    sc.onerror=function(){ytApiLoading=false;singStatus("按「播放原唱」就開始 ▶");};
-    document.head.appendChild(sc);
-  }
+function flushYtApiCallbacks(){
+  if(!window.YT||!window.YT.Player)return false;
+  const cbs=ytApiCallbacks;ytApiCallbacks=[];
+  if(ytApiPoll){clearInterval(ytApiPoll);ytApiPoll=null;}
+  ytApiLoading=false;
+  cbs.forEach(cb=>{try{cb();}catch(e){}});
+  return true;
 }
-function initSongPlayer(){
-  ytReady=false;ytLoopA=null;ytLoopB=null;
-  if(ytPoll){clearInterval(ytPoll);ytPoll=null;}
-  try{if(ytPlayer&&ytPlayer.destroy)ytPlayer.destroy();}catch(e){}
-  ytPlayer=null;
+function ensureYtApi(cb){
+  /* API 載入時序：回呼排隊只註冊一次 onYouTubeIframeAPIReady，再加輪詢兜底
+     （API 先載完、回呼被覆寫、或 script 失敗時都不會永遠等不到）。
+     script 失敗/逾時自動重載一次，之後交給播放器 watchdog 露出可點播放區。 */
+  if(window.YT&&window.YT.Player){cb();return;}
+  ytApiCallbacks.push(cb);
+  if(!window.__ytApiHooked){
+    window.__ytApiHooked=true;
+    const prev=window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady=function(){if(prev)try{prev();}catch(e){}flushYtApiCallbacks();};
+  }
+  if(!ytApiPoll){
+    let waited=0;
+    ytApiPoll=setInterval(()=>{
+      waited+=250;
+      if(flushYtApiCallbacks())return;
+      if(waited>=8000&&ytApiTries<2){ytApiLoading=false;waited=0;loadYtApiScript();}
+    },250);
+  }
+  loadYtApiScript();
+}
+function loadYtApiScript(){
+  if(ytApiLoading||(window.YT&&window.YT.Player))return;
+  ytApiLoading=true;ytApiTries++;
+  const sc=document.createElement("script");
+  sc.src="https://www.youtube.com/iframe_api";sc.async=true;
+  sc.onerror=function(){ytApiLoading=false;if(ytApiTries<2)loadYtApiScript();};
+  document.head.appendChild(sc);
+}
+function revealYtFallback(frameId,msg){
+  /* 不要無限「載入中」：露出官方播放區，使用者直接點它就播原唱。 */
+  const frame=document.getElementById(frameId||"ytFrame");
+  const stage=frame?frame.closest(".stage-player"):document.querySelector(".stage-player");
+  if(stage)stage.classList.add("yt-fallback");
+  singStatus(msg||"點播放區的 ▶ 就播原唱");
+  const btn=$("singPlayBtn");if(btn)btn.textContent="▶ 點播放區播原唱";
+}
+function armYtWatchdog(kind){
+  /* 7 秒沒 ready：自動重建 iframe+播放器重試一次；再 7 秒還沒好就露出可點播放區。 */
+  if(ytWatchdog)clearTimeout(ytWatchdog);
+  ytWatchdog=setTimeout(()=>{
+    ytWatchdog=null;
+    const ready=kind==="custom"
+      ?(typeof ktvState!=="undefined"&&ktvState.playerReady):ytReady;
+    const frameId=kind==="custom"?"ytFrameCustom":"ytFrame";
+    if(ready||!document.getElementById(frameId))return;
+    if(ytRetryCount<1){
+      ytRetryCount++;
+      if(window.__pendingSongPlay)singStatus("原唱還在載入，正在自動重試…");
+      rebuildYtPlayer(kind);
+    }else{
+      window.__pendingSongPlay=false;
+      revealYtFallback(frameId);
+    }
+  },7000);
+}
+function rebuildYtPlayer(kind){
+  /* 重試要換一顆全新 iframe：YT.Player.destroy() 會把 iframe 從 DOM 移除，
+     只 destroy 不重建，之後就再也找不到播放器（舊版卡「載入中」的主因）。 */
+  const frameId=kind==="custom"?"ytFrameCustom":"ytFrame";
+  const frame=document.getElementById(frameId);if(!frame)return;
+  const wrap=frame.closest(".yt-wrap");if(!wrap)return;
+  const videoId=ytVideoId(frame.getAttribute("src")||"");
+  if(kind==="custom"){ktvState.player=null;ktvState.playerReady=false;}
+  else{ytPlayer=null;ytReady=false;ytFrameEl=null;}
+  wrap.innerHTML=ytFrameHtml(frameId,videoId,"原唱");
+  if(kind==="custom")initCustomKtvPlayer(frameId,true);else initSongPlayer(true);
+}
+function initSongPlayer(keepRetry){
   const frame=$("ytFrame");if(!frame)return;
+  /* 同一顆 iframe 已在初始化/已 ready：不要 destroy 重來（destroy 會移除 iframe，
+     之後永遠載不起來）。只確保 API 在載、watchdog 有在跑。 */
+  if(ytPlayer&&ytFrameEl===frame){if(!ytReady)armYtWatchdog("song");return;}
+  ytReady=false;ytLoopA=null;ytLoopB=null;if(!keepRetry)ytRetryCount=0;
+  ytFrameEl=frame;
+  if(ytPoll){clearInterval(ytPoll);ytPoll=null;}
+  ytPlayer=null;
   const create=()=>{
-    if(!$("ytFrame")||!window.YT||!window.YT.Player)return;
+    if(!$("ytFrame")||$("ytFrame")!==ytFrameEl||!window.YT||!window.YT.Player)return;
+    if(ytPlayer)return;
     try{
       ytPlayer=new window.YT.Player("ytFrame",{events:{
-        onReady:function(){ytReady=true;try{ytPlayer.setPlaybackRate(ytSpeed);}catch(e){}if(window.__pendingSongPlay){window.__pendingSongPlay=false;try{ytPlayer.playVideo();}catch(e){}checkPlayStarted();}},
+        onReady:function(){
+          ytReady=true;
+          if(ytWatchdog){clearTimeout(ytWatchdog);ytWatchdog=null;}
+          try{ytPlayer.setPlaybackRate(ytSpeed);}catch(e){}
+          if(window.__pendingSongPlay){window.__pendingSongPlay=false;try{ytPlayer.playVideo();}catch(e){}checkPlayStarted();}
+        },
         onError:function(ev){
           ytReady=false;
-          singStatus(ev.data===101||ev.data===150
-            ?"這支影片不允許嵌入播放，請點影片下面的 YouTube 來源連結看，或換一首歌。"
-            :"影片載入失敗，請檢查網路後重新整理，或點影片下面的 YouTube 來源連結。");
+          if(ev.data===101||ev.data===150)
+            singStatus("這支影片不允許嵌入播放，請點下面的 YouTube 來源連結看，或換一首歌。");
+          else if(ytRetryCount<1){ytRetryCount++;rebuildYtPlayer("song");}
+          else revealYtFallback("ytFrame","點播放區的 ▶ 就播原唱");
         },
         onStateChange:function(ev){
           const st=$("stagePlayer"),btn=$("singPlayBtn");
           if(ev.data===1){if(st)st.classList.add("playing");if(btn)btn.textContent=IMM?"⏸ Pause":"⏸ 暫停";}
-          else{if(st)st.classList.remove("playing");if(btn)btn.textContent=IMM?"▶ Play the whole song here":"▶ 在這裡播放整首";}
+          else{if(st)st.classList.remove("playing");if(btn&&!(st&&st.classList.contains("yt-fallback")))btn.textContent=IMM?"▶ Play the whole song here":"▶ 在這裡播放整首";}
           if(typeof ktvSyncTick==="function")ktvSyncTick();
         }}});
     }catch(e){}
   };
   ensureYtApi(create);
+  armYtWatchdog("song");
   ytPoll=setInterval(()=>{
     if(!ytPlayer||!ytReady)return;
     try{
@@ -2972,15 +3056,23 @@ function initSongPlayer(){
   },300);
 }
 let ytPlayCheck=null;
-function checkPlayStarted(){
-  /* iOS 有時不接受程式呼叫 playVideo，必須點影片本身；沒播起來就明確提示，不假裝播放中。 */
+function checkPlayStarted(frameId){
+  /* iOS 有時不接受程式呼叫 playVideo（手勢已過期），必須點影片本身；
+     沒播起來就露出可點播放區，不假裝播放中、也不無限載入。 */
   if(ytPlayCheck)clearTimeout(ytPlayCheck);
   ytPlayCheck=setTimeout(()=>{
     try{
-      const st=ytPlayer&&ytReady?ytPlayer.getPlayerState():-1;
-      if(st!==1&&st!==3)singStatus("再按一次「播放原唱」 ▶");
+      const p=frameId==="ytFrameCustom"&&typeof ktvState!=="undefined"?ktvState.player:ytPlayer;
+      const ready=frameId==="ytFrameCustom"&&typeof ktvState!=="undefined"?ktvState.playerReady:ytReady;
+      const st=p&&ready?p.getPlayerState():-1;
+      if(st!==1&&st!==3)revealYtFallback(frameId||"ytFrame");
     }catch(e){}
-  },1600);
+  },2500);
+}
+function ensureKtvPlayerInit(){
+  /* 點句/按播放時播放器還沒好：主動初始化（舊版只排隊等，沒人初始化就永遠載入中）。 */
+  if(document.getElementById("ytFrameCustom"))initCustomKtvPlayer("ytFrameCustom");
+  else if(document.getElementById("ytFrame"))initSongPlayer();
 }
 function activeSongPlayer(){
   if(ytPlayer&&ytReady)return ytPlayer;
@@ -3340,9 +3432,11 @@ function ktvPlayOriginal(){
   const p=activeKtvPlayer();
   if(p&&ktvPlayerReady()){
     try{p.playVideo();}catch(e){}
+    checkPlayStarted(document.getElementById("ytFrameCustom")?"ytFrameCustom":"ytFrame");
     toast("🎤 原唱 KTV 跟唱開始，點任一句跳到那句");
   }else{
     ktvState.pendingPlay=true;window.__pendingSongPlay=true;
+    ensureKtvPlayerInit();
     if(ktvState.stageEl)ktvState.stageEl.scrollIntoView({behavior:"smooth",block:"center"});
     toast("原唱載入中，載好就自動播 🎤");
   }
@@ -3352,7 +3446,8 @@ function ktvSeekLine(i){
   ktvSetEnabled(true);
   const p=activeKtvPlayer();
   if(!p||!ktvPlayerReady()||!ktvDuration()){
-    ktvState.pendingSeek=i;
+    ktvState.pendingSeek=i;ktvState.pendingPlay=true;window.__pendingSongPlay=true;
+    ensureKtvPlayerInit();
     ktvSetIdx(i,false);
     if(ktvState.stageEl)ktvState.stageEl.scrollIntoView({behavior:"smooth",block:"center"});
     toast("原唱載入中，會跳到第 "+(i+1)+" 句 🎤");
@@ -3367,20 +3462,39 @@ function ktvSeekLine(i){
   }catch(e){}
   return true;
 }
-function initCustomKtvPlayer(frameId){
+function initCustomKtvPlayer(frameId,keepRetry){
+  const frame=document.getElementById(frameId);if(!frame)return;
+  /* 同一顆 iframe 已在初始化：不要重複建播放器，只確保 watchdog 有在跑 */
+  if(ktvState.player&&ktvState.frameEl===frame){
+    if(!ktvState.playerReady)armYtWatchdog("custom");
+    return;
+  }
   if(ktvPoll){clearInterval(ktvPoll);ktvPoll=null;}
-  ktvState.player=null;ktvState.playerReady=false;
+  ktvState.player=null;ktvState.playerReady=false;ktvState.frameEl=frame;
+  if(!keepRetry)ytRetryCount=0;
   ensureYtApi(()=>{
-    if(!document.getElementById(frameId)||ktvState.box!==$("customLesson"))return;
+    if(document.getElementById(frameId)!==frame||ktvState.player)return;
     try{
       ktvState.player=new window.YT.Player(frameId,{events:{
-        onReady:function(){ktvState.playerReady=true;if(ktvState.pendingPlay){ktvState.pendingPlay=false;try{ktvState.player.playVideo();}catch(e){}}},
+        onReady:function(){
+          ktvState.playerReady=true;
+          if(ytWatchdog){clearTimeout(ytWatchdog);ytWatchdog=null;}
+          if(ktvState.pendingPlay){ktvState.pendingPlay=false;window.__pendingSongPlay=false;try{ktvState.player.playVideo();}catch(e){}checkPlayStarted(frameId);}
+          ktvSyncTick();
+        },
+        onError:function(ev){
+          ktvState.playerReady=false;
+          if(ev.data===101||ev.data===150)singStatus("這支影片不允許嵌入播放，換一支原唱連結試試。");
+          else if(ytRetryCount<1){ytRetryCount++;rebuildYtPlayer("custom");}
+          else revealYtFallback(frameId);
+        },
         onStateChange:function(ev){
           if(ktvState.stageEl)ktvState.stageEl.classList.toggle("playing",ev.data===1);
           ktvSyncTick();
         }}});
     }catch(e){}
   });
+  armYtWatchdog("custom");
   ktvPoll=setInterval(ktvSyncTick,300);
 }
 function renderCustomLesson(song,target,embedded){
