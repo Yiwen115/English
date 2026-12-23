@@ -2732,7 +2732,7 @@ const SONGS=[
  hook:"Bye bye baby blue",
  hookZh:"再見了，baby blue。（baby 是親暱的稱呼，blue 又是淡藍色、又是憂鬱，一句話兩個意思）",
  blank:"blue",
- url:"https://youtu.be/cpJ5JIscnLs",srcLabel:"官方影片嵌入播放（GlassAnimalsVEVO）",
+ url:"https://www.youtube.com/watch?v=iFbbnzR2E88",srcLabel:"來源：Glass Animals – The Other Side Of Paradise (Fan Lyric Video)／GlassAnimalsVEVO（官方頻道，無 MV 講話）",
  vocab:[
   ["paradise","天堂；樂園","派・瑞・戴斯","This island is a paradise.","這座島是個樂園。"],
   ["wicked","邪惡的；殘酷的","威・克德","That is a wicked truth.","那是一個殘酷的真相。"],
@@ -2761,7 +2761,7 @@ const SONGS=[
  hook:"It's been a long day without you, my friend",
  hookZh:"沒有你的日子，感覺過了好久，我的朋友。",
  blank:"without",
- url:"https://www.youtube.com/watch?v=RgKAFK5djSk",srcLabel:"官方影片嵌入播放（Wiz Khalifa Music）",
+ url:"https://www.youtube.com/watch?v=xl8thVrlvjI",srcLabel:"來源：See You Again (feat. Charlie Puth)／Wiz Khalifa - Topic（官方音訊）",
  vocab:[
   ["without","沒有；缺少","威・早特","I can't learn without practice.","沒有練習，我學不好。"],
   ["again","再一次","阿・根","Please say it again.","請再說一次。"],
@@ -2778,7 +2778,7 @@ const SONGS=[
  hook:"You should go and love yourself",
  hookZh:"你應該去好好愛你自己。（這首是分手歌，語氣其實有點酸喔）",
  blank:"yourself",
- url:"https://www.youtube.com/watch?v=oyEuk8j8imI",srcLabel:"官方影片嵌入播放（JustinBieberVEVO）",
+ url:"https://www.youtube.com/watch?v=oyEuk8j8imI",srcLabel:"來源：Justin Bieber – Love Yourself (PURPOSE : The Movement)／JustinBieberVEVO（官方版，無講話）",
  vocab:[
   ["yourself","你自己","悠・瑟夫","Take care of yourself.","照顧好你自己。"],
   ["should","應該","許德","You should rest today.","你今天應該休息。"],
@@ -2795,7 +2795,7 @@ const SONGS=[
  hook:"Is it too late now to say sorry?",
  hookZh:"現在說對不起，是不是已經太晚了？",
  blank:"late",
- url:"https://www.youtube.com/watch?v=fRh_vgS2dFE",srcLabel:"官方影片嵌入播放（JustinBieberVEVO）",
+ url:"https://www.youtube.com/watch?v=8ELbX5CMomE",srcLabel:"來源：Justin Bieber – Sorry (Lyric Video)／JustinBieberVEVO（官方歌詞版）",
  vocab:[
   ["sorry","對不起；抱歉","搜・瑞","I am sorry I am late.","抱歉我遲到了。"],
   ["late","晚的；遲到的","累特","It is too late now.","現在太晚了。"],
@@ -2812,7 +2812,7 @@ const SONGS=[
  hook:"What do you mean?",
  hookZh:"你是什麼意思？（聽不懂、搞不清楚時就問這句）",
  blank:"mean",
- url:"https://www.youtube.com/watch?v=DK_0jXPuIr0",srcLabel:"官方影片嵌入播放（JustinBieberVEVO）",
+ url:"https://www.youtube.com/watch?v=NywWB67Z7zQ",srcLabel:"來源：Justin Bieber – What Do You Mean? (Lyric Video)／JustinBieberVEVO（官方歌詞版）",
  vocab:[
   ["mean","意思是","敏","What does this word mean?","這個字是什麼意思？"],
   ["confused","困惑的；搞不懂的","肯・飛優斯德","I am confused. Please explain.","我搞不懂，請解釋一下。"],
@@ -2829,7 +2829,7 @@ const SONGS=[
  hook:"You can count on me like one, two, three",
  hookZh:"你可以靠我，就像數一、二、三那麼簡單。",
  blank:"count",
- url:"https://www.youtube.com/watch?v=6k8cpUkKK4c",srcLabel:"官方歌詞影片嵌入播放（Bruno Mars）",
+ url:"https://www.youtube.com/watch?v=6k8cpUkKK4c",srcLabel:"來源：Bruno Mars – Count on Me (Official Lyric Video)／Bruno Mars（官方歌詞版）",
  vocab:[
   ["count","數；靠得住","康特","Count to ten with me.","跟我一起數到十。"],
   ["trust","信任","吹斯特","I trust you.","我信任你。"],
@@ -2846,7 +2846,7 @@ const SONGS=[
  hook:"I found a love for me",
  hookZh:"我找到了一份屬於我的愛。",
  blank:"found",
- url:"https://www.youtube.com/watch?v=iKzRIweSBLA",srcLabel:"官方歌詞影片嵌入播放（Ed Sheeran）",
+ url:"https://www.youtube.com/watch?v=iKzRIweSBLA",srcLabel:"來源：Ed Sheeran – Perfect [Official Lyric Video]／Ed Sheeran（官方歌詞版）",
  vocab:[
   ["perfect","完美的","波・飛克特","This song is perfect for practice.","這首歌很適合練習。"],
   ["found","找到（find 的過去式）","方德","I found my key.","我找到我的鑰匙了。"],
@@ -2904,15 +2904,22 @@ function ytFrameHtml(frameId,videoId,title){
     +' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen'
     +' referrerpolicy="strict-origin-when-cross-origin"></iframe>';
 }
+function ytMaskHtml(){
+  /* 遮罩只露粉紅圈：SVG 填滿播放區、中央挖圓洞，洞裡是官方播放器的 ▶。
+     洞外點擊被遮罩擋下，不會誤點到影片標題跳出去。 */
+  return '<div class="yt-mask" aria-hidden="true"><svg viewBox="0 0 640 200" preserveAspectRatio="xMidYMid slice">'
+    +'<path class="yt-mask-fill" fill-rule="evenodd" d="M0 0H640V200H0Z M320 48a52 52 0 1 0 0 104a52 52 0 1 0 0-104Z"/>'
+    +'<circle class="yt-mask-ring" cx="320" cy="100" r="52"/></svg></div>';
+}
 function stageHtml(s,autoplay,plain,frameId){
   return '<div class="stage-player" id="stagePlayer">'
   +'<div class="stage-top"><span class="disc-spin" aria-hidden="true">♪</span>'
   +'<div><h3>'+(IMM?"Sing along — original audio":"原唱跟唱")+'</h3><div class="sub">'
   +esc(s.title)+' ・ '+esc(IMM?i18nText(s.artist):s.artist)+'</div></div>'
   +'<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>'
-  /* 官方原唱播放區直接露出：點中間 ▶ 就播（iPhone 只接受點播放區本身）。 */
-  +'<div class="yt-wrap">'+ytFrameHtml(frameId||"ytFrame",ytVideoId(s.url),s.title+" 原唱")
-  +'<span class="yt-cover" aria-hidden="true"></span></div>'
+  /* 遮罩只露粉紅圈播放鈕：點圈裡的 ▶ 就播原唱，不露整支 MV。 */
+  +'<div class="yt-wrap">'+ytFrameHtml(frameId||"ytFrame",ytVideoId(s.url),s.title+" 原唱")+ytMaskHtml()+'</div>'
+  +(s.srcLabel?'<p class="yt-src">'+esc(s.srcLabel)+'</p>':"")
   +'<div class="ktv-caption" hidden><div class="ktv-cap-main"><div class="ktv-cap-en en"></div>'
   +'<div class="ktv-cap-zh"></div><div class="ktv-cap-next en"></div></div>'
   +'<button type="button" class="btn small ktv-cap-pause" data-ktv-pause aria-label="原唱播放或暫停">⏯ 原唱</button></div>'
@@ -2925,7 +2932,7 @@ function stageHtml(s,autoplay,plain,frameId){
   +'</div>'
   +'<p class="sing-status" id="singStatus" aria-live="polite">'
   +(IMM?"Tap the ▶ in the pink circle to hear the original. Then tap any lyric line to jump there."
-    :"點中間粉紅圈裡的 ▶ 就播原唱。播起來後，點任一句歌詞就跳到那句。")+'</p>'
+    :"點粉紅圈裡的 ▶ 就播原唱。播起來後，點任一句歌詞就跳到那句。")+'</p>'
   +'</div>';
 }
 function sectionMapHtml(s){
@@ -2986,15 +2993,15 @@ function loadYtApiScript(){
   document.head.appendChild(sc);
 }
 function revealYtFallback(frameId,msg){
-  /* 程式播放被 iPhone 擋時：把播放區捲到眼前，提示直接點中間的 ▶。
+  /* 程式播放被 iPhone 擋時：把播放區捲到眼前，提示直接點粉紅圈裡的 ▶。
      （舊版只加 class 不捲動，播放區在畫面外，看起來就像什麼都沒有。） */
   const frame=document.getElementById(frameId||"ytFrame");
   const stage=frame?frame.closest(".stage-player"):document.querySelector(".stage-player");
   if(stage){stage.classList.add("yt-fallback");
     stage.scrollIntoView({behavior:"smooth",block:"center"});}
-  singStatus(msg||"點中間粉紅圈裡的 ▶ 就播原唱");
-  toast("點中間粉紅圈裡的 ▶ 播原唱 🎤");
-  const btn=$("singPlayBtn");if(btn)btn.textContent="▶ 點中間粉紅圈播原唱";
+  singStatus(msg||"點粉紅圈裡的 ▶ 就播原唱");
+  toast("點粉紅圈裡的 ▶ 播原唱 🎤");
+  const btn=$("singPlayBtn");if(btn)btn.textContent="▶ 點粉紅圈播原唱";
 }
 function armYtWatchdog(kind){
   /* 7 秒 API 還沒 ready 也不重建 iframe（重建會把使用者正要點的播放區換掉）。
@@ -3007,7 +3014,7 @@ function armYtWatchdog(kind){
     const frameId=kind==="custom"?"ytFrameCustom":"ytFrame";
     if(ready||!document.getElementById(frameId))return;
     if(window.__pendingSongPlay)revealYtFallback(frameId);
-    else singStatus("點中間粉紅圈裡的 ▶ 就播原唱。播起來後，點任一句歌詞就跳到那句。");
+    else singStatus("點粉紅圈裡的 ▶ 就播原唱。播起來後，點任一句歌詞就跳到那句。");
   },7000);
 }
 function rebuildYtPlayer(kind){
@@ -3019,7 +3026,7 @@ function rebuildYtPlayer(kind){
   const videoId=ytVideoId(frame.getAttribute("src")||"");
   if(kind==="custom"){ktvState.player=null;ktvState.playerReady=false;}
   else{ytPlayer=null;ytReady=false;ytFrameEl=null;}
-  wrap.innerHTML=ytFrameHtml(frameId,videoId,"原唱")+'<span class="yt-cover" aria-hidden="true"></span>';
+  wrap.innerHTML=ytFrameHtml(frameId,videoId,"原唱")+ytMaskHtml();
   if(kind==="custom")initCustomKtvPlayer(frameId,true);else initSongPlayer(true);
 }
 function initSongPlayer(keepRetry){
@@ -3504,7 +3511,7 @@ function ktvSeekLine(i){
     ensureKtvPlayerInit();
     ktvSetIdx(i,false);
     revealYtFallback(document.getElementById("ytFrameCustom")?"ytFrameCustom":"ytFrame",
-      "點中間粉紅圈裡的 ▶，播起來就跳到第 "+(i+1)+" 句");
+      "點粉紅圈裡的 ▶，播起來就跳到第 "+(i+1)+" 句");
     return true;
   }
   try{
@@ -3561,7 +3568,7 @@ function renderCustomLesson(song,target,embedded){
   const matched=SONGS.find(x=>songTitleMatches(x,song.title));
   const videoSong=embedded?matched
     :(matched||(song.ytUrl&&ytVideoId(song.ytUrl)
-      ?{title:song.title||"我的歌",artist:song.artist||"",url:song.ytUrl,srcLabel:"你貼的原唱影片"}
+      ?{title:song.title||"我的歌",artist:song.artist||"",url:song.ytUrl,srcLabel:"來源：你貼的原唱影片"}
       :null));
   const hasVideo=!!videoSong;
   customQuizState=null;

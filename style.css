@@ -4422,27 +4422,27 @@ html[data-theme="dark"] .seg button[aria-pressed="true"]{color:#0D1526}
     .sh-more:hover{color:var(--teal-dark)}
   
 
-    /* 原唱只聽聲音、不要影片畫面，但藏起播放器再用程式自動播 iPhone 會擋
-       （之前一直卡「原唱載入中」就是這個原因）。折衷：播放器保持真實尺寸，
-       畫面用遮罩蓋住，只露出中間播放鈕那一小圈讓使用者直接點——點播放器
-       本身是 iPhone 保證能播原唱的方式；播起來後點句跳句、慢速都照常。 */
+    /* 不要影片畫面：遮罩蓋住整支 MV，只露中間粉紅圈裡的 ▶（點圈裡直接播，
+       iPhone 只接受點播放器本身）。播放區旁標來源，確認是官方原唱。 */
     .stage-player{position:relative;overflow:hidden}
     .stage-player .yt-wrap{position:relative!important;width:100%!important;
-      max-width:560px!important;height:168px!important;aspect-ratio:auto!important;
+      max-width:640px!important;height:200px!important;aspect-ratio:auto!important;
       opacity:1!important;overflow:hidden!important;pointer-events:auto!important;
-      margin:12px auto 0;border-radius:14px;transition:height .4s ease}
-    .stage-player .yt-wrap iframe{position:absolute!important;left:0!important;
-      top:50%!important;bottom:auto!important;width:100%!important;height:auto!important;
-      aspect-ratio:16/9;transform:translateY(-50%);
+      margin:12px auto 0;border-radius:20px;background:var(--surface2)}
+    .stage-player .yt-wrap iframe{position:absolute!important;left:0!important;top:50%!important;
+      width:100%!important;height:auto!important;aspect-ratio:16/9;
+      transform:translateY(-50%);border:0;
       pointer-events:auto!important;touch-action:manipulation}
-    .stage-player .yt-cover{position:absolute;inset:0;z-index:2;pointer-events:none;
-      background:radial-gradient(circle at 50% 50%,transparent 45px,#ff7aa8 46px 49px,var(--well,#f6f7fb) 50px)}
-    .stage-player.playing .yt-wrap{height:118px!important}
-    .stage-player.playing .yt-cover{
-      background:radial-gradient(circle at 50% 50%,transparent 31px,#ff7aa8 32px 34px,var(--well,#f6f7fb) 35px)}
+    .yt-mask{position:absolute;inset:0;z-index:2}
+    .yt-mask svg{display:block;width:100%;height:100%}
+    .yt-mask .yt-mask-fill{fill:var(--surface2)}
+    .yt-mask .yt-mask-ring{fill:none;stroke:#ff5c9e;stroke-width:7;pointer-events:none}
+    .stage-player .yt-src{max-width:640px;margin:8px auto 0;text-align:center;
+      font-size:13.5px;font-weight:800;opacity:.85;line-height:1.6}
+    @media (max-width:560px){.stage-player .yt-wrap{height:180px!important}}
     .stage-player .stage-top,.stage-player .sing-controls,.stage-player .sing-status,
     .stage-player .ktv-caption{position:relative;z-index:1}
-    /* 程式播放被擋時：把播放區捲到眼前並加外框，提示直接點它 */
+    /* 程式播放被擋時：把粉紅圈捲到眼前並加外框，提示直接點圈裡的 ▶ */
     .stage-player.yt-fallback .yt-wrap{outline:4px solid #ff7aa8;outline-offset:3px}
     .stage-player.ktv-sticky.yt-fallback .sing-status{display:block!important}
   
@@ -5760,7 +5760,7 @@ input:focus,select:focus,textarea:focus{border-color:#F2A9C0!important;box-shado
 .stage-player.ktv-sticky .sing-controls,
 .stage-player.ktv-sticky .yt-src,
 .stage-player.ktv-sticky .sing-status{display:none}
-.stage-player.ktv-sticky .yt-wrap{max-width:560px;margin:0 auto}
+.stage-player.ktv-sticky .yt-wrap{max-width:560px;margin:0 auto;height:170px!important}
 @media (max-width:560px){
   .lyric-line.ktv-now .line-text{font-size:27px}
   .lyric-line.ktv-now .lyric-zh{font-size:17px}
@@ -5775,7 +5775,7 @@ input:focus,select:focus,textarea:focus{border-color:#F2A9C0!important;box-shado
 
 .ktv-cap-zh{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (max-width:560px){
-  .stage-player.ktv-sticky .yt-wrap{max-width:300px}
+  .stage-player.ktv-sticky .yt-wrap{max-width:300px;height:150px!important}
   .stage-player.ktv-sticky .ktv-caption{padding:9px 12px;margin-top:8px}
   .stage-player.ktv-sticky .ktv-cap-en{font-size:20px}
   .stage-player.ktv-sticky .ktv-cap-zh{font-size:14.5px}
