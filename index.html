@@ -73,24 +73,25 @@
 <section class="view" id="view-home">
   <div class="hall-head">
     <h1 style="font-size:clamp(26px,5vw,38px)">大廳</h1>
-    <p>選一個想練的就好，不用排進度。</p>
+    <p>選一個開始就好。</p>
   </div>
   <div id="immStart" hidden></div>
   <div id="homeContinue"></div>
   <div id="homeReco"></div>
   <div class="section-head">
     <h2>功能</h2>
-    <p>點一個入口直接開始，不用自己排課程。</p>
+    
   </div>
   <div class="feature-grid">
-    <button class="card feature-tile" data-go-view="toeicday"><span class="ico">D1</span><h3>多益 Day 課程</h3><p>Day01–30 照書順序，每 Day 兩課情境課：單字＋諧音＋情境句</p></button>
+    <button class="card feature-tile" data-go-view="toeicday"><span class="ico">D1</span><h3>多益 Day 課程</h3><p>照書順序，每 Day 兩課</p></button>
     <button class="card feature-tile" data-go-view="ear"><span class="ico">ER</span><h3>上班磨耳朵</h3><p>一鍵循環唸單字＋例句，免手操作</p></button>
-    <button class="card feature-tile" data-go-view="library"><span class="ico">BK</span><h3>分級單字庫</h3><p>7000字是完整 7,000 字的大單元，分 Level 1–6 再分單元；國中小、全民英檢初級／中級／中高級、多益、托福、雅思、GMAT 也都在，每字拆音節配諧音</p></button>
+    <button class="card feature-tile" data-go-view="library"><span class="ico">BK</span><h3>分級單字庫</h3><p>7000字、全民英檢、多益等分級字表</p></button>
     <button class="card feature-tile" data-go-view="topics"><span class="ico">TM</span><h3>主題分類</h3><p>季節・時間・天氣・食物…照主題背</p></button>
     <button class="card feature-tile" data-go-view="cards"><span class="ico">CD</span><h3>單字卡</h3><p>翻卡看中文，點卡片聽發音</p></button>
     <button class="card feature-tile" data-go-view="listen"><span class="ico">LS</span><h3>聽力練習</h3><p>先學 5 個字，再聽短句跟讀</p></button>
-    <button class="card feature-tile" data-go-view="songs"><span class="ico">SG</span><h3>英文歌跟唱</h3><p>The Other Side Of Paradise 整首原唱跟唱，也能貼自己喜歡的歌詞逐句拆</p></button>
-    <button class="card feature-tile" data-go-view="reading"><span class="ico">RD</span><h3>雜誌／小說閱讀</h3><p>完整短篇與雜誌文章，每一字都能點、每句可慢速唸</p></button>
+    <button class="card feature-tile" data-go-view="talk"><span class="ico">Hi</span><h3>日常對話</h3><p>情境句、聽懂問句、文法小卡</p></button>
+    <button class="card feature-tile" data-go-view="songs"><span class="ico">SG</span><h3>英文歌跟唱</h3><p>原唱跟唱，每句有中文</p></button>
+    <button class="card feature-tile" data-go-view="reading"><span class="ico">RD</span><h3>雜誌／小說閱讀</h3><p>雜誌與論文短文，點字聽發音</p></button>
     <button class="card feature-tile" data-go-view="practice"><span class="ico">QZ</span><h3>練習測驗</h3><p>英翻中、聽音、配對、主題練習</p></button>
     <button class="card feature-tile" data-go-view="roots"><span class="ico">RT</span><h3>詞根拆字</h3><p>拆開長單字，猜出大概意思</p></button>
     <button class="card feature-tile" data-go-view="grammar"><span class="ico">GR</span><h3>文法教室</h3><p>8 個句型骨架，先能開口說</p></button>
@@ -101,13 +102,13 @@
 
   <div class="section-head">
     <h2>學習路線</h2>
-    <p>先走大學實用基礎，再加多益；想衝刺就選混合挑戰。</p>
+    
   </div>
   <div class="track-grid" id="trackGrid"></div>
 
   <div class="section-head">
     <h2>今日單字</h2>
-    <p>點卡片聽單字發音並看中文。例句可以點「聽例句」或「慢速」，也可以直接點例句裡的單字，聽那個字怎麼唸。沒點卡片，不會出聲。</p>
+    <p>點卡片聽發音、看中文。</p>
   </div>
   <div class="today-grid" id="todayGrid"></div>
 </section>
@@ -118,7 +119,7 @@
 
   <div id="libLevelTracks">
     <h1 style="font-size:clamp(24px,4.5vw,34px)">分級單字庫</h1>
-    <p class="lead lib-lead-short">選一個分類點進去，每單元 20 字，點單字看拆音節＋諧音。</p>
+    <p class="lead lib-lead-short">選分類，每單元 20 字。</p>
     <div class="lib-stats" id="libStats"></div>
     <div class="entry-row">
       <button class="card entry-btn" data-lib-entry="topics"><span class="e-ico">TM</span>
@@ -207,7 +208,7 @@
 <section class="view" id="view-songs">
   
   <h1 style="font-size:clamp(24px,4.5vw,34px)">英文歌</h1>
-  <p class="lead">按播放聽<b>原唱</b>跟唱，<b>點任一句歌詞</b>就跳到那句。每句都有中文。</p>
+  <p class="lead">點播放聽原唱，點歌詞跳到那句。</p>
 
   <div id="songLesson"></div>
 
@@ -245,9 +246,8 @@
 
 <!-- ============ 雜誌／小說閱讀 ============ -->
 <section class="view" id="view-reading">
-  <h1 style="font-size:clamp(24px,4.5vw,34px)">雜誌與論文閱讀</h1>
-  <p class="lead">打開就是<b>完整一篇</b>：雜誌的生活／科技短文、論文的教育科技學術短文（簡單英文逐步變難），還有英文短篇。
-  <b>每一字都能點</b>聽發音，每一句有<b>▶ 整句</b>和<b>慢速</b>，中文翻譯可以開關，讀完做 3 題理解測驗。</p>
+  <h1>閱讀</h1>
+  <p class="lead">點一篇開始，每字可點聽發音。</p>
   <div class="seg" id="readFilterSeg" role="group" aria-label="閱讀分類" style="margin-top:6px">
     <button data-read-filter="all" aria-pressed="true">全部</button>
     <button data-read-filter="雜誌" aria-pressed="false">雜誌閱讀</button>
@@ -261,9 +261,7 @@
 <!-- ============ LISTEN SPRINT ============ -->
 <section class="view" id="view-listen">
   <h1 style="font-size:clamp(24px,4.5vw,34px)">聽力練習</h1>
-  <p class="lead">每課固定三步：<b>先學 5 個字 → 聽 3 句短句 → 跟讀＋填空</b>。
-  句子裡的字你都先看過了，所以聽得懂。10 課從 also 開始，慢慢接到論文關鍵字和推甄面試問題。
-  一天一課，約 12 分鐘。</p>
+  <p class="lead">先學 5 個字，再聽短句。</p>
 
 
   <div class="lesson-grid" id="lessonGrid"></div>
@@ -293,7 +291,7 @@
 <!-- ============ FLASHCARDS ============ -->
 <section class="view" id="view-cards">
   <h1 style="font-size:clamp(24px,4.5vw,34px)">單字卡</h1>
-  <p class="lead">先看英文，自己念出中文意思，再點卡片翻面確認——點卡片才會播放單字發音，沒點沒聲音。翻面後例句裡的每個單字都能點，點了就唸那個字；整句可以按下方「例句語音」，太快就按「慢速例句」。誠實按下「還不熟／有點印象／已記住」，系統會幫你追蹤熟練度。</p>
+  <p class="lead">先想中文，再點卡片翻面聽發音。</p>
   <div class="card deck-controls">
     <div class="setup-grid">
       <div class="field">
@@ -502,7 +500,7 @@
 <!-- ============ GRAMMAR ============ -->
 <section class="view" id="view-grammar">
   <h1 style="font-size:clamp(24px,4.5vw,34px)">文法教室</h1>
-  <p class="lead">先抓住 8 個句型骨架，就能說出大部分日常句子。每一課都有公式、例句、常見錯誤和一題小檢查；想多練就到「練習測驗」選文法練習。</p>
+  <p class="lead">8 個句型骨架，先能開口說。</p>
 
   <h2 style="margin-top:10px">字母組合</h2>
   <p class="lead" style="margin-bottom:0">看到這些組合，大概就知道怎麼念。點喇叭聽範例字。</p>
@@ -517,9 +515,7 @@
   <div class="nav-bar" id="rootNavBar"></div>
   <div id="rootFamiliesWrap">
   <h1 style="font-size:clamp(24px,4.5vw,34px)">詞根</h1>
-  <p class="lead">長單字不用一整塊硬背。大部分英文單字可以拆成三塊：
-  <b>前綴</b>（方向）＋<b>詞根</b>（核心意思）＋<b>後綴</b>（詞性或狀態）。
-  認得每一塊，遇到沒學過的長字也能先猜出大概意思——這對之後看多益題目和論文特別有用。</p>
+  <p class="lead">長字拆成前綴＋詞根＋後綴，先猜意思。</p>
 
   <div class="card root-hero">
     <h3 style="font-size:19px">先看一個例子：<span class="en" style="font-size:26px">export</span>（出口；輸出）</h3>
@@ -567,8 +563,7 @@
 <!-- ============ VIDEO ============ -->
 <section class="view" id="view-video">
   <h1 style="font-size:clamp(24px,4.5vw,34px)">影片課</h1>
-  <p class="lead">先看站內的 1 分鐘動畫微課程抓住重點，再挑一支教學影片慢慢看——影片直接在這個頁面播放，
-  按影片中間的播放鍵就好，不用跳出去。看完回來做 10 題測驗，效果最好。</p>
+  <p class="lead">1 分鐘微課程，點播放開始。</p>
 
   <div class="lesson-pick seg" id="lessonPick"></div>
   <div class="card player">
@@ -621,7 +616,7 @@
 <!-- ============ MISTAKES ============ -->
 <section class="view" id="view-mistakes">
   <h1 style="font-size:clamp(24px,4.5vw,34px)">錯題本</h1>
-  <p class="lead">練習時答錯的字會自動收進來。專門複習這些字，答對後就會從錯題本移除——這是最快的進步方法。</p>
+  <p class="lead">答錯的字都在這，答對就移除。</p>
   <div class="cta-row" style="margin-top:0">
     <button class="btn coral" id="practiceMistakes">▶ 複習錯題</button>
     <button class="btn" id="cardsMistakes">用單字卡看錯題</button>
@@ -634,7 +629,7 @@
 <!-- ============ PROGRESS ============ -->
 <section class="view" id="view-progress">
   <h1 style="font-size:clamp(24px,4.5vw,34px)">我的進度</h1>
-  <p class="lead">所有紀錄都存在這台裝置的瀏覽器中，不需登入。換裝置或清除瀏覽器資料前，記得先匯出備份。</p>
+  <p class="lead">紀錄存在這台裝置的瀏覽器。</p>
 
   <div class="stats" style="margin-top:6px">
     <div class="card stat"><div class="num" id="pScore">0 / 60</div><div class="lbl">已完成課程</div></div>
@@ -806,6 +801,11 @@
     </div>
   </div>
 </div>
+
+
+
+
+
 
 
 

@@ -17891,3 +17891,549 @@ window.__usageHtml=function(w,opts){
     +'</div>';
 };
 })();
+
+
+/* ===== 日常對話＋聽懂問句＋文法小卡；全站長頁改摺疊層 ===== */
+(function(){
+"use strict";
+function escT(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function tapT(text){
+  if(typeof tapWords==="function")return tapWords(text);
+  return escT(text);
+}
+function sayBtns(en){
+  return '<button type="button" class="sentence-btn" data-say-text="'+escT(en)+'" aria-label="播放整句：'+escT(en)+'">▶ 整句</button>'
+    +'<button type="button" class="sentence-btn slow" data-say-text="'+escT(en)+'" data-say-rate="0.55" aria-label="慢速播放：'+escT(en)+'">慢速</button>';
+}
+
+var GROUPS=[
+{id:"greet",name:"打招呼",en:"Hello",sub:"見面、自我介紹",sent:[
+["Hello, nice to meet you.","你好，很高興認識你。"],
+["Hi, how are you?","嗨，你好嗎？"],
+["I am fine, thank you.","我很好，謝謝。"],
+["What is your name?","你叫什麼名字？"],
+["My name is Ovo.","我叫 Ovo。"],
+["Where are you from?","你從哪裡來？"],
+["I am from Taiwan.","我來自台灣。"],
+["Are you a student?","你是學生嗎？"],
+["Yes, I am a student.","對，我是學生。"],
+["What is your major?","你主修什麼？"],
+["I study education technology.","我讀教育科技。"],
+["Do you speak English?","你會說英文嗎？"],
+["A little. I am learning.","一點點，我正在學。"],
+["Nice to see you again.","很高興再見到你。"],
+["Long time no see.","好久不見。"],
+["How was your day?","你今天過得如何？"],
+["It was good, thanks.","很好，謝謝。"],
+["See you tomorrow.","明天見。"],
+["Have a nice day.","祝你有美好的一天。"],
+["Good night, sleep well.","晚安，睡個好覺。"]]},
+{id:"shop",name:"買東西",en:"Shop",sub:"問價錢、試穿、結帳",sent:[
+["How much is this?","這個多少錢？"],
+["It is two hundred dollars.","兩百元。"],
+["Can I try this on?","我可以試穿嗎？"],
+["Where is the fitting room?","試衣間在哪裡？"],
+["Do you have a smaller size?","有小一號的嗎？"],
+["Do you have this in blue?","這個有藍色的嗎？"],
+["I am just looking, thanks.","我只是看看，謝謝。"],
+["This is too expensive.","這個太貴了。"],
+["Do you have a cheaper one?","有便宜一點的嗎？"],
+["I will take this one.","我要這個。"],
+["Can I pay by card?","可以刷卡嗎？"],
+["Cash or card?","現金還是刷卡？"],
+["Here is your change.","這是找你的錢。"],
+["Can I get a bag, please?","可以給我一個袋子嗎？"],
+["Where can I find milk?","牛奶在哪裡？"],
+["It is over there.","在那邊。"],
+["I need some bread and eggs.","我需要一些麵包和蛋。"],
+["How many do you want?","你要幾個？"],
+["Just one, please.","一個就好，謝謝。"],
+["Thank you for your help.","謝謝你的幫忙。"]]},
+{id:"way",name:"問路",en:"Way",sub:"找地方、搭車",sent:[
+["Excuse me, where is the station?","不好意思，車站在哪裡？"],
+["Is it far from here?","離這裡遠嗎？"],
+["It is near here.","離這裡很近。"],
+["Go straight.","一直往前走。"],
+["Turn left at the corner.","在轉角左轉。"],
+["Turn right at the traffic light.","在紅綠燈右轉。"],
+["It is on your left.","它在你的左邊。"],
+["It is next to the bank.","它在銀行旁邊。"],
+["It is across from the school.","它在學校對面。"],
+["How can I get to the airport?","我要怎麼去機場？"],
+["You can take the bus.","你可以搭公車。"],
+["Which bus goes to Taipei?","哪一班公車去台北？"],
+["How long does it take?","要多久？"],
+["It takes about twenty minutes.","大約二十分鐘。"],
+["Is there a restroom near here?","附近有洗手間嗎？"],
+["I am lost.","我迷路了。"],
+["Can you show me on the map?","你可以在地圖上指給我看嗎？"],
+["Walk for five minutes.","走五分鐘。"],
+["You will see it on your right.","你會在右邊看到它。"],
+["Thank you so much.","非常謝謝你。"]]},
+{id:"food",name:"餐廳",en:"Food",sub:"點餐、結帳",sent:[
+["A table for two, please.","請給我們兩人桌。"],
+["Can I see the menu, please?","可以看菜單嗎？"],
+["What do you recommend?","你推薦什麼？"],
+["I would like some noodles.","我想要一些麵條。"],
+["I will have the chicken rice.","我要雞肉飯。"],
+["No spicy, please.","不要辣，謝謝。"],
+["A little spicy is okay.","一點辣可以。"],
+["Can I have some water?","可以給我一些水嗎？"],
+["What would you like to drink?","你想喝什麼？"],
+["Orange juice, please.","柳橙汁，謝謝。"],
+["Is this dish sweet or salty?","這道菜是甜的還是鹹的？"],
+["It tastes really good.","真的很好吃。"],
+["Can we have the bill, please?","可以結帳嗎？"],
+["Can we pay separately?","我們可以分開付嗎？"],
+["I am full, thank you.","我吃飽了，謝謝。"],
+["Do you have any dessert?","你們有甜點嗎？"],
+["I do not eat beef.","我不吃牛肉。"],
+["Can you make it less salty?","可以做淡一點嗎？"],
+["How long will it take?","要等多久？"],
+["Thank you, everything was great.","謝謝，一切都很棒。"]]},
+{id:"time",name:"時間",en:"Time",sub:"幾點、約見面",sent:[
+["What time is it now?","現在幾點？"],
+["It is three o'clock.","現在三點。"],
+["It is three thirty.","現在三點半。"],
+["What time do you get up?","你幾點起床？"],
+["I get up at seven.","我七點起床。"],
+["I go to school at eight.","我八點去學校。"],
+["Class starts at nine.","課九點開始。"],
+["When is lunch?","午餐什麼時候？"],
+["Lunch is at twelve.","午餐十二點。"],
+["I study in the evening.","我晚上讀書。"],
+["I sleep at eleven.","我十一點睡覺。"],
+["What day is it today?","今天星期幾？"],
+["Today is Monday.","今天星期一。"],
+["See you next week.","下週見。"],
+["I am busy today.","我今天很忙。"],
+["Are you free tomorrow?","你明天有空嗎？"],
+["Let us meet at six.","我們六點見吧。"],
+["Please wait a minute.","請等一下。"],
+["Sorry, I am late.","對不起，我遲到了。"],
+["It is time to go.","該走了。"]]},
+{id:"like",name:"喜好",en:"Like",sub:"喜歡什麼、為什麼",sent:[
+["What do you like?","你喜歡什麼？"],
+["I like music.","我喜歡音樂。"],
+["I love English songs.","我愛英文歌。"],
+["Do you like coffee?","你喜歡咖啡嗎？"],
+["Yes, I like it very much.","對，我非常喜歡。"],
+["No, I prefer tea.","不，我比較喜歡茶。"],
+["What is your favorite food?","你最喜歡的食物是什麼？"],
+["My favorite food is noodles.","我最喜歡麵條。"],
+["What kind of movies do you like?","你喜歡哪種電影？"],
+["I like funny movies.","我喜歡好笑的電影。"],
+["She likes cats.","她喜歡貓。"],
+["He does not like rain.","他不喜歡下雨。"],
+["I enjoy reading books.","我喜歡讀書。"],
+["I want to learn English.","我想學英文。"],
+["Why do you like it?","你為什麼喜歡它？"],
+["Because it is fun.","因為它很有趣。"],
+["That sounds great.","聽起來很棒。"],
+["Me too.","我也是。"],
+["Really? I do not like it.","真的嗎？我不喜歡。"],
+["Everyone likes different things.","每個人喜歡的東西不同。"]]},
+{id:"school",name:"學校日常",en:"School",sub:"上課、讀書、考試",sent:[
+["I am a university student.","我是大學生。"],
+["I have class today.","我今天有課。"],
+["Where is the classroom?","教室在哪裡？"],
+["The teacher is kind.","老師很親切。"],
+["I do not understand.","我不懂。"],
+["Can you say it again, please?","可以再說一次嗎？"],
+["Please speak slowly.","請說慢一點。"],
+["How do you say this in English?","這個英文怎麼說？"],
+["What does this word mean?","這個單字是什麼意思？"],
+["I need to do my homework.","我需要做功課。"],
+["Let us study together.","我們一起讀書吧。"],
+["I have a test tomorrow.","我明天有考試。"],
+["Good luck on your test.","祝你考試順利。"],
+["I am tired today.","我今天很累。"],
+["I want to take a break.","我想休息一下。"],
+["Where is the library?","圖書館在哪裡？"],
+["I borrow books from the library.","我從圖書館借書。"],
+["My major is education technology.","我的主修是教育科技。"],
+["I want to read English papers.","我想讀英文論文。"],
+["Practice makes it easier.","練習會讓它變簡單。"]]}];
+
+var WH=[
+["who","問「誰」","Who is she?","她是誰？"],
+["what","問「什麼」","What is this?","這是什麼？"],
+["where","問「哪裡」","Where is the station?","車站在哪裡？"],
+["when","問「什麼時候」","When is the class?","課什麼時候？"],
+["why","問「為什麼」","Why are you late?","你為什麼遲到？"],
+["how","問「怎麼／如何」","How are you today?","你今天如何？"],
+["how much","問「多少錢」","How much is this bag?","這個包包多少錢？"],
+["how many","問「多少個」","How many books do you have?","你有幾本書？"]];
+
+/* q 問題, qz 問題中文, a 回答, az 回答中文, wh 疑問詞, mz 意思干擾, ma 回答干擾 */
+var QUIZ=[
+{q:"Who is she?",qz:"她是誰？",a:"She is my teacher.",az:"她是我的老師。",wh:"who＝誰",
+ mz:["她在哪裡？","她幾歲？"],ma:["She is at school.","She is fine, thank you."]},
+{q:"What is this?",qz:"這是什麼？",a:"It is a book.",az:"它是一本書。",wh:"what＝什麼",
+ mz:["這是誰的？","這在哪裡？"],ma:["It is on the table.","It is three o'clock."]},
+{q:"Where is the station?",qz:"車站在哪裡？",a:"It is near the school.",az:"它在學校附近。",wh:"where＝哪裡",
+ mz:["車站什麼時候開？","車站多少錢？"],ma:["It opens at six.","It is very big."]},
+{q:"When is the class?",qz:"課什麼時候？",a:"It is at nine.",az:"九點。",wh:"when＝什麼時候",
+ mz:["課在哪裡？","誰上這堂課？"],ma:["It is in this room.","The teacher is kind."]},
+{q:"Why are you late?",qz:"你為什麼遲到？",a:"Because the bus was slow.",az:"因為公車很慢。",wh:"why＝為什麼，回答常用 Because",
+ mz:["你什麼時候遲到？","你怎麼遲到的？"],ma:["I am late today.","I take the bus every day."]},
+{q:"How are you today?",qz:"你今天如何？",a:"I am fine, thank you.",az:"我很好，謝謝。",wh:"how＝如何",
+ mz:["你今天去哪裡？","你今天幾歲？"],ma:["I go to school today.","I am a student."]},
+{q:"How much is this bag?",qz:"這個包包多少錢？",a:"It is three hundred dollars.",az:"三百元。",wh:"how much＝多少錢",
+ mz:["這個包包有幾個？","這個包包是誰的？"],ma:["I have one bag.","It is my bag."]},
+{q:"How many books do you have?",qz:"你有幾本書？",a:"I have two books.",az:"我有兩本書。",wh:"how many＝多少個",
+ mz:["你的書多少錢？","你的書在哪裡？"],ma:["My books are new.","They are on the desk."]},
+{q:"What time do you get up?",qz:"你幾點起床？",a:"I get up at seven.",az:"我七點起床。",wh:"what time＝幾點",
+ mz:["你為什麼起床？","你在哪裡起床？"],ma:["I sleep at eleven.","I get up in my room."]},
+{q:"Who do you live with?",qz:"你和誰住？",a:"I live with my family.",az:"我和家人住。",wh:"who＝誰",
+ mz:["你住在哪裡？","你什麼時候回家？"],ma:["I live near my school.","I go home at six."]},
+{q:"What do you want to eat?",qz:"你想吃什麼？",a:"I want some noodles.",az:"我想吃麵條。",wh:"what＝什麼",
+ mz:["你什麼時候吃？","你在哪裡吃？"],ma:["I eat at twelve.","I eat at school."]},
+{q:"Where do you live?",qz:"你住在哪裡？",a:"I live near my school.",az:"我住在學校附近。",wh:"where＝哪裡",
+ mz:["你和誰住？","你為什麼住那裡？"],ma:["I live with my family.","Because it is quiet."]},
+{q:"When do you go to school?",qz:"你什麼時候去學校？",a:"I go to school at eight.",az:"我八點去學校。",wh:"when＝什麼時候",
+ mz:["你怎麼去學校？","學校在哪裡？"],ma:["I go by bus.","It is near here."]},
+{q:"Why do you study English?",qz:"你為什麼學英文？",a:"Because I want to read papers.",az:"因為我想讀論文。",wh:"why＝為什麼，回答常用 Because",
+ mz:["你什麼時候學英文？","你在哪裡學英文？"],ma:["I study in the evening.","I study at school."]},
+{q:"How do you go to school?",qz:"你怎麼去學校？",a:"I go by bus.",az:"我搭公車去。",wh:"how＝怎麼（方式）",
+ mz:["你什麼時候去學校？","學校在哪裡？"],ma:["I go at eight.","It is near here."]},
+{q:"How much water do you want?",qz:"你要多少水？",a:"A little, please.",az:"一點點就好，謝謝。",wh:"how much＝多少（不可數）",
+ mz:["水多少錢？","水在哪裡？"],ma:["It is ten dollars.","It is over there."]},
+{q:"How many people are here?",qz:"這裡有幾個人？",a:"There are five people.",az:"有五個人。",wh:"how many＝多少個",
+ mz:["這些人是誰？","這些人在哪裡？"],ma:["They are my friends.","They are in the room."]},
+{q:"What is your name?",qz:"你叫什麼名字？",a:"My name is Ovo.",az:"我叫 Ovo。",wh:"what＝什麼",
+ mz:["你幾歲？","你從哪裡來？"],ma:["I am a student.","I am from Taiwan."]},
+{q:"Where is my phone?",qz:"我的手機在哪裡？",a:"It is on the table.",az:"它在桌子上。",wh:"where＝哪裡",
+ mz:["你的手機多少錢？","這是誰的手機？"],ma:["It is very new.","It is my phone."]},
+{q:"When does the movie start?",qz:"電影什麼時候開始？",a:"It starts at seven thirty.",az:"七點半開始。",wh:"when＝什麼時候",
+ mz:["電影在哪裡？","電影好看嗎？"],ma:["It is near the station.","It is really good."]}];
+
+var GRAM=[
+{tag:"加 s",title:"什麼時候加 s？",
+ rule:"<b>東西 2 個以上</b>，名詞加 s。<b>he / she / it</b> 後面的動詞加 s。I / you / we / they 的動詞不加。",
+ ex:[["I have one book.","我有一本書。（1 本，不加）"],
+     ["I have two books.","我有兩本書。（2 本，book 加 s）"],
+     ["I like tea.","我喜歡茶。（I，動詞不加）"],
+     ["She likes tea.","她喜歡茶。（she，like 加 s）"],
+     ["They play soccer.","他們踢足球。（they，不加）"],
+     ["He plays soccer.","他踢足球。（he，play 加 s）"]],
+ note:"小提醒：box → boxes、baby → babies，拼法會變一點，意思都是「很多個」。"},
+{tag:"加 ed",title:"過去的事，加 ed",
+ rule:"講<b>已經發生</b>的事，動詞加 <b>ed</b>。看到 yesterday（昨天）、last night（昨晚），就是過去。",
+ ex:[["I walk to school today.","我今天走路去學校。"],
+     ["I walked to school yesterday.","我昨天走路去學校。（walk 加 ed）"],
+     ["She watches TV every day.","她每天看電視。"],
+     ["She watched TV last night.","她昨晚看電視。（watch 加 ed）"],
+     ["We play games on Sunday.","我們星期日玩遊戲。"],
+     ["We played games yesterday.","我們昨天玩遊戲。（play 加 ed）"]],
+ note:"有些字不加 ed，要另外記：go → went、see → saw、eat → ate。"},
+{tag:"加 ing",title:"正在做，be + ing",
+ rule:"<b>現在正在</b>做的事：am / is / are + 動詞加 <b>ing</b>。看到 now（現在）就用它。",
+ ex:[["I read every day.","我每天讀書。（習慣）"],
+     ["I am reading now.","我現在正在讀書。（am + reading）"],
+     ["She cooks dinner every day.","她每天煮晚餐。"],
+     ["She is cooking now.","她現在正在煮。（is + cooking）"],
+     ["They play outside.","他們在外面玩。"],
+     ["They are playing outside now.","他們現在正在外面玩。（are + playing）"]],
+ note:"記法：I am、she/he/it is、they/we/you are，後面接 ing。"},
+{tag:"a / the",title:"a 和 the 怎麼分？",
+ rule:"<b>a / an</b>＝一個，第一次提到。母音聲音開頭用 <b>an</b>。<b>the</b>＝那個，剛說過、或大家都知道的那個。",
+ ex:[["I see a dog.","我看到一隻狗。（第一次提到，用 a）"],
+     ["The dog is small.","那隻狗很小。（剛說的那隻，用 the）"],
+     ["I want an apple.","我想要一顆蘋果。（apple 母音開頭，用 an）"],
+     ["Please close the door.","請關門。（房間那扇門，大家都知道，用 the）"]],
+ note:"先想：是「隨便一個」還是「就是那個」？隨便一個用 a/an，就是那個用 the。"}];
+
+var state={tab:"sent",group:null,mode:"mean",qi:0,picked:null,score:0,order:[]};
+
+function sentHtml(){
+  if(!state.group){
+    return '<div class="talk-groups">'+GROUPS.map(function(g){
+      return '<button type="button" class="talk-group" data-talk-group="'+g.id+'">'
+        +'<span class="tg-ico" aria-hidden="true">'+escT(g.en)+'</span>'
+        +'<span><b>'+escT(g.name)+'</b><small>'+escT(g.sub)+' · 20 句</small></span>'
+        +'<span class="tg-chev" aria-hidden="true">›</span></button>';
+    }).join("")+'</div>';
+  }
+  var g=null;
+  GROUPS.forEach(function(x){if(x.id===state.group)g=x;});
+  if(!g)return "";
+  return '<button type="button" class="btn talk-back" data-talk-back>‹ 全部情境</button>'
+    +'<h2 style="margin:0 0 4px">'+escT(g.name)+'</h2>'
+    +'<p class="talk-lead" style="margin-bottom:16px">點單字聽那個字，整句和慢速在每句下面。</p>'
+    +'<div class="talk-sent-list">'+g.sent.map(function(s,i){
+      return '<div class="talk-sent"><div class="ts-no">'+String(i+1).padStart(2,"0")+'</div>'
+        +'<div class="ts-en en">'+tapT(s[0])+'</div>'
+        +'<div class="ts-zh">'+escT(s[1])+'</div>'
+        +'<div class="ts-btns">'+sayBtns(s[0])+'</div></div>';
+    }).join("")+'</div>';
+}
+
+function quizOptions(item){
+  var correct=state.mode==="mean"?item.qz:item.a;
+  var wrong=state.mode==="mean"?item.mz:item.ma;
+  var opts=[correct].concat(wrong);
+  var rot=state.qi%3;
+  return opts.slice(rot).concat(opts.slice(0,rot));
+}
+
+function listenHtml(){
+  var wh='<h2 style="margin:0 0 4px">先認疑問詞</h2>'
+    +'<p class="talk-lead" style="margin-bottom:16px">聽到第一個字，就知道他在問什麼。</p>'
+    +'<div class="wh-grid">'+WH.map(function(w){
+      return '<div class="wh-card"><div class="wh-en en">'+tapT(w[0])+'</div>'
+        +'<div class="wh-zh">'+escT(w[1])+'</div>'
+        +'<div class="wh-ex"><span class="en">'+tapT(w[2])+'</span><br>'+escT(w[3])+'</div>'
+        +'<button type="button" class="sentence-btn" data-say-text="'+escT(w[2])+'" aria-label="播放：'+escT(w[2])+'">▶ 聽一句</button></div>';
+    }).join("")+'</div>';
+  var item=QUIZ[state.qi];
+  var opts=quizOptions(item);
+  var correct=state.mode==="mean"?item.qz:item.a;
+  var done=state.picked!==null;
+  var quiz='<div class="talk-quiz"><div class="tq-top"><b>聽懂問句練習</b>'
+    +'<span class="tq-pos">第 '+(state.qi+1)+' / '+QUIZ.length+' 題 · 答對 '+state.score+'</span></div>'
+    +'<div class="tq-modes" role="group" aria-label="練習方式">'
+    +'<button type="button" data-talk-mode="mean" aria-pressed="'+(state.mode==="mean")+'">先聽問題，選意思</button>'
+    +'<button type="button" data-talk-mode="ans" aria-pressed="'+(state.mode==="ans")+'">先聽問題，選回答</button></div>'
+    +'<div class="tq-play"><button type="button" class="btn primary" data-talk-play>▶ 聽問題</button>'
+    +'<button type="button" class="btn" data-talk-play-slow>慢速聽</button></div>'
+    +'<p class="tq-ask">'+(state.mode==="mean"?"他剛剛問什麼意思？":"你要怎麼回答？")+'</p>'
+    +'<div class="tq-opts">'+opts.map(function(o){
+      var cls="";
+      if(done){if(o===correct)cls=" correct";else if(o===state.picked)cls=" wrong";}
+      return '<button type="button" class="tq-opt'+cls+'" data-talk-opt="'+escT(o)+'"'
+        +(done?" disabled":"")+'>'+escT(o)+'</button>';
+    }).join("")+'</div>';
+  if(done){
+    var ok=state.picked===correct;
+    quiz+='<div class="tq-feedback" role="status"><div class="tf-title">'
+      +(ok?"✓ 答對了":"✗ 差一點，看下面")+'</div>'
+      +'<div class="tf-line"><span class="tf-en en">'+tapT(item.q)+'</span>'
+      +' <button type="button" class="sentence-btn" data-say-text="'+escT(item.q)+'" aria-label="再聽問題">▶</button>'
+      +'<div class="tf-zh">'+escT(item.qz)+'</div></div>'
+      +'<div class="tf-line"><span class="tf-en en">'+tapT(item.a)+'</span>'
+      +' <button type="button" class="sentence-btn" data-say-text="'+escT(item.a)+'" aria-label="聽回答">▶</button>'
+      +'<div class="tf-zh">這樣回答：'+escT(item.az)+'</div></div>'
+      +'<span class="tf-wh">'+escT(item.wh)+'</span></div>'
+      +'<button type="button" class="btn primary tq-next" data-talk-next>'
+      +(state.qi>=QUIZ.length-1?"完成，再練一次":"下一題 →")+'</button>';
+  }
+  quiz+='</div>';
+  return wh+quiz;
+}
+
+function gramHtml(){
+  return '<div class="gram-list">'+GRAM.map(function(c){
+    return '<div class="gram-card"><span class="gc-tag">'+escT(c.tag)+'</span>'
+      +'<h3>'+escT(c.title)+'</h3><p class="gc-rule">'+c.rule+'</p>'
+      +c.ex.map(function(e){
+        return '<div class="gram-ex"><div class="ge-en en">'+tapT(e[0])+'</div>'
+          +'<div class="ge-zh">'+escT(e[1])+'</div>'
+          +'<div class="ge-btns">'+sayBtns(e[0])+'</div></div>';
+      }).join("")
+      +'<p class="gc-note">'+escT(c.note)+'</p></div>';
+  }).join("")+'</div>';
+}
+
+function renderTalk(){
+  var body=document.getElementById("talkBody");
+  if(!body)return;
+  document.querySelectorAll("[data-talk-tab]").forEach(function(b){
+    b.setAttribute("aria-pressed",String(b.dataset.talkTab===state.tab));
+  });
+  body.innerHTML=state.tab==="sent"?sentHtml():state.tab==="listen"?listenHtml():gramHtml();
+}
+
+function openTalk(tab){
+  if(tab)state.tab=tab;
+  if(state.tab==="sent")state.group=null;
+  var sheet=document.getElementById("moreSheet"),back=document.getElementById("sheetBack");
+  if(sheet)sheet.hidden=true;
+  if(back)back.hidden=true;
+  if(typeof showView==="function")showView("talk");
+  var more=document.getElementById("moreBtn");
+  if(more)more.setAttribute("aria-current","page");
+  renderTalk();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function buildTalk(){
+  if(document.getElementById("view-talk"))return;
+  var main=document.querySelector("main.wrap");
+  if(!main)return;
+  var sec=document.createElement("section");
+  sec.className="view";sec.id="view-talk";
+  sec.innerHTML='<div class="talk-wrap">'
+    +'<button type="button" class="layer-back" data-talk-home aria-label="回首頁"><span aria-hidden="true">‹</span> 首頁</button>'
+    +'<h1>日常對話</h1>'
+    +'<p class="talk-lead">先聽懂，再開口。點單字聽那個字。</p>'
+    +'<div class="talk-tabs" role="group" aria-label="日常對話分頁">'
+    +'<button type="button" data-talk-tab="sent" aria-pressed="true">情境句</button>'
+    +'<button type="button" data-talk-tab="listen" aria-pressed="false">聽懂問句</button>'
+    +'<button type="button" data-talk-tab="gram" aria-pressed="false">文法小卡</button></div>'
+    +'<div id="talkBody"></div></div>';
+  var nav=document.getElementById("tabs");
+  if(nav&&nav.parentNode===main)main.insertBefore(sec,nav);
+  else main.appendChild(sec);
+  sec.addEventListener("click",function(e){
+    var tab=e.target.closest("[data-talk-tab]");
+    if(tab){state.tab=tab.dataset.talkTab;renderTalk();window.scrollTo({top:0,behavior:"smooth"});return;}
+    if(e.target.closest("[data-talk-home]")){
+      if(typeof showView==="function")showView("landing");return;}
+    var grp=e.target.closest("[data-talk-group]");
+    if(grp){state.group=grp.dataset.talkGroup;renderTalk();window.scrollTo({top:0,behavior:"smooth"});return;}
+    if(e.target.closest("[data-talk-back]")){
+      state.group=null;renderTalk();window.scrollTo({top:0,behavior:"smooth"});return;}
+    var mode=e.target.closest("[data-talk-mode]");
+    if(mode){state.mode=mode.dataset.talkMode;state.picked=null;renderTalk();return;}
+    if(e.target.closest("[data-talk-play]")){
+      if(typeof speakText==="function")speakText(QUIZ[state.qi].q,0.82);return;}
+    if(e.target.closest("[data-talk-play-slow]")){
+      if(typeof speakText==="function")speakText(QUIZ[state.qi].q,0.55);return;}
+    var opt=e.target.closest("[data-talk-opt]");
+    if(opt&&state.picked===null){
+      state.picked=opt.dataset.talkOpt;
+      var item=QUIZ[state.qi];
+      var correct=state.mode==="mean"?item.qz:item.a;
+      if(state.picked===correct)state.score++;
+      renderTalk();return;}
+    if(e.target.closest("[data-talk-next]")){
+      if(state.qi>=QUIZ.length-1){state.qi=0;state.score=0;}
+      else state.qi++;
+      state.picked=null;renderTalk();
+      if(typeof speakText==="function")speakText(QUIZ[state.qi].q,0.82);
+      return;}
+  });
+  renderTalk();
+}
+
+function addEntries(){
+  var grid=document.querySelector(".sheet-grid");
+  if(grid&&!grid.querySelector("[data-talk-open]")){
+    var b=document.createElement("button");
+    b.type="button";b.setAttribute("data-talk-open","");
+    b.innerHTML='<span aria-hidden="true">Hi</span>日常對話';
+    grid.insertBefore(b,grid.firstChild);
+    b.addEventListener("click",function(){openTalk("sent");});
+  }
+  var px=document.getElementById("pxPractice");
+  if(px&&!document.querySelector("[data-talk-practice]")){
+    var row=document.createElement("button");
+    row.type="button";row.className="clean-entry-row";
+    row.setAttribute("data-talk-practice","");
+    row.innerHTML='<span class="ce-ico" aria-hidden="true">Hi</span>'
+      +'<span><b>日常對話</b><small>情境句 · 聽懂問句 · 文法小卡</small></span>'
+      +'<span class="ce-chev" aria-hidden="true">›</span>';
+    px.parentNode.insertBefore(row,px.nextSibling);
+    row.addEventListener("click",function(){openTalk("sent");});
+  }
+}
+
+/* 長頁收成摺疊層：內容都在，點開才看 */
+function fold(title,sub,nodes,open){
+  nodes=nodes.filter(Boolean);
+  if(!nodes.length||nodes[0].closest(".clean-fold"))return;
+  var d=document.createElement("details");
+  d.className="clean-fold";
+  if(open)d.open=true;
+  var s=document.createElement("summary");
+  s.innerHTML='<span>'+escT(title)+'</span>'
+    +(sub?'<span class="cf-sub">'+escT(sub)+'</span>':"")
+    +'<span class="cf-chev" aria-hidden="true">›</span>';
+  var body=document.createElement("div");
+  body.className="cf-body";
+  d.appendChild(s);d.appendChild(body);
+  nodes[0].parentNode.insertBefore(d,nodes[0]);
+  nodes.forEach(function(n){body.appendChild(n);});
+}
+function sectionHeadOf(el){
+  var p=el?el.previousElementSibling:null;
+  return p&&p.classList.contains("section-head")?p:null;
+}
+function cleanLayers(){
+  /* 練習：小遊戲摺疊 */
+  var gh=document.querySelector(".fun-games-head"),
+      gg=document.querySelector(".fun-game-grid"),
+      gs=document.getElementById("funStage");
+  if(gh)gh.querySelector("p")&&(gh.querySelector("p").textContent="用目前 Day 的單字出題。");
+  fold("小遊戲","配對 · 聽音 · 翻卡",[gg,gs]);
+  if(gh)gh.remove();
+  /* 大廳：學習路線、今日單字摺疊 */
+  var track=document.getElementById("trackGrid");
+  fold("學習路線","",[sectionHeadOf(track),track]);
+  var today=document.getElementById("todayGrid");
+  fold("今日單字","點卡片聽發音",[sectionHeadOf(today),today]);
+  /* 英文歌：換一首、貼歌詞摺疊 */
+  var songGrid=document.getElementById("songGrid");
+  fold("換一首","",[sectionHeadOf(songGrid),songGrid]);
+  var paste=document.querySelector("#view-songs .paste-box");
+  fold("貼自己的歌詞","整首貼上，逐句跟唱",[sectionHeadOf(paste),paste]);
+  /* 聽力：論文長句摺疊 */
+  var listen=document.getElementById("view-listen");
+  if(listen){
+    var bonus=[].slice.call(listen.children).filter(function(el){
+      return el.tagName==="H2"&&el.textContent.indexOf("論文長句")>=0;
+    })[0];
+    if(bonus){
+      var nodes=[bonus],n=bonus.nextElementSibling;
+      while(n){nodes.push(n);n=n.nextElementSibling;}
+      fold("論文長句","長句一塊一塊拆",nodes);
+    }
+  }
+  /* 文法：字母組合摺疊，句型骨架為主 */
+  var phon=document.getElementById("phonics");
+  if(phon){
+    var ph=phon.previousElementSibling,ph2=ph?ph.previousElementSibling:null;
+    fold("字母組合","看到組合就知道怎麼念",[ph2,ph,phon]);
+  }
+  /* 影片：推薦影片摺疊 */
+  var vgrid=document.querySelector("#view-video .video-grid");
+  if(vgrid){
+    var vh=vgrid.previousElementSibling;
+    var nodes2=[vh,vgrid],vn=vgrid.nextElementSibling;
+    if(vn)nodes2.push(vn);
+    fold("推薦影片","在這頁直接看",nodes2);
+  }
+  /* 進度：圖表摺疊 */
+  var week=document.getElementById("weekChart");
+  if(week){
+    var wc=week.closest(".card"),wh2=wc?wc.previousElementSibling:null;
+    fold("最近 7 天答題量","",[wh2,wc]);
+  }
+  var bars=document.getElementById("themeBars");
+  if(bars){
+    var bc=bars.closest(".card"),bh2=bc?bc.previousElementSibling:null;
+    fold("各主題掌握度","",[bh2,bc]);
+  }
+  /* 閱讀：列表 → 文章層 */
+  var reading=document.getElementById("view-reading");
+  if(reading&&!reading.querySelector(".read-back")){
+    var back=document.createElement("button");
+    back.type="button";back.className="btn read-back";back.textContent="‹ 文章列表";
+    var art=document.getElementById("readArticle");
+    if(art)reading.insertBefore(back,art);
+    back.addEventListener("click",function(){
+      reading.classList.remove("read-open");
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+    reading.addEventListener("click",function(e){
+      if(e.target.closest("[data-read-id]"))reading.classList.add("read-open");
+      if(e.target.closest("[data-read-filter]"))reading.classList.remove("read-open");
+    });
+    var tabs=document.getElementById("tabs");
+    if(tabs)tabs.addEventListener("click",function(e){
+      var b=e.target.closest("button[data-view]");
+      if(b&&b.dataset.view==="reading")reading.classList.remove("read-open");
+    });
+  }
+}
+
+function init(){
+  buildTalk();
+  addEntries();
+  cleanLayers();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
+else init();
+})();
