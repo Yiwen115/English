@@ -4423,38 +4423,6 @@ html[data-theme="dark"] .seg button[aria-pressed="true"]{color:#0D1526}
     .sh-more:hover{color:var(--teal-dark)}
   
 
-    /* 正常完整播放器：不遮罩、不裁切。裁太小的播放器點下去會被 YouTube 帶去它的網頁，
-       所以給完整 16:9，點中間 ▶ 或下面大按鈕都在這頁播。 */
-    .stage-player{position:relative;overflow:hidden}
-    .stage-player .yt-wrap{position:relative!important;width:100%!important;
-      max-width:640px!important;height:auto!important;aspect-ratio:16/9!important;
-      /* YouTube 規定播放器至少 200x200；手機 16:9 高度只有約 175px，
-         太矮時點播放會被帶去 youtube.com，所以高度至少 240px 站內播 */
-      min-height:240px!important;
-      opacity:1!important;overflow:hidden!important;pointer-events:auto!important;
-      margin:12px auto 0;border-radius:16px;background:#000}
-    .stage-player .yt-wrap iframe{position:absolute!important;inset:0!important;
-      width:100%!important;height:100%!important;transform:none!important;border:0;
-      pointer-events:auto!important;touch-action:manipulation}
-    .yt-cover{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;
-      align-items:center;justify-content:center;gap:10px;cursor:pointer;border:0;width:100%;
-      background:linear-gradient(150deg,#ffe0ec,#e0efff);color:#22304f;
-      font-size:19px;font-weight:900;touch-action:manipulation}
-    .yt-cover-icon{display:flex;align-items:center;justify-content:center;
-      width:92px;height:92px;border-radius:50%!important;background:#ff5c9e;color:#fff;
-      font-size:40px;line-height:1;padding-left:6px}
-    .stage-player.playing .yt-cover-icon{padding-left:0}
-    /* 程式播放真的被擋時才掀開蓋子，露出播放器中間的 ▶ 直接點 */
-    .stage-player.yt-revealed .yt-cover{display:none}
-    .yt-big-play{display:block;width:100%;max-width:640px;margin:12px auto 0;
-      min-height:62px;border:0;border-radius:999px;background:#ff5c9e;color:#fff;
-      font-size:21px;font-weight:900;cursor:pointer;touch-action:manipulation}
-    .yt-big-play:active{transform:scale(.98)}
-    .stage-player .yt-src{max-width:640px;margin:8px auto 0;text-align:center;
-      font-size:13px;font-weight:800;opacity:.8;line-height:1.6}
-    .stage-player .sing-controls,.stage-player .sing-status{max-width:640px;margin-left:auto;margin-right:auto}
-  
-
 /* ===== 多益 Day 課程（照書 Day 主題順序） ===== */
 .td-wrap{max-width:760px;margin:0 auto}
 .td-head h1{font-size:clamp(26px,5vw,36px);margin:0}
@@ -6034,7 +6002,7 @@ html[data-theme="dark"] .gram-card{box-shadow:none}
 /* ===== 精簡層（2026-12-23）：導覽只留一組、英文歌內容直接顯示 ===== */
 /* 頂欄只留品牌＋夜間模式；入口用首頁四卡＋底部導覽就夠，不重複三遍 */
 .official-nav{display:none!important}
-.sh-more{display:none!important}
+.sh-more{display:block!important}
 .topbar-in{justify-content:space-between!important}
 /* 英文歌：副歌／單字／片語／段落，一行一個 */
 .song-extra{margin-top:8px}

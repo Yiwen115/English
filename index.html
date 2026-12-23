@@ -26,7 +26,7 @@
     <nav class="official-nav" aria-label="主要導覽">
       <button data-go-view="toeicday">Day 課程</button>
       <button data-go-view="practice">練習</button>
-      <button data-go-view="songs">英文歌</button>
+      <button data-go-view="talk">日常對話</button>
       <button data-go-view="reading">閱讀</button>
       <button data-open-more aria-haspopup="dialog">更多</button>
     </nav>
@@ -55,9 +55,9 @@
         <span class="sh-txt"><b>練習</b><small>小遊戲複習剛學的字</small></span>
         <span class="sh-go" aria-hidden="true">›</span>
       </button>
-      <button class="sh-entry" data-go-view="songs">
-        <span class="sh-ico" aria-hidden="true">♫</span>
-        <span class="sh-txt"><b>英文歌</b><small>原唱 KTV 跟唱，每句有中文</small></span>
+      <button class="sh-entry" data-go-view="talk">
+        <span class="sh-ico" aria-hidden="true">Hi</span>
+        <span class="sh-txt"><b>日常對話</b><small>情境句、聽懂問句、文法小卡</small></span>
         <span class="sh-go" aria-hidden="true">›</span>
       </button>
       <button class="sh-entry" data-go-view="reading">
@@ -66,7 +66,7 @@
         <span class="sh-go" aria-hidden="true">›</span>
       </button>
     </div>
-    <button class="sh-more" data-open-more aria-haspopup="dialog">更多功能 ›</button>
+    <button class="sh-more" data-open-more aria-haspopup="dialog">更多 ›</button>
   </div>
   <div id="landContinue" hidden></div>
   <div id="landReco" hidden></div>
@@ -93,7 +93,7 @@
     <button class="card feature-tile" data-go-view="cards"><span class="ico">CD</span><h3>單字卡</h3><p>翻卡看中文，點卡片聽發音</p></button>
     <button class="card feature-tile" data-go-view="listen"><span class="ico">LS</span><h3>聽力練習</h3><p>先學 5 個字，再聽短句跟讀</p></button>
     <button class="card feature-tile" data-go-view="talk"><span class="ico">Hi</span><h3>日常對話</h3><p>情境句、聽懂問句、文法小卡</p></button>
-    <button class="card feature-tile" data-go-view="songs"><span class="ico">SG</span><h3>英文歌跟唱</h3><p>原唱跟唱，每句有中文</p></button>
+    <button class="card feature-tile" data-go-view="songs"><span class="ico">SG</span><h3>歌詞單字</h3><p>點字聽發音，每句有中文</p></button>
     <button class="card feature-tile" data-go-view="reading"><span class="ico">RD</span><h3>雜誌／小說閱讀</h3><p>雜誌與論文短文，點字聽發音</p></button>
     <button class="card feature-tile" data-go-view="practice"><span class="ico">QZ</span><h3>練習測驗</h3><p>英翻中、聽音、配對、主題練習</p></button>
     <button class="card feature-tile" data-go-view="roots"><span class="ico">RT</span><h3>詞根拆字</h3><p>拆開長單字，猜出大概意思</p></button>
@@ -209,9 +209,8 @@
 
 <!-- ============ 英文歌跟唱 ============ -->
 <section class="view" id="view-songs">
-  
-  <h1 style="font-size:clamp(24px,4.5vw,34px)">英文歌</h1>
-  <p class="lead">按粉紅色「播原唱」就在這頁播，點歌詞跳到那句。</p>
+  <h1 style="font-size:clamp(24px,4.5vw,34px)">歌詞單字</h1>
+  <p class="lead">點單字聽那個字。每句按「整句」聽整句，「慢速」慢慢聽。</p>
 
   <div id="songLesson"></div>
 
@@ -222,7 +221,7 @@
 
   <div class="section-head">
     <h2>貼歌詞</h2>
-    <p>貼整首歌詞，每句自動附中文；貼上原唱 YouTube 連結就能點句跟唱。</p>
+    <p>貼整首歌詞，每句自動附中文，點字、點句都有聲音。</p>
   </div>
   <div class="card paste-box">
     <div class="paste-grid">
@@ -231,12 +230,10 @@
       <div><label for="pasteArtist">歌手（可不填）</label>
         <input type="text" id="pasteArtist" placeholder="例如：Glass Animals" maxlength="80"></div>
     </div>
-    <div style="margin-top:12px"><label for="pasteYt">原唱 YouTube 連結</label>
-      <input type="url" id="pasteYt" placeholder="例如：https://www.youtube.com/watch?v=…" maxlength="200"></div>
     <label for="pasteLyrics" style="margin-top:12px">歌詞（一句一行）</label>
     <textarea id="pasteLyrics" placeholder="把整首英文歌詞貼在這裡，一句一行。"></textarea>
     <div class="cta-row">
-      <button class="btn coral" id="pasteMakeBtn" style="font-size:16px;padding:13px 20px">開始跟唱</button>
+      <button class="btn coral" id="pasteMakeBtn" style="font-size:16px;padding:13px 20px">開始學這首</button>
       <button class="btn" id="pasteDemoBtn">先看範例</button>
       <button class="btn ghost" id="pasteClearBtn">清除</button>
     </div>
