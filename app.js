@@ -784,6 +784,7 @@ function showView(name){
   if(name==="library"&&typeof renderLibrary==="function")renderLibrary();
   if(name==="topics"&&typeof renderLibrary==="function"){renderLibrary();libShowLevel("topics");}
   if(name==="songs"&&typeof renderSongs==="function")renderSongs();
+  if(name==="video")document.querySelectorAll("#view-video iframe[data-src]").forEach(f=>{f.src=f.dataset.src;f.removeAttribute("data-src");});
   if(name==="reading"&&typeof renderReading==="function")renderReading();
   if(name!=="reading"&&typeof stopReading==="function")stopReading();
   if(name!=="songs"&&typeof stopKaraoke==="function")stopKaraoke();
@@ -2912,10 +2913,8 @@ function stageHtml(s,autoplay,plain,frameId){
   +'<div><h3>'+(IMM?"Sing along — original audio":"原唱跟唱")+'</h3><div class="sub">'
   +esc(s.title)+' ・ '+esc(IMM?i18nText(s.artist):s.artist)+'</div></div>'
   +'<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>'
-  +'<div class="yt-wrap">'+ytFrameHtml(frameId||"ytFrame",ytVideoId(s.url),s.title+" 原唱")
-  +'<button type="button" class="yt-cover" data-sing="play" aria-label="播放原唱">'
-  +'<span class="yt-cover-icon">▶</span><span class="yt-cover-txt">按這裡播原唱</span></button></div>'
-  +'<button type="button" class="yt-big-play" data-sing="play">▶ 播放原唱</button>'
+  +'<div class="yt-wrap">'+ytFrameHtml(frameId||"ytFrame",ytVideoId(s.url),s.title+" 原唱")+'</div>'
+  +'<button type="button" class="yt-big-play" data-sing="play">▶ 點影片中間播原唱</button>'
   +(s.srcLabel?'<p class="yt-src">'+esc(s.srcLabel)+'</p>':"")
   +'<div class="sing-controls">'
   +'<button class="btn" data-sing="back10">⏪ '+(IMM?"Back 10s":"倒退 10 秒")+'</button>'
@@ -2925,7 +2924,7 @@ function stageHtml(s,autoplay,plain,frameId){
   +'</div>'
   +'<p class="sing-status" id="singStatus" aria-live="polite">'
   +(IMM?"Once it is playing, tap any lyric line to jump there."
-    :"播起來後，點任一句歌詞就跳到那句。")+'</p>'
+    :"點影片中間的 ▶ 就播，不用等載入。播起來後點歌詞跳句。")+'</p>'
   +'</div>';
 }
 function sectionMapHtml(s){
@@ -2991,7 +2990,8 @@ function revealYtFallback(frameId,msg){
   const frame=document.getElementById(frameId||"ytFrame");
   const stage=frame?frame.closest(".stage-player"):document.querySelector(".stage-player");
   if(stage){stage.classList.add("yt-fallback");stage.classList.add("yt-revealed");}
-  singStatus(msg||"按播放器中間的 ▶，就在這頁播");
+  document.querySelectorAll(".yt-big-play").forEach(b=>{if(b.textContent.indexOf("載入")>=0)b.textContent="▶ 點影片中間播原唱";});
+  singStatus(msg||"點影片中間的 ▶ 就播，不用等");
 }
 function armYtWatchdog(kind){
   /* 7 秒 API 還沒 ready 也不重建 iframe（重建會把使用者正要點的播放區換掉）。
@@ -3004,8 +3004,8 @@ function armYtWatchdog(kind){
     const frameId=kind==="custom"?"ytFrameCustom":"ytFrame";
     if(ready||!document.getElementById(frameId))return;
     if(window.__pendingSongPlay)revealYtFallback(frameId);
-    else singStatus("播起來後，點任一句歌詞就跳到那句。");
-  },7000);
+    else singStatus("點影片中間的 ▶ 就播，不用等載入。");
+  },4000);
 }
 function rebuildYtPlayer(kind){
   /* 重試要換一顆全新 iframe：YT.Player.destroy() 會把 iframe 從 DOM 移除，
@@ -3049,7 +3049,7 @@ function initSongPlayer(keepRetry){
           const st=$("stagePlayer");
           if(ev.data===1){if(st){st.classList.add("playing");st.classList.remove("yt-fallback");}}
           else if(st)st.classList.remove("playing");
-          document.querySelectorAll(".yt-big-play").forEach(b=>{b.textContent=ev.data===1?"⏸ 暫停":"▶ 播放原唱";});document.querySelectorAll(".yt-cover-icon").forEach(b=>{b.textContent=ev.data===1?"⏸":"▶";});document.querySelectorAll(".yt-cover-txt").forEach(b=>{b.textContent=ev.data===1?"原唱播放中，按這裡暫停":"按這裡播原唱";});
+          document.querySelectorAll(".yt-big-play").forEach(b=>{b.textContent=ev.data===1?"⏸ 暫停":"▶ 點影片中間播原唱";});document.querySelectorAll(".yt-cover-icon").forEach(b=>{b.textContent=ev.data===1?"⏸":"▶";});document.querySelectorAll(".yt-cover-txt").forEach(b=>{b.textContent=ev.data===1?"原唱播放中，按這裡暫停":"按這裡播原唱";});
           if(ev.data===1&&typeof ktvSetEnabled==="function"&&ktvState.hasVideo&&ktvState.lines.length)ktvSetEnabled(true);
           if(typeof ktvSyncTick==="function")ktvSyncTick();
         }}});
@@ -3087,7 +3087,8 @@ function checkPlayStarted(frameId){
       st=p&&ready?p.getPlayerState():-1;
     }catch(e){}
     if(st===1){clearInterval(ytPlayCheck);ytPlayCheck=null;return;}
-    if(waited>=3500){clearInterval(ytPlayCheck);ytPlayCheck=null;
+    if(st===3&&waited<12000){singStatus("原唱緩衝中，馬上就播…");return;}
+    if(waited>=2500){clearInterval(ytPlayCheck);ytPlayCheck=null;
       revealYtFallback(frameId||"ytFrame");}
   },500);
 }
@@ -3121,9 +3122,11 @@ function handleSingControl(btn){
     window.__pendingSongPlay=true;
     if(typeof ktvState!=="undefined")ktvState.pendingPlay=true;
     initSongPlayer();
-    document.querySelectorAll(".yt-big-play").forEach(b=>{b.textContent="載入中…";});
-    document.querySelectorAll(".yt-cover-txt").forEach(b=>{b.textContent="載入中…好了會自動播";});
-    singStatus("載入中…好了會自動播");
+    /* 不等 API：直接把播放器捲到眼前，點影片中間的 ▶ 立刻播（iPhone 只認這一下） */
+    revealYtFallback(document.getElementById("ytFrameCustom")?"ytFrameCustom":"ytFrame",
+      "點影片中間的 ▶ 就播，不用等");
+    const wrap=document.querySelector(".stage-player .yt-wrap");
+    if(wrap)wrap.scrollIntoView({behavior:"smooth",block:"center"});
     return;
   }
   if(act==="speed"){
@@ -3228,14 +3231,20 @@ function renderSavedSongs(){
     '<span class="saved-chip"><button data-saved-song="'+i+'">♪ '+esc(c.title||(IMM?"Untitled":"未命名"))+'</button>'
     +'<button class="del" data-del-song="'+i+'" aria-label="'+(IMM?"Delete ":"刪除 ")+esc(c.title||"")+'">✕</button></span>').join("");
 }
+let renderedSongKey="";
 function renderSongs(){
   renderSongGrid();
-  renderSongLesson();
+  const key=selectedSongId+"|"+(typeof IMM!=="undefined"&&IMM?"en":"zh");
+  if(key!==renderedSongKey||!document.getElementById("ytFrame")){
+    renderedSongKey=key;
+    renderSongLesson();
+  }
   renderSavedSongs();
 }
 $("songGrid").addEventListener("click",e=>{
   const card=e.target.closest("[data-song-id]");if(!card)return;
   selectedSongId=card.dataset.songId;
+  renderedSongKey=selectedSongId+"|"+(typeof IMM!=="undefined"&&IMM?"en":"zh");
   renderSongGrid();renderSongLesson(true);
   const el=$("songLessonCard");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
 });
@@ -3495,7 +3504,8 @@ function ktvPlayOriginal(){
   }else{
     ktvState.pendingPlay=true;window.__pendingSongPlay=true;
     ensureKtvPlayerInit();
-    singStatus("載入中…好了會自動播");
+    revealYtFallback(document.getElementById("ytFrameCustom")?"ytFrameCustom":"ytFrame",
+      "點影片中間的 ▶ 就播，不用等");
   }
 }
 function ktvSeekLine(i){
@@ -3506,7 +3516,9 @@ function ktvSeekLine(i){
     ktvState.pendingSeek=i;ktvState.pendingPlay=true;window.__pendingSongPlay=true;
     ensureKtvPlayerInit();
     ktvSetIdx(i,false);
-    singStatus("載入中，好了會自動跳到第 "+(i+1)+" 句");
+    singStatus("先點影片中間 ▶ 播起來，就跳到第 "+(i+1)+" 句");
+    revealYtFallback(document.getElementById("ytFrameCustom")?"ytFrameCustom":"ytFrame",
+      "先點影片中間 ▶ 播起來，就跳到第 "+(i+1)+" 句");
     return true;
   }
   try{
@@ -3546,7 +3558,7 @@ function initCustomKtvPlayer(frameId,keepRetry){
         onStateChange:function(ev){
           if(ktvState.stageEl){ktvState.stageEl.classList.toggle("playing",ev.data===1);
             if(ev.data===1)ktvState.stageEl.classList.remove("yt-fallback");}
-          document.querySelectorAll(".yt-big-play").forEach(b=>{b.textContent=ev.data===1?"⏸ 暫停":"▶ 播放原唱";});document.querySelectorAll(".yt-cover-icon").forEach(b=>{b.textContent=ev.data===1?"⏸":"▶";});document.querySelectorAll(".yt-cover-txt").forEach(b=>{b.textContent=ev.data===1?"原唱播放中，按這裡暫停":"按這裡播原唱";});
+          document.querySelectorAll(".yt-big-play").forEach(b=>{b.textContent=ev.data===1?"⏸ 暫停":"▶ 點影片中間播原唱";});document.querySelectorAll(".yt-cover-icon").forEach(b=>{b.textContent=ev.data===1?"⏸":"▶";});document.querySelectorAll(".yt-cover-txt").forEach(b=>{b.textContent=ev.data===1?"原唱播放中，按這裡暫停":"按這裡播原唱";});
           if(ev.data===1&&ktvState.hasVideo&&ktvState.lines.length)ktvSetEnabled(true);
           ktvSyncTick();
         }}});
