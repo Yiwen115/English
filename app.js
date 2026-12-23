@@ -2908,8 +2908,8 @@ function ytMaskHtml(){
   /* 遮罩只露粉紅圈：SVG 填滿播放區、中央挖圓洞，洞裡是官方播放器的 ▶。
      洞外點擊被遮罩擋下，不會誤點到影片標題跳出去。 */
   return '<div class="yt-mask" aria-hidden="true"><svg viewBox="0 0 640 200" preserveAspectRatio="xMidYMid slice">'
-    +'<path class="yt-mask-fill" fill-rule="evenodd" d="M0 0H640V200H0Z M320 48a52 52 0 1 0 0 104a52 52 0 1 0 0-104Z"/>'
-    +'<circle class="yt-mask-ring" cx="320" cy="100" r="52"/></svg></div>';
+    +'<path class="yt-mask-fill" fill-rule="evenodd" d="M0 0H640V200H0Z M320 34a66 66 0 1 0 0 132a66 66 0 1 0 0-132Z"/>'
+    +'<circle class="yt-mask-ring" cx="320" cy="100" r="66"/></svg></div>';
 }
 function stageHtml(s,autoplay,plain,frameId){
   return '<div class="stage-player" id="stagePlayer">'
@@ -2917,22 +2917,22 @@ function stageHtml(s,autoplay,plain,frameId){
   +'<div><h3>'+(IMM?"Sing along — original audio":"原唱跟唱")+'</h3><div class="sub">'
   +esc(s.title)+' ・ '+esc(IMM?i18nText(s.artist):s.artist)+'</div></div>'
   +'<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>'
-  /* 遮罩只露粉紅圈播放鈕：點圈裡的 ▶ 就播原唱，不露整支 MV。 */
+  /* 遮罩只露粉紅圈播放鈕：按圈裡的 ▶ 就播原唱，不露整支 MV。只有這一個播放入口。 */
+  +'<p class="yt-play-hint">👇 按中間粉紅圈，播放原唱</p>'
   +'<div class="yt-wrap">'+ytFrameHtml(frameId||"ytFrame",ytVideoId(s.url),s.title+" 原唱")+ytMaskHtml()+'</div>'
   +(s.srcLabel?'<p class="yt-src">'+esc(s.srcLabel)+'</p>':"")
   +'<div class="ktv-caption" hidden><div class="ktv-cap-main"><div class="ktv-cap-en en"></div>'
   +'<div class="ktv-cap-zh"></div><div class="ktv-cap-next en"></div></div>'
-  +'<button type="button" class="btn small ktv-cap-pause" data-ktv-pause aria-label="原唱播放或暫停">⏯ 原唱</button></div>'
+  +'<button type="button" class="btn small ktv-cap-pause" data-ktv-pause aria-label="原唱播放或暫停">⏸ 暫停</button></div>'
   +'<div class="sing-controls">'
-  +'<button class="btn coral play-main" data-sing="play" id="singPlayBtn">▶ '+(IMM?"Play original":"播放原唱")+'</button>'
   +'<button class="btn" data-sing="back10">⏪ '+(IMM?"Back 10s":"倒退 10 秒")+'</button>'
   +'<button class="btn" data-sing="restart">↺ '+(IMM?"From the start":"從頭唱")+'</button>'
   +'<button class="btn" data-sing="speed" data-rate="0.75" aria-pressed="false">0.75x '+(IMM?"slow":"慢一點")+'</button>'
   +'<button class="btn" data-sing="speed" data-rate="1" aria-pressed="true">1x '+(IMM?"original":"原速")+'</button>'
   +'</div>'
   +'<p class="sing-status" id="singStatus" aria-live="polite">'
-  +(IMM?"Tap the ▶ in the pink circle to hear the original. Then tap any lyric line to jump there."
-    :"點粉紅圈裡的 ▶ 就播原唱。播起來後，點任一句歌詞就跳到那句。")+'</p>'
+  +(IMM?"Once it is playing, tap any lyric line to jump there."
+    :"播起來後，點任一句歌詞就跳到那句。")+'</p>'
   +'</div>';
 }
 function sectionMapHtml(s){
@@ -2999,9 +2999,7 @@ function revealYtFallback(frameId,msg){
   const stage=frame?frame.closest(".stage-player"):document.querySelector(".stage-player");
   if(stage){stage.classList.add("yt-fallback");
     stage.scrollIntoView({behavior:"smooth",block:"center"});}
-  singStatus(msg||"點粉紅圈裡的 ▶ 就播原唱");
-  toast("點粉紅圈裡的 ▶ 播原唱 🎤");
-  const btn=$("singPlayBtn");if(btn)btn.textContent="▶ 點粉紅圈播原唱";
+  singStatus(msg||"按中間粉紅圈，播放原唱");
 }
 function armYtWatchdog(kind){
   /* 7 秒 API 還沒 ready 也不重建 iframe（重建會把使用者正要點的播放區換掉）。
@@ -3014,7 +3012,7 @@ function armYtWatchdog(kind){
     const frameId=kind==="custom"?"ytFrameCustom":"ytFrame";
     if(ready||!document.getElementById(frameId))return;
     if(window.__pendingSongPlay)revealYtFallback(frameId);
-    else singStatus("點粉紅圈裡的 ▶ 就播原唱。播起來後，點任一句歌詞就跳到那句。");
+    else singStatus("播起來後，點任一句歌詞就跳到那句。");
   },7000);
 }
 function rebuildYtPlayer(kind){
@@ -3056,9 +3054,10 @@ function initSongPlayer(keepRetry){
           else revealYtFallback("ytFrame");
         },
         onStateChange:function(ev){
-          const st=$("stagePlayer"),btn=$("singPlayBtn");
-          if(ev.data===1){if(st){st.classList.add("playing");st.classList.remove("yt-fallback");}if(btn)btn.textContent=IMM?"⏸ Pause":"⏸ 暫停";}
-          else{if(st)st.classList.remove("playing");if(btn&&!(st&&st.classList.contains("yt-fallback")))btn.textContent=IMM?"▶ Play the whole song here":"▶ 在這裡播放整首";}
+          const st=$("stagePlayer");
+          if(ev.data===1){if(st){st.classList.add("playing");st.classList.remove("yt-fallback");}}
+          else if(st)st.classList.remove("playing");
+          document.querySelectorAll("[data-ktv-pause]").forEach(b=>{b.textContent=ev.data===1?"⏸ 暫停":"▶ 繼續";});
           if(ev.data===1&&typeof ktvSetEnabled==="function"&&ktvState.hasVideo&&ktvState.lines.length)ktvSetEnabled(true);
           if(typeof ktvSyncTick==="function")ktvSyncTick();
         }}});
@@ -3096,7 +3095,7 @@ function checkPlayStarted(frameId){
       st=p&&ready?p.getPlayerState():-1;
     }catch(e){}
     if(st===1){clearInterval(ytPlayCheck);ytPlayCheck=null;return;}
-    if(waited>=8000){clearInterval(ytPlayCheck);ytPlayCheck=null;
+    if(waited>=3500){clearInterval(ytPlayCheck);ytPlayCheck=null;
       revealYtFallback(frameId||"ytFrame");}
   },500);
 }
@@ -3138,7 +3137,7 @@ function handleSingControl(btn){
     singStatus(ytSpeed<1?"已切 "+ytSpeed+" 倍慢速，唱順了再切回 1 倍原速。":"▶ 已切回 1 倍原速，跟原唱一起唱！");
     return;
   }
-  if(!player){toast("先按「播放原唱」開始 ⏩");return;}
+  if(!player){revealYtFallback(document.getElementById("ytFrameCustom")?"ytFrameCustom":"ytFrame");return;}
   try{
     const t=player.getCurrentTime();
     player.seekTo(act==="restart"?0:Math.max(0,t+(act==="back10"?-10:10)),true);
@@ -3495,7 +3494,7 @@ function ktvPlayOriginal(){
   if(p&&ktvPlayerReady()){
     try{p.playVideo();}catch(e){}
     checkPlayStarted(document.getElementById("ytFrameCustom")?"ytFrameCustom":"ytFrame");
-    toast("🎤 原唱 KTV 跟唱開始，點任一句跳到那句");
+    singStatus("播起來後，點任一句歌詞就跳到那句。");
   }else{
     ktvState.pendingPlay=true;window.__pendingSongPlay=true;
     ensureKtvPlayerInit();
@@ -3511,7 +3510,7 @@ function ktvSeekLine(i){
     ensureKtvPlayerInit();
     ktvSetIdx(i,false);
     revealYtFallback(document.getElementById("ytFrameCustom")?"ytFrameCustom":"ytFrame",
-      "點粉紅圈裡的 ▶，播起來就跳到第 "+(i+1)+" 句");
+      "按中間粉紅圈播放，就跳到第 "+(i+1)+" 句");
     return true;
   }
   try{
@@ -3551,6 +3550,7 @@ function initCustomKtvPlayer(frameId,keepRetry){
         onStateChange:function(ev){
           if(ktvState.stageEl){ktvState.stageEl.classList.toggle("playing",ev.data===1);
             if(ev.data===1)ktvState.stageEl.classList.remove("yt-fallback");}
+          document.querySelectorAll("[data-ktv-pause]").forEach(b=>{b.textContent=ev.data===1?"⏸ 暫停":"▶ 繼續";});
           if(ev.data===1&&ktvState.hasVideo&&ktvState.lines.length)ktvSetEnabled(true);
           ktvSyncTick();
         }}});
@@ -3587,7 +3587,7 @@ function renderCustomLesson(song,target,embedded){
   (embedded?"":'<div class="card song-lesson" id="customLessonCard">')
   +headHtml
   +'<div class="ktv-bar">'
-  +'<button class="btn coral ktv-main" data-ktv-play>🎤 原唱 KTV 跟唱</button>'
+  +'<button class="btn coral ktv-main" data-ktv-play>🎤 KTV 跟唱</button>'
   +'<button class="btn" data-ktv-toggle aria-pressed="false">🎤 開KTV跟唱</button>'
   +'<span class="ktv-offset"><span>字幕對不上：</span>'
   +'<button class="btn small" data-ktv-offset="-0.5">提前 0.5 秒</button>'

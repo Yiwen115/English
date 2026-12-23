@@ -4433,17 +4433,24 @@ html[data-theme="dark"] .seg button[aria-pressed="true"]{color:#0D1526}
       width:100%!important;height:auto!important;aspect-ratio:16/9;
       transform:translateY(-50%);border:0;
       pointer-events:auto!important;touch-action:manipulation}
-    .yt-mask{position:absolute;inset:0;z-index:2}
-    .yt-mask svg{display:block;width:100%;height:100%}
-    .yt-mask .yt-mask-fill{fill:var(--surface2)}
-    .yt-mask .yt-mask-ring{fill:none;stroke:#ff5c9e;stroke-width:7;pointer-events:none}
+    /* 關鍵：遮罩容器本身不能吃點擊，否則透明的圓洞也會擋住播放鍵（之前按了沒反應就是這個）。
+       只有塗滿的遮罩面擋點擊，圓洞裡的點擊直接落到官方播放器。 */
+    .yt-mask{position:absolute;inset:0;z-index:2;pointer-events:none}
+    .yt-mask svg{display:block;width:100%;height:100%;pointer-events:none}
+    .yt-mask .yt-mask-fill{fill:var(--surface2);pointer-events:visiblePainted}
+    .yt-mask .yt-mask-ring{fill:none;stroke:#ff5c9e;stroke-width:8;pointer-events:none}
+    .yt-play-hint{max-width:640px;margin:14px auto 0;text-align:center;font-weight:900;
+      font-size:19px;color:#d6336c}
+    .stage-player.playing .yt-play-hint{display:none}
+    .stage-player.yt-fallback .yt-mask-ring{animation:ytRingPulse .8s ease-in-out infinite alternate}
+    @keyframes ytRingPulse{from{stroke-width:8}to{stroke-width:15}}
+    @media (prefers-reduced-motion:reduce){.stage-player.yt-fallback .yt-mask-ring{animation:none}}
     .stage-player .yt-src{max-width:640px;margin:8px auto 0;text-align:center;
       font-size:13.5px;font-weight:800;opacity:.85;line-height:1.6}
     @media (max-width:560px){.stage-player .yt-wrap{height:180px!important}}
     .stage-player .stage-top,.stage-player .sing-controls,.stage-player .sing-status,
     .stage-player .ktv-caption{position:relative;z-index:1}
-    /* 程式播放被擋時：把粉紅圈捲到眼前並加外框，提示直接點圈裡的 ▶ */
-    .stage-player.yt-fallback .yt-wrap{outline:4px solid #ff7aa8;outline-offset:3px}
+    /* 程式播放被擋時：只讓粉紅圈本身跳動，不再加整圈外框（看起來像另一個按鈕） */
     .stage-player.ktv-sticky.yt-fallback .sing-status{display:block!important}
   
 
