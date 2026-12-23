@@ -716,12 +716,29 @@ function burst(){
 }
 function clampRange(a,b){a=Math.max(1,Math.min(WORDS.length,parseInt(a)||1));b=Math.max(1,Math.min(WORDS.length,parseInt(b)||WORDS.length));
   if(a>b)[a,b]=[b,a];return[a,b];}
+function quizWordByKey(k){
+  if(wordByKey[k])return wordByKey[k];
+  const w=(typeof LIB_ALL!=="undefined")?LIB_ALL[k]:null;
+  if(!w)return null;
+  if(w._quizWord)return w._quizWord;
+  const ex=(typeof libExample==="function")?libExample(w):{ex:w.ex||"",exZh:w.exZh||""};
+  let homo=w.homo||"";
+  if(!homo&&typeof libSplitInfo==="function"){try{homo=libSplitInfo(w).joined||"";}catch(e){}}
+  let mnemo=w.mnemo||"";
+  if(!mnemo&&typeof libMnemo==="function"){try{mnemo=libMnemo(w)||"";}catch(e){}}
+  const pos=(typeof libPosLabel==="function")?(libPosLabel(w.pos)||w.pos||""):(w.pos||"");
+  w._quizWord={en:w.en,key:w.key,zh:String(w.zh||"").split("；")[0],pos:pos,ipa:w.ipa||"",
+    homo:homo,mnemo:mnemo,ex:ex.ex||"",exZh:ex.exZh||"",theme:null,track:"gept"};
+  return w._quizWord;
+}
 function poolByScope(scope,themeId,rStart,rEnd){
+  if(scope==="gept1"||scope==="gept2"||scope==="gept3")
+    return (LIB_TRACK_WORDS[scope]||[]).map(w=>quizWordByKey(w.key)).filter(Boolean);
   if(scope==="all")return WORDS.slice();
   if(scope==="basic"||scope==="toeic")return WORDS.filter(w=>w.track===scope);
   if(scope==="theme")return WORDS.filter(w=>w.theme===themeId);
   if(scope==="range"){const[a,b]=clampRange(rStart,rEnd);return WORDS.slice(a-1,b);}
-  if(scope==="mistakes")return Object.keys(S.mistakes).map(k=>wordByKey[k]).filter(Boolean);
+  if(scope==="mistakes")return Object.keys(S.mistakes).map(k=>quizWordByKey(k)).filter(Boolean);
   if(scope==="today")return todayWords();
   return WORDS.slice();
 }
@@ -843,7 +860,7 @@ function renderHome(){
     +wordSentenceBtn(w,"Example",true)+'</div></div>'
     :'<div class="card word-mini" data-key="'+w.key+'" role="button" tabindex="0" aria-label="'+esc(w.en)+'，點一下看中文">'
     +'<button class="audio-btn" data-audio="'+w.key+'" aria-label="播放 '+esc(w.en)+' 發音">▶</button>'
-    +'<div class="small muted"><span class="master-dot l'+levelOf(w)+'"></span>'+(w.track==="toeic"?"★ 多益":"▲ 進階基礎")+" · "+esc(themeById[w.theme].name)+"</div>"
+    +'<div class="small muted"><span class="master-dot l'+levelOf(w)+'"></span>'+(w.track==="toeic"?"★ 多益":"▲ 進階基礎")+" · "+esc(themeById[w.theme]?themeById[w.theme].name:"全民英檢")+"</div>"
     +'<div class="w en">'+esc(w.en)+'</div>'
     +'<div class="homo">→ '+esc(w.homo)+'</div>'
     +'<div class="zh">'+esc(w.zh)+'</div>'
@@ -913,7 +930,7 @@ $("themeTrackSeg").addEventListener("click",e=>{
 $("todayGrid").addEventListener("click",e=>{
   if(e.target.closest("[data-say-text],[data-tap-word]"))return;
   const ab=e.target.closest("[data-audio]");
-  if(ab){e.stopPropagation();playWord(wordByKey[ab.dataset.audio]);return;}
+  if(ab){e.stopPropagation();playWord(quizWordByKey(ab.dataset.audio));return;}
   const card=e.target.closest(".word-mini");
   if(card){card.classList.toggle("revealed");playWord(wordByKey[card.dataset.key]);}
 });
@@ -948,8 +965,10 @@ function renderCard(){
   const w=deck[deckIdx];
   $("flashcard").classList.remove("flipped");
   $("fcNo").textContent=IMM
-    ?(w.track==="toeic"?"★ TOEIC":"▲ University Basics")+" · "+themeById[w.theme].en
-    :(w.track==="toeic"?"★ 多益必備":"▲ 大學實用基礎")+" · "+themeById[w.theme].name;
+    ?(w.track==="toeic"?"★ TOEIC":w.track==="gept"?"GEPT":"▲ University Basics")
+      +(themeById[w.theme]?" · "+themeById[w.theme].en:"")
+    :(w.track==="toeic"?"★ 多益必備":w.track==="gept"?"全民英檢":"▲ 大學實用基礎")
+      +(themeById[w.theme]?" · "+themeById[w.theme].name:"");
   $("fcPic").innerHTML=IMM?pxSceneHtml(w,"big"):"";
   $("fcWord").textContent=w.en;$("fcIpa").textContent=w.ipa;
   $("fcHomo").textContent=IMM?"":w.en+" → "+(typeof libSplitInfo==="function"?libSplitInfo(w).homos.join("－"):w.homo);
@@ -1130,6 +1149,7 @@ function makeWordQuestion(w,type){
   const sameTrack=distractPool.filter(x=>x.track===w.track);
   const others=sample(sameTheme.length>=3?sameTheme:(sameTrack.length>=3?sameTrack:distractPool),3);
   let q={word:w,type:type};
+  if(IMM&&(type==="en2zh"||type==="zh2en"||type==="listenZh")&&typeof defOf==="function"&&!defOf(w))type="listenEn";
   if(IMM){
     const d=defOf(w);
     if(type==="listenPic"){q.kind="Listen. Pick the picture.";q.main="♪";
@@ -1294,7 +1314,7 @@ function explainHtml(q){
     +wordSentenceBtn(w,"聽例句",true)+"</div>";
 }
 $("qFeedback").addEventListener("click",e=>{
-  const b=e.target.closest("[data-fb-audio]");if(b)playWord(wordByKey[b.dataset.fbAudio]);});
+  const b=e.target.closest("[data-fb-audio]");if(b)playWord(quizWordByKey(b.dataset.fbAudio));});
 $("qNext").addEventListener("click",()=>{
   if(quiz.idx<quiz.qs.length-1){quiz.idx++;renderQuestion();}
   else finishQuiz();});
@@ -2201,14 +2221,15 @@ function renderMistakes(){
       ?"<b>"+keys.length+"</b> missed words, most-missed first. Answer right to remove."
       :"共 <b>"+keys.length+"</b> 個錯字，依錯誤次數排序。複習時答對就會移除。")+'</p>'
     +'<div class="mistake-list">'+keys.map(k=>{
-      const w=wordByKey[k],m=S.mistakes[k];
+      const w=quizWordByKey(k),m=S.mistakes[k];
+      if(!w)return "";
       if(IMM)return '<div class="card mistake">'
         +'<button class="audio-btn" data-m-audio="'+k+'" aria-label="Play '+esc(w.en)+'">▶</button>'
         +pxSceneHtml(w,"med")
         +'<div class="info"><span class="w en">'+esc(w.en)+'</span> <span class="muted">'+esc(w.ipa)+'</span>'
         +' <b>'+esc(shortDef(w,60))+'</b>'
         +'<div class="small muted">Missed '+m.count+'× · last '+esc(m.last)+' · from '
-        +esc(modeName(m.mode))+' · '+esc(themeById[w.theme].en)+'</div>'
+        +esc(modeName(m.mode))+' · '+esc(themeById[w.theme]?themeById[w.theme].en:"GEPT")+'</div>'
         +'<div class="ex"><span class="en">'+tapWords(w.ex)+'</span>'
         +wordSentenceBtn(w,"Example",true)+'</div>'
         +'<div style="margin-top:6px">'+peekHtml(w.zh)+'</div></div>'
@@ -2226,7 +2247,7 @@ function renderMistakes(){
     }).join("")+"</div>";
 }
 $("mistakeList").addEventListener("click",e=>{
-  const ab=e.target.closest("[data-m-audio]");if(ab){playWord(wordByKey[ab.dataset.mAudio]);return;}
+  const ab=e.target.closest("[data-m-audio]");if(ab){playWord(quizWordByKey(ab.dataset.mAudio));return;}
   const rb=e.target.closest("[data-m-remove]");
   if(rb){delete S.mistakes[rb.dataset.mRemove];save();renderMistakes();renderHome();
     toast(IMM?"Removed from mistake list":"已從錯題本移除");}
@@ -2240,7 +2261,7 @@ $("cardsMistakes").addEventListener("click",()=>{
 $("copyMistakes").addEventListener("click",async()=>{
   const keys=Object.keys(S.mistakes);
   if(!keys.length){toast(IMM?"Mistake list is empty":"錯題本是空的");return;}
-  const text=keys.map(k=>{const w=wordByKey[k];
+  const text=keys.map(k=>{const w=quizWordByKey(k);if(!w)return "";
     return IMM?w.en+" "+w.ipa+" — "+shortDef(w,60)+" (missed "+S.mistakes[k].count+"x)"
       :w.en+" "+w.ipa+" — "+w.zh+"（諧音："+w.homo+"）錯 "+S.mistakes[k].count+" 次";}).join("\n");
   try{await navigator.clipboard.writeText((IMM?"My mistake words":"我的英文錯題清單")+"\n"+text);
@@ -6750,6 +6771,9 @@ gmat:[
    不複製任何 App 的資料庫；每字拆音節、中文諧音、例句與聯想由程式依音標與詞性產生。 */
 const LIB_TRACKS=[
  {id:"basic",icon:"A+",name:"國中小基礎",en:"Elementary & Junior High",desc:"國小到國中會考的基礎字，先把最常用的字打穩。"},
+ {id:"gept1",icon:"G1",name:"全民英檢初級",en:"GEPT Elementary",desc:"全民英檢初級核心字，15 個情境單元、共 300 字，日常溝通先打穩。"},
+ {id:"gept2",icon:"G2",name:"全民英檢中級",en:"GEPT Intermediate",desc:"全民英檢中級核心字，15 個情境單元、共 300 字，校園與職場都用得到。"},
+ {id:"gept3",icon:"G3",name:"全民英檢中高級",en:"GEPT High-Intermediate",desc:"全民英檢中高級核心字，15 個情境單元、共 300 字，學術與議題閱讀進階。"},
  {id:"w7000",icon:"7K",name:"7000字",en:"7,000 Words · Level 1–6",desc:"完整 7,000 字的大單元：先選 Level 1–6，每級再分單元（每單元 20 字），由常用到進階。"},
  {id:"toeic",icon:"TO",name:"多益 TOEIC",en:"TOEIC",desc:"職場、商務、旅行情境字，共 1,500 字。"},
  {id:"toefl",icon:"TF",name:"托福 TOEFL",en:"TOEFL",desc:"學術閱讀與聽力字，讀論文也用得到。"},
@@ -7300,7 +7324,7 @@ function libCleanZh(en,zh){
   return [...new Set(parts)].slice(0,2).join("；");
 }
 const LIB_ALL={};
-const LIB_TRACK_WORDS={basic:[],w7000:[],toeic:[],toefl:[],ielts:[],gmat:[],uni:[],custom:[]};
+const LIB_TRACK_WORDS={basic:[],gept1:[],gept2:[],gept3:[],w7000:[],toeic:[],toefl:[],ielts:[],gmat:[],uni:[],custom:[]};
 function libRegister(w,track){
   if(!LIB_ALL[w.key])LIB_ALL[w.key]=w;
   const entry=LIB_ALL[w.key];
@@ -7333,11 +7357,117 @@ LIB_EXTRA.forEach(r=>{
   libRegister({en:r[0],zh:r[1],pos:r[2],ipa:"/"+r[3]+"/",key:r[0],libRawIpa:r[3],
     ex:r[4],exZh:r[5],splitOverride:r[6]||null,homoParts:r[7]||null,mnemo:r[8]||null},"basic");
 });
+/* 全民英檢 GEPT：初級／中級／中高級各 15 個情境單元、每單元 20 字（共 300 字／級）。
+   字表依英檢各級程度自行整理；已在字庫的字直接共用其諧音／例句／相關用法，
+   字庫沒有的字在 GEPT_EXTRA 補齊中文、詞性與音標，一樣產生拆音節＋諧音＋例句。 */
+const GEPT_UNITS={
+gept1:[
+ ["日常作息","Daily Routine","wake breakfast lunch dinner shower brush dress ready leave arrive return sleep tired hungry thirsty early late usually always sometimes"],
+ ["家人朋友","Family & Friends","family parent mother father brother sister husband wife baby child friend neighbor visitor guest invite party birthday gift card photo"],
+ ["學校生活","School Life","school student teacher class lesson homework question answer test exam book notebook pencil dictionary library subject English math history science"],
+ ["身體健康","Body & Health","head face eye ear nose mouth tooth hair hand arm leg foot body sick doctor nurse hospital medicine fever cough"],
+ ["食物飲料","Food & Drink","rice bread noodle soup salad fruit apple banana orange juice coffee tea milk water sugar salt delicious restaurant menu egg"],
+ ["住家生活","Home Life","house apartment room kitchen bathroom bedroom door window table chair bed sofa clock key bag phone computer television light garden"],
+ ["交通出門","Getting Around","bus train taxi bicycle car road street bridge station airport ticket map travel trip hotel luggage passport camera weather sunny"],
+ ["購物金錢","Shopping & Money","shop store market price money dollar cheap expensive buy sell pay cash discount size color clothes shoe hat wallet coin"],
+ ["天氣季節","Weather & Seasons","rainy cloudy windy snow storm spring summer autumn winter hot cold warm cool season sky cloud rain wind umbrella coat"],
+ ["時間日期","Time & Dates","today tomorrow yesterday morning afternoon evening night week month year Monday Tuesday Wednesday Thursday Friday Saturday Sunday hour minute second"],
+ ["情緒感覺","Feelings","happy sad angry afraid busy free sorry glad surprised worried interested excited bored lonely proud shy nervous calm brave kind"],
+ ["動作日常","Everyday Actions","go come walk run sit stand open close read write speak listen watch eat drink work play help wait jump"],
+ ["形容描述","Describing Things","big small long short new old young fast slow easy difficult good bad right wrong same different beautiful clean dirty"],
+ ["地方場所","Places","park beach mountain river lake city town village office bank museum movie theater church farm zoo island forest temple castle"],
+ ["興趣休閒","Hobbies","music game sport soccer basketball swimming running dance sing painting cooking fishing camp hike reading chess tennis guitar piano violin"],
+],
+gept2:[
+ ["校園進階","Campus Life","semester course lecture professor assignment presentation report research library laboratory scholarship tuition dormitory club activity volunteer graduation degree major subject"],
+ ["工作職場","At Work","office meeting schedule deadline project manager employee customer service product price market company business interview salary experience skill training team"],
+ ["健康醫療","Health & Care","healthy exercise diet weight blood pressure disease patient treatment medicine doctor appointment symptom fever pain injury recover rest energy stress"],
+ ["旅行觀光","Travel","journey destination tourist guide hotel reservation flight luggage passport customs souvenir beach mountain museum culture local traditional festival adventure backpack"],
+ ["環境自然","Nature & Environment","environment nature forest river ocean climate pollution recycle solar protect animal plant species earth weather disaster flood earthquake habitat wildlife"],
+ ["科技生活","Technology","computer internet website email message password screen keyboard software application download upload online digital device battery charge connect information data"],
+ ["社會生活","Society","community neighbor charity public safety police traffic accident rule law government election citizen center support respect organization program event member"],
+ ["情緒人際","Feelings & People","confident nervous embarrassed disappointed satisfied grateful jealous lonely proud ashamed surprised worried relaxed excited interested bored curious polite honest friendly"],
+ ["學習方法","How to Learn","practice improve remember forget understand explain discuss question answer mistake correct review repeat listen speak read write vocabulary grammar pronunciation"],
+ ["金錢消費","Money Matters","budget save spend cost discount expensive cheap value quality receipt cash credit account bank loan interest income expense debt afford"],
+ ["食物餐飲","Eating Out","restaurant menu order waiter dish taste delicious spicy sweet sour salty fresh recipe ingredient cook bake fry boil breakfast dinner"],
+ ["運動休閒","Sports & Leisure","gym muscle strength fitness competition champion victory defeat score player coach equipment stadium audience record medal swimming running soccer basketball"],
+ ["交通城市","City & Transport","subway station platform passenger route distance direction corner bridge tunnel parking bicycle helmet delay arrive depart airport ticket map vehicle"],
+ ["天氣災害","Weather & Disasters","forecast temperature humid typhoon storm fire rescue emergency warning damage repair prepare safe danger shelter rain snow wind cloud lightning"],
+ ["媒體資訊","Media","news article magazine newspaper television channel journalist headline story advertisement opinion fact source radio camera video photo editor reader social"],
+],
+gept3:[
+ ["學術研究","Academic Research","research analyze evidence theory method data result conclusion hypothesis experiment observation variable factor significant influence approach concept framework survey statistics"],
+ ["教育議題","Education Issues","education curriculum instruction assessment achievement motivation engagement literacy discipline guidance counseling scholarship admission graduation qualification competence creativity collaboration lecture seminar"],
+ ["職場進階","Career Advanced","responsibility opportunity challenge promotion negotiation presentation proposal budget strategy management leadership communication cooperation deadline priority resource performance evaluation salary interview"],
+ ["經濟商業","Economy & Business","economy market industry investment profit loss consumer demand supply competition product brand advertisement finance tax income expense export import trade"],
+ ["環境永續","Sustainability","sustainable environment pollution emission carbon climate renewable conservation recycle waste ecosystem species habitat protection policy development global warming forest ocean"],
+ ["健康科學","Health Science","nutrition disease symptom treatment therapy diagnosis prevention infection immune mental physical exercise obesity diabetes cancer vaccine recovery blood pressure weight"],
+ ["科技創新","Innovation","technology innovation artificial intelligence digital security privacy software device network application automation robot engineering design future virtual electronic wireless online"],
+ ["社會議題","Social Issues","society population aging poverty inequality discrimination welfare government community volunteer charity justice rights freedom democracy election homeless elderly minority refugee"],
+ ["文化藝術","Culture & Arts","culture tradition festival heritage museum exhibition literature poetry novel painting sculpture architecture audience artist creative historical theater concert gallery poet"],
+ ["心理情緒","Mind & Emotion","psychology emotion behavior personality attitude stress anxiety depression confidence identity relationship empathy patience frustration satisfaction mood memory fear joy anger"],
+ ["法律公共","Law & Public Life","law regulation court judge crime punishment victim witness contract duty authority official legal illegal arrest prison trial sentence fine license"],
+ ["國際世界","Global World","international foreign exchange diplomacy tourism immigration language diversity conflict peace organization summit agreement travel tourist passport border citizen nation visa"],
+ ["媒體傳播","Media & Communication","media journalism broadcast opinion information source reliable bias propaganda social platform content creator news radio television newspaper magazine video photo"],
+ ["城市發展","Urban Development","urban housing transportation infrastructure traffic congestion public space planning facility service safety building street road bridge park resident neighborhood district"],
+ ["人生規劃","Life Planning","goal ambition career experience decision independence habit failure success step effort courage wisdom balance health family friend money time life"],
+],
+};
+const GEPT_EXTRA={
+ afford:["afford","負擔得起","vt","əˈfɔːd"],aging:["aging","老化；高齡化","n","ˈeɪdʒɪŋ"],
+ automation:["automation","自動化","n","ˌɔːtəˈmeɪʃn"],backpack:["backpack","背包","n","ˈbækpæk"],
+ bored:["bored","感到無聊的","adj","bɔːd"],castle:["castle","城堡","n","ˈkɑːsl"],
+ chess:["chess","西洋棋","n","tʃes"],coin:["coin","硬幣","n","kɔɪn"],
+ colleague:["colleague","同事","n","ˈkɒliːɡ"],congestion:["congestion","擁擠；壅塞","n","kənˈdʒestʃən"],
+ courage:["courage","勇氣","n","ˈkʌrɪdʒ"],creator:["creator","創作者","n","kriˈeɪtə"],
+ debt:["debt","債務","n","det"],district:["district","地區；行政區","n","ˈdɪstrɪkt"],
+ dormitory:["dormitory","宿舍","n","ˈdɔːmətri"],drawing:["drawing","繪畫；圖畫","n","ˈdrɔːɪŋ"],
+ elderly:["elderly","年長的；長者","adj","ˈeldəli"],empathy:["empathy","同理心","n","ˈempəθi"],
+ english:["English","英語；英文的","adj","ˈɪŋɡlɪʃ"],friday:["Friday","星期五","n","ˈfraɪdeɪ"],
+ gallery:["gallery","藝廊；畫廊","n","ˈɡæləri"],guitar:["guitar","吉他","n","ɡɪˈtɑː"],
+ habitat:["habitat","棲息地","n","ˈhæbɪtæt"],homeless:["homeless","無家可歸的","adj","ˈhəʊmləs"],
+ humid:["humid","潮濕的","adj","ˈhjuːmɪd"],illegal:["illegal","非法的","adj","ɪˈliːɡl"],
+ interested:["interested","感興趣的","adj","ˈɪntrəstɪd"],lightning:["lightning","閃電","n","ˈlaɪtnɪŋ"],
+ minority:["minority","少數；少數族群","n","maɪˈnɒrəti"],monday:["Monday","星期一","n","ˈmʌndeɪ"],
+ neighborhood:["neighborhood","社區；鄰里","n","ˈneɪbəhʊd"],noodle:["noodle","麵條","n","ˈnuːdl"],
+ obesity:["obesity","肥胖","n","əʊˈbiːsəti"],passport:["passport","護照","n","ˈpɑːspɔːt"],
+ piano:["piano","鋼琴","n","piˈænəʊ"],planning:["planning","規劃","n","ˈplænɪŋ"],
+ poet:["poet","詩人","n","ˈpəʊɪt"],prison:["prison","監獄","n","ˈprɪzn"],
+ refugee:["refugee","難民","n","ˌrefjuˈdʒiː"],relaxed:["relaxed","放鬆的","adj","rɪˈlækst"],
+ renewable:["renewable","可再生的","adj","rɪˈnjuːəbl"],rights:["rights","權利","n","raɪts"],
+ salty:["salty","鹹的","adj","ˈsɔːlti"],saturday:["Saturday","星期六","n","ˈsætədeɪ"],
+ semester:["semester","學期","n","sɪˈmestə"],seminar:["seminar","研討會","n","ˈsemɪnɑː"],
+ sour:["sour","酸的","adj","ˈsaʊə"],spicy:["spicy","辣的","adj","ˈspaɪsi"],
+ sunday:["Sunday","星期日","n","ˈsʌndeɪ"],surprised:["surprised","感到驚訝的","adj","səˈpraɪzd"],
+ temple:["temple","寺廟","n","ˈtempl"],thursday:["Thursday","星期四","n","ˈθɜːzdeɪ"],
+ tuesday:["Tuesday","星期二","n","ˈtjuːzdeɪ"],typhoon:["typhoon","颱風","n","taɪˈfuːn"],
+ umbrella:["umbrella","雨傘","n","ʌmˈbrelə"],violin:["violin","小提琴","n","ˌvaɪəˈlɪn"],
+ virtual:["virtual","虛擬的","adj","ˈvɜːtʃuəl"],visa:["visa","簽證","n","ˈviːzə"],
+ wallet:["wallet","錢包","n","ˈwɒlɪt"],warming:["warming","暖化","n","ˈwɔːmɪŋ"],
+ wednesday:["Wednesday","星期三","n","ˈwenzdeɪ"],wildlife:["wildlife","野生動物","n","ˈwaɪldlaɪf"],
+ wireless:["wireless","無線的","adj","ˈwaɪələs"],wisdom:["wisdom","智慧","n","ˈwɪzdəm"],
+ zoo:["zoo","動物園","n","zuː"],
+};
+Object.keys(GEPT_UNITS).forEach(track=>{
+  GEPT_UNITS[track].forEach(unit=>{
+    unit[2].split(" ").forEach(en=>{
+      const key=en.toLowerCase();
+      if(LIB_ALL[key]){
+        if(!LIB_ALL[key].libTracks||LIB_ALL[key].libTracks.indexOf(track)<0)libRegister(LIB_ALL[key],track);
+      }else if(GEPT_EXTRA[key]){
+        const r=GEPT_EXTRA[key];
+        libRegister({en:r[0],zh:r[1],pos:r[2],ipa:"/"+r[3]+"/",key:key,libRawIpa:r[3]},track);
+      }
+    });
+  });
+});
 const LIB_POS_LABEL={n:"名詞",v:"動詞",vt:"動詞",vi:"動詞",adj:"形容詞",adv:"副詞",prep:"介系詞",conj:"連接詞",pron:"代名詞",num:"數詞",int:"感嘆詞",art:"冠詞",aux:"助動詞",abbr:"縮寫"};
 function libPosLabel(pos){return LIB_POS_LABEL[pos]||pos||"";}
 function libTrackName(id){const t=LIB_TRACKS.find(x=>x.id===id);return t?t.icon+" "+(IMM?t.en:t.name):id;}
 function libChunk(words,size){const out=[];for(let i=0;i<words.length;i+=size)out.push(words.slice(i,i+size));return out;}
 function libUnitName(track,idx,total){
+  if(GEPT_UNITS[track]&&GEPT_UNITS[track][idx])
+    return (IMM?GEPT_UNITS[track][idx][1]:GEPT_UNITS[track][idx][0])+" Unit "+(idx+1);
   if(IMM){
     if(track==="basic")return (idx<10?"Elementary":"Junior High")+" Unit "+(idx+1);
     if(track==="toeic"&&idx<5)return "Key Themes Unit "+(idx+1);
@@ -10533,6 +10663,9 @@ const MICRO_EN=[
 ];
 const TRACK_DESC_EN={
  basic:"The most common everyday words first — your foundation.",
+ gept1:"GEPT Elementary core words: 15 themed units, 300 words for daily communication.",
+ gept2:"GEPT Intermediate core words: 15 themed units, 300 words for campus and work.",
+ gept3:"GEPT High-Intermediate core words: 15 themed units, 300 words for academic topics.",
  w7000:"All 7,000 words: pick Level 1–6, then a unit (20 words each), common to advanced.",
  toeic:"Work, business and travel words — 1,500 in all.",
  toefl:"Academic reading and listening words, useful for papers too.",
@@ -15304,7 +15437,16 @@ function defaultDay(){
   }catch(e){}
   return 1;
 }
-var px={day:defaultDay(),type:"scene",count:10,qs:[],idx:0,correct:0,wrong:[],answered:false};
+var px={src:"day",day:defaultDay(),type:"scene",count:10,qs:[],idx:0,correct:0,wrong:[],answered:false};
+var PX_SRC={day:{name:"多益 Day",ico:"D1",sub:"照 Day 課程練"},
+ gept1:{name:"全民英檢初級",ico:"G1",sub:"300 字 · 15 單元"},
+ gept2:{name:"全民英檢中級",ico:"G2",sub:"300 字 · 15 單元"},
+ gept3:{name:"全民英檢中高級",ico:"G3",sub:"300 字 · 15 單元"}};
+function pxLabel(){
+  if(px.src!=="day")return PX_SRC[px.src].name;
+  var themes=window.__bookDay.themes||[];
+  return "Day "+String(px.day).padStart(2,"0")+" "+(themes[px.day-1]||"");
+}
 
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){
   var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
@@ -15322,30 +15464,37 @@ function speak(en){
 
 function renderSetup(){
   var themes=window.__bookDay.themes||[];
+  var isDay=px.src==="day";
   root.innerHTML=
     '<div class="px-head"><h1>練習</h1><span class="px-sub">選好就開始，一題一畫面</span></div>'
-    +'<div class="px-card"><h3>1 · 選 Day</h3><div class="px-days">'
+    +'<div class="px-card"><h3>1 · 選範圍</h3><div class="px-types">'
+    +Object.keys(PX_SRC).map(function(k){
+        return '<button class="px-type" data-px-src="'+k+'" aria-pressed="'+(px.src===k)+'">'
+          +'<span class="px-t-ico" aria-hidden="true">'+PX_SRC[k].ico+'</span>'
+          +'<b>'+PX_SRC[k].name+'</b><small>'+PX_SRC[k].sub+'</small></button>';
+      }).join("")
+    +'</div></div>'
+    +(isDay?'<div class="px-card"><h3>2 · 選 Day</h3><div class="px-days">'
     +themes.map(function(t,i){
         var d=i+1;
         return '<button class="px-day" data-px-day="'+d+'" aria-pressed="'+(px.day===d)+'">'
           +'<b>'+String(d).padStart(2,"0")+'</b><small>'+escH(t)+'</small></button>';
       }).join("")
-    +'</div></div>'
-    +'<div class="px-card"><h3>2 · 選題型</h3><div class="px-types">'
+    +'</div></div>':"")
+    +'<div class="px-card"><h3>'+(isDay?"3":"2")+' · 選題型</h3><div class="px-types">'
     +Object.keys(TYPES).map(function(k){
         return '<button class="px-type" data-px-type="'+k+'" aria-pressed="'+(px.type===k)+'">'
           +'<span class="px-t-ico" aria-hidden="true">'+TYPES[k].ico+'</span>'
           +'<b>'+TYPES[k].name+'</b><small>'+TYPES[k].sub+'</small></button>';
       }).join("")
     +'</div>'
-    +'<h3 style="margin-top:18px">3 · 題數</h3><div class="px-counts">'
-    +[10,20,0].map(function(n){
+    +'<h3 style="margin-top:18px">'+(isDay?"4":"3")+' · 題數</h3><div class="px-counts">'
+    +(isDay?[10,20,0]:[10,20,50]).map(function(n){
         return '<button class="px-count" data-px-count="'+n+'" aria-pressed="'+(px.count===n)+'">'
           +(n===0?"全部":n+" 題")+'</button>';
       }).join("")
     +'</div>'
-    +'<button class="px-start" data-px-start>開始練習 · Day '
-    +String(px.day).padStart(2,"0")+" "+escH(themes[px.day-1]||"")+'</button></div>';
+    +'<button class="px-start" data-px-start>開始練習 · '+escH(pxLabel())+'</button></div>';
   window.scrollTo({top:0});
 }
 
@@ -15367,7 +15516,8 @@ function pxSceneBlank(w){
   return hit?out:null;
 }
 function buildQuiz(){
-  var ws=dayWords(px.day);
+  var ws=px.src==="day"?dayWords(px.day)
+    :(typeof poolByScope==="function"?poolByScope(px.src):[]);
   if(px.type==="scene"){
     var sceneWs=ws.filter(function(w){return pxSceneBlank(w);});
     if(sceneWs.length>=4)ws=sceneWs;
@@ -15407,8 +15557,7 @@ function renderQuestion(){
   }
   root.innerHTML=
     '<div class="px-quiz-top"><button class="px-back" data-px-setup>← 重選</button>'
-    +'<span class="px-quiz-meta">Day '+String(px.day).padStart(2,"0")+" "
-    +escH(themes[px.day-1]||"")+" · "+TYPES[px.type].name+'</span>'
+    +'<span class="px-quiz-meta">'+escH(pxLabel())+" · "+TYPES[px.type].name+'</span>'
     +'<span class="px-quiz-pos">'+(px.idx+1)+" / "+px.qs.length+'</span></div>'
     +'<div class="px-bar"><i style="width:'+(px.idx/px.qs.length*100)+'%"></i></div>'
     +'<div class="px-card px-prompt">'+prompt+'</div>'
@@ -15443,8 +15592,9 @@ function answer(i,btn){
     px.wrong.push(w);
     try{
       var key=String(w.en).toLowerCase();
-      if(typeof wordByKey!=="undefined"&&wordByKey[key]&&typeof recordWrong==="function")
-        recordWrong(wordByKey[key],"day-practice");
+      var qw=(typeof quizWordByKey==="function")?quizWordByKey(key)
+        :((typeof wordByKey!=="undefined")?wordByKey[key]:null);
+      if(qw&&typeof recordWrong==="function")recordWrong(qw,px.src==="day"?"day-practice":px.src);
     }catch(e){}
   }
   try{if(typeof save==="function")save();}catch(e){}
@@ -15463,8 +15613,8 @@ function renderSummary(){
   var total=px.qs.length,pct=total?Math.round(px.correct/total*100):0;
   var circ=2*Math.PI*56;
   root.innerHTML=
-    '<div class="px-head"><h1>結算</h1><span class="px-sub">Day '
-    +String(px.day).padStart(2,"0")+" · "+TYPES[px.type].name+'</span></div>'
+    '<div class="px-head"><h1>結算</h1><span class="px-sub">'
+    +escH(pxLabel())+" · "+TYPES[px.type].name+'</span></div>'
     +'<div class="px-card px-sum">'
     +'<div class="px-ring"><svg width="132" height="132" viewBox="0 0 132 132">'
     +'<circle class="px-ring-bg" cx="66" cy="66" r="56"></circle>'
@@ -15482,13 +15632,18 @@ function renderSummary(){
       :"")
     +'<div class="px-sum-btns">'
     +'<button class="btn primary" data-px-again>再練一次</button>'
-    +'<button class="btn" data-px-setup>換 Day／題型</button>'
+    +'<button class="btn" data-px-setup>換範圍／題型</button>'
     +'<button class="btn ghost" data-px-home>回首頁</button>'
     +'</div></div>';
   window.scrollTo({top:0});
 }
 
 root.addEventListener("click",function(e){
+  var srcBtn=e.target.closest("[data-px-src]");
+  if(srcBtn){px.src=srcBtn.dataset.pxSrc;
+    if(px.src!=="day"&&px.count===0)px.count=50;
+    if(px.src==="day"&&px.count===50)px.count=0;
+    renderSetup();return;}
   var dayBtn=e.target.closest("[data-px-day]");
   if(dayBtn){px.day=parseInt(dayBtn.dataset.pxDay,10);renderSetup();return;}
   var typeBtn=e.target.closest("[data-px-type]");

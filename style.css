@@ -1210,6 +1210,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sky)!imp
 .lib-track .en-name{color:var(--muted);font-weight:700;font-size:13.5px;margin:2px 0 12px}
 .lib-track .cnt{margin-top:11px;font-weight:900;font-size:14.5px}
 .lib-track[data-lib-track="basic"]{--c:#58cc02}
+.lib-track[data-lib-track="gept1"]{--c:#4da3ff}
+.lib-track[data-lib-track="gept2"]{--c:#2563eb}
+.lib-track[data-lib-track="gept3"]{--c:#1e3a8a}
 .lib-track[data-lib-track="w7000"]{--c:#a560e8}
 .lib-track[data-lib-track="toeic"]{--c:#ff9600}
 .lib-track[data-lib-track="toefl"]{--c:#1cb0f6}
@@ -1607,6 +1610,9 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--px-yellow);outli
 .lib-track .ico{display:inline-flex;align-items:center;justify-content:center;width:58px;height:58px;
   font-size:30px;background:#0e1130;border:3px solid var(--px-black);
   box-shadow:4px 4px 0 var(--px-green);margin-bottom:12px}
+.lib-track[data-lib-track="gept1"] .ico{box-shadow:4px 4px 0 var(--px-blue)}
+.lib-track[data-lib-track="gept2"] .ico{box-shadow:4px 4px 0 var(--px-blue)}
+.lib-track[data-lib-track="gept3"] .ico{box-shadow:4px 4px 0 var(--px-blue)}
 .lib-track[data-lib-track="w7000"] .ico{box-shadow:4px 4px 0 #9b7bff}
 .lib-track[data-lib-track="toeic"] .ico{box-shadow:4px 4px 0 var(--px-yellow)}
 .lib-track[data-lib-track="toefl"] .ico{box-shadow:4px 4px 0 var(--px-blue)}
@@ -4742,6 +4748,7 @@ html[data-theme="dark"] .px-day[aria-pressed="true"] small{color:#0D1526}
 .px-type b{display:block;font-size:15px;margin-top:3px}
 .px-type small{display:block;color:var(--muted);font-size:11.5px;font-weight:600;margin-top:2px}
 .px-type[aria-pressed="true"]{border-color:var(--coral);background:var(--coral-soft)}
+.px-type[data-px-src] b{font-size:13.5px;white-space:nowrap}
 .px-counts{display:flex;gap:8px}
 .px-count{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:999px;
   padding:10px 0;font-weight:800;color:var(--muted);cursor:pointer}
@@ -5044,6 +5051,7 @@ html[data-theme="dark"] .bottom-nav{box-shadow:0 16px 40px rgba(0,0,0,.45)}
 
 @media (max-width:640px){
   .lib-track h3{font-size:14px;white-space:nowrap;overflow:visible;text-overflow:clip}
+  .lib-track[data-lib-track^="gept"] h3{font-size:13px;letter-spacing:-.02em}
   .lib-unit .fam-legend,.lib-unit .go-hint{display:none!important}
   .lib-unit{padding:12px 13px}
   .lib-unit .u-name{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
