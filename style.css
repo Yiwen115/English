@@ -763,6 +763,7 @@ body:not(.in-app) .topbar,body:not(.in-app) footer{display:none}
 }
 
 /* ===== YouTube 官方嵌入：不蓋任何盾牌，點影片中間的播放鍵直接在頁面內播 ===== */
+.yt-wrap{min-height:220px}
 .yt-wrap iframe{pointer-events:auto;touch-action:manipulation}
 .yt-src{margin:10px 0 0;font-size:13px;font-weight:800;color:var(--muted)}
 .yt-src a{color:inherit}
@@ -4427,6 +4428,9 @@ html[data-theme="dark"] .seg button[aria-pressed="true"]{color:#0D1526}
     .stage-player{position:relative;overflow:hidden}
     .stage-player .yt-wrap{position:relative!important;width:100%!important;
       max-width:640px!important;height:auto!important;aspect-ratio:16/9!important;
+      /* YouTube 規定播放器至少 200x200；手機 16:9 高度只有約 175px，
+         太矮時點播放會被帶去 youtube.com，所以高度至少 240px 站內播 */
+      min-height:240px!important;
       opacity:1!important;overflow:hidden!important;pointer-events:auto!important;
       margin:12px auto 0;border-radius:16px;background:#000}
     .stage-player .yt-wrap iframe{position:absolute!important;inset:0!important;
