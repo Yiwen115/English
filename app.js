@@ -3139,6 +3139,36 @@ function handleSingControl(btn){
     singStatus(act==="restart"?"↺ 從頭開始，整首再唱一次！":"⏪ 倒退 10 秒，剛剛那句再聽一次。");
   }catch(e){}
 }
+function songExtraHtml(s){
+  /* 副歌、單字、片語、段落說明直接顯示（之前整理版面時被拿掉，使用者找不到）。
+     一行一個，不做卡片牆；點單字聽發音，▶ 唸整個字。 */
+  let h='<div class="song-extra">';
+  if(s.hook)h+='<div class="sx-hook"><div class="sx-label">先唱順副歌這句</div>'
+    +'<div class="sx-hook-en en">'+tapWords(s.hook)+'</div>'
+    +'<div class="sx-hook-zh">'+esc(s.hookZh||"")+'</div>'
+    +(s.why?'<p class="sx-why">'+esc(s.why)+'</p>':"")+'</div>';
+  if(s.vocab&&s.vocab.length)h+='<h2 class="sx-h">這首的單字</h2><div class="sx-list">'
+    +s.vocab.map(v=>'<div class="sx-row"><div class="sx-main">'
+      +'<span class="sx-en en">'+tapWords(v[0])+'</span>'
+      +'<button type="button" class="sentence-btn sx-say" data-say-text="'+esc(v[0])+'" aria-label="聽 '+esc(v[0])+' 發音">▶</button>'
+      +'<span class="sx-zh">'+esc(v[1])+'</span>'
+      +(v[2]?'<span class="sx-homo">唸「'+esc(v[2])+'」</span>':"")
+      +'</div><div class="sx-ex"><span class="en">'+tapWords(v[3])+'</span> '+esc(v[4])+'</div></div>').join("")
+    +'</div>';
+  if(s.phrases&&s.phrases.length)h+='<h2 class="sx-h">片語</h2><div class="sx-list">'
+    +s.phrases.map(p=>'<div class="sx-row"><div class="sx-main">'
+      +'<span class="sx-en en">'+tapWords(p[0])+'</span>'
+      +'<span class="sx-zh">'+esc(p[1])+'</span></div>'
+      +'<div class="sx-ex">'+esc(p[2])+'</div></div>').join("")
+    +'</div>';
+  if(s.sections&&s.sections.length)h+='<h2 class="sx-h">段落</h2><div class="sx-list">'
+    +s.sections.map(x=>'<div class="sx-row"><div class="sx-main">'
+      +'<span class="sx-en en">'+tapWords(x[0])+'</span>'
+      +'<span class="sx-zh">'+esc(x[1])+'</span></div>'
+      +'<div class="sx-ex">'+esc(x[2])+'</div></div>').join("")
+    +'</div>';
+  return h+'</div>';
+}
 function renderSongLesson(autoplay){
   const s=SONGS.find(x=>x.id===selectedSongId)||SONGS[0];
   $("songLesson").innerHTML=
@@ -3147,6 +3177,7 @@ function renderSongLesson(autoplay){
   +'<div class="muted small" style="font-weight:900">'+esc(IMM?i18nText(s.artist):s.artist)+'</div></div></div>'
   +stageHtml(s,autoplay,false)
   +fullLyricsHtml(s)
+  +songExtraHtml(s)
   +'</div>';
   initSongPlayer();
   populateFullLyrics(s);
@@ -15474,13 +15505,16 @@ function renderSetup(){
           +'<b>'+PX_SRC[k].name+'</b><small>'+PX_SRC[k].sub+'</small></button>';
       }).join("")
     +'</div></div>'
-    +(isDay?'<div class="px-card"><h3>2 · 選 Day</h3><div class="px-days">'
+    +(isDay?'<div class="px-card"><details class="px-day-fold"><summary>'
+    +'<span>2 · Day '+String(px.day).padStart(2,"0")+' '+escH(themes[px.day-1]||"")+'</span>'
+    +'<span class="px-day-fold-sub">點開換 Day</span><span aria-hidden="true">›</span></summary>'
+    +'<div class="px-days">'
     +themes.map(function(t,i){
         var d=i+1;
         return '<button class="px-day" data-px-day="'+d+'" aria-pressed="'+(px.day===d)+'">'
           +'<b>'+String(d).padStart(2,"0")+'</b><small>'+escH(t)+'</small></button>';
       }).join("")
-    +'</div></div>':"")
+    +'</div></details></div>':"")
     +'<div class="px-card"><h3>'+(isDay?"3":"2")+' · 選題型</h3><div class="px-types">'
     +Object.keys(TYPES).map(function(k){
         return '<button class="px-type" data-px-type="'+k+'" aria-pressed="'+(px.type===k)+'">'
@@ -18436,4 +18470,42 @@ function init(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
 else init();
+})();
+
+
+/* 精簡：底部導覽 6→5（閱讀在首頁卡）、更多選單去掉重複入口、
+   英文歌「換一首」直接顯示不再摺疊 */
+(function(){
+"use strict";
+function tidy(){
+  var tabs=document.getElementById("tabs");
+  if(tabs){
+    var read=tabs.querySelector('[data-view="reading"]');
+    if(read)read.remove();
+  }
+  var sheet=document.getElementById("moreSheet");
+  if(sheet){
+    ["home","topics"].forEach(function(v){
+      var b=sheet.querySelector('[data-go-view="'+v+'"]');
+      if(b)b.remove();
+    });
+    var dup=document.getElementById("ctaListen");
+    if(dup)dup.remove();
+    var dupFloat=document.getElementById("landFloatBtn");
+    if(dupFloat)dupFloat.remove();
+  }
+  var grid=document.getElementById("songGrid");
+  if(grid){
+    var fold=grid.closest(".clean-fold");
+    if(fold&&fold.parentNode){
+      var body=fold.querySelector(".cf-body");
+      if(body){
+        while(body.firstChild)fold.parentNode.insertBefore(body.firstChild,fold);
+      }
+      fold.remove();
+    }
+  }
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",tidy);
+else tidy();
 })();

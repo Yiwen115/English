@@ -6026,3 +6026,34 @@ html[data-theme="dark"] .gram-card{box-shadow:none}
 .px-type[data-px-src] b{font-size:12.5px;letter-spacing:0}
 .read-card .cover,.song-card .disc,.read-card .chip{display:none}
 .read-card h3,.song-card h3{font-size:16.5px!important}
+
+
+/* ===== 精簡層（2026-12-23）：導覽只留一組、英文歌內容直接顯示 ===== */
+/* 頂欄只留品牌＋夜間模式；入口用首頁四卡＋底部導覽就夠，不重複三遍 */
+.official-nav{display:none!important}
+.sh-more{display:none!important}
+.topbar-in{justify-content:space-between!important}
+/* 英文歌：副歌／單字／片語／段落，一行一個 */
+.song-extra{margin-top:8px}
+.sx-hook{background:var(--pink-soft);border-radius:18px;padding:16px 18px;margin-top:20px}
+.sx-label{font-size:12.5px;font-weight:900;color:var(--teal-dark);letter-spacing:.04em}
+.sx-hook-en{font-size:clamp(21px,4.6vw,27px);font-weight:800;line-height:1.4;margin-top:4px;overflow-wrap:break-word}
+.sx-hook-zh{font-size:13.5px;color:var(--muted);font-weight:700;line-height:1.65;margin-top:4px}
+.sx-why{font-size:13.5px;color:var(--muted);font-weight:600;line-height:1.75;margin:10px 0 0}
+.sx-h{margin:26px 0 4px}
+.sx-list{display:grid}
+.sx-row{padding:13px 2px;border-bottom:1px solid var(--line)}
+.sx-row:last-child{border-bottom:none}
+.sx-main{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sx-en{font-size:19px;font-weight:800;line-height:1.35}
+.sx-zh{font-weight:800;font-size:14.5px}
+.sx-homo{color:var(--muted);font-weight:700;font-size:13px}
+.sx-say{min-height:38px;padding:5px 13px;font-size:13px}
+.sx-ex{color:var(--muted);font-weight:600;font-size:13.5px;line-height:1.7;margin-top:4px;overflow-wrap:break-word}
+.sx-ex .en{color:var(--ink);font-weight:700}
+/* 練習：Day 選擇收成一行，點開才看 30 個 */
+.px-day-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;
+  min-height:48px;font-weight:900;font-size:16.5px;color:var(--ink)}
+.px-day-fold>summary::-webkit-details-marker{display:none}
+.px-day-fold-sub{margin-left:auto;color:var(--muted);font-size:13px;font-weight:700}
+.px-day-fold .px-days{margin-top:12px}
