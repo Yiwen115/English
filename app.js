@@ -3185,7 +3185,7 @@ function fullLyricsHtml(s){
   +'<h2 style="margin-top:14px">▤ '+(IMM?"Lyrics":"歌詞")+'</h2>'
   +'<p class="small muted" style="font-weight:800;margin:0">'
   +(IMM?"Tap a word to hear it. Every line has Play and Slow buttons."
-    :"每句下面都有<b>中文</b>。<b>點單字聽那個字</b>，按「整句」聽整句、「慢速」慢慢聽。")+'</p>'
+    :"每句下面都有<b>中文</b>。<b>點單字看中文介紹</b>，按「整句」聽整句、「慢速」慢慢聽。")+'</p>'
   +'<div id="fullLyricsBody"></div></div>';
 }
 function populateFullLyrics(s){
@@ -3567,7 +3567,7 @@ function renderCustomLesson(song,target,embedded){
   +'<div class="ktv-bar">'
   +'<button class="btn" data-zh-toggle aria-pressed="true">中文：開</button>'
   +'</div>'
-  +'<p class="ktv-hint"><b>點單字聽那個字</b>。每句按「整句」聽整句，「慢速」慢慢聽，點整行也可以。</p>'
+  +'<p class="ktv-hint"><b>點單字看中文介紹</b>。每句按「整句」聽整句，「慢速」慢慢聽，點整行也可以。</p>'
   +'<p class="small ktv-zh-status" data-zh-status aria-live="polite">中文翻譯準備中…</p>'
   +'<div class="lyric-list">'+a.lines.map((l,i)=>{
       const zh=(song.zhLines&&song.zhLines[i])||"中文翻譯中…";
@@ -18419,4 +18419,708 @@ function tidy(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",tidy);
 else tidy();
+})();
+
+
+/* ===== 歌詞單字介紹卡：點任一歌詞單字 → 中文介紹；諧音小字開關（記住） ===== */
+(function(){
+"use strict";
+function lwEsc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function lwNorm(raw){return String(raw||"").toLowerCase().replace(/’/g,"'")
+  .replace(/^[^a-z']+|[^a-z']+$/g,"").replace(/^'+|'+$/g,"");}
+function lwLib(key){
+  try{
+    if(typeof LIB_ALL!=="undefined"&&LIB_ALL[key])return LIB_ALL[key];
+    if(typeof wordByKey!=="undefined"&&wordByKey[key])return wordByKey[key];
+  }catch(e){}
+  return null;
+}
+var lwSongMap=null;
+function lwSongVocab(key){
+  if(!lwSongMap){
+    lwSongMap={};
+    try{
+      if(typeof SONGS!=="undefined")SONGS.forEach(function(s){
+        (s.vocab||[]).forEach(function(v){
+          var k=lwNorm(v[0]);
+          if(k&&!lwSongMap[k])lwSongMap[k]={zh:v[1]||"",homo:v[2]||"",ex:v[3]||"",exZh:v[4]||""};
+        });
+        (s.phrases||[]).forEach(function(p){
+          var k=lwNorm(p[0]);
+          if(k&&!lwSongMap[k])lwSongMap[k]={zh:p[1]||"",homo:"",ex:"",exZh:"",note:p[2]||""};
+        });
+      });
+    }catch(e){}
+  }
+  return lwSongMap[key]||null;
+}
+/* 縮寫／口語字：[中文, 詞性, 音標, 諧音, 例句, 例句中文, 說明] */
+var LW_CONTRA={
+"i'm":["我是","代名詞＋動詞","/aɪm/","愛姆","I'm happy today.","我今天很開心。","I'm = I am"],
+"you're":["你是；你們是","代名詞＋動詞","/jʊər/","優爾","You're my friend.","你是我的朋友。","you're = you are"],
+"he's":["他是","代名詞＋動詞","/hiz/","希茲","He's my brother.","他是我哥哥。","he's = he is"],
+"she's":["她是","代名詞＋動詞","/ʃiz/","許茲","She's a singer.","她是歌手。","she's = she is"],
+"it's":["它是；這是","代名詞＋動詞","/ɪts/","伊特斯","It's a good song.","這是一首好歌。","it's = it is"],
+"we're":["我們是","代名詞＋動詞","/wɪər/","威爾","We're ready.","我們準備好了。","we're = we are"],
+"they're":["他們是","代名詞＋動詞","/ðeər/","贊而","They're happy.","他們很開心。","they're = they are"],
+"i've":["我已經","代名詞＋助動詞","/aɪv/","愛夫","I've heard this song.","我聽過這首歌。","I've = I have"],
+"we've":["我們已經","代名詞＋助動詞","/wiv/","威夫","We've arrived.","我們到了。","we've = we have"],
+"they've":["他們已經","代名詞＋助動詞","/ðeɪv/","贊夫","They've left.","他們離開了。","they've = they have"],
+"you've":["你已經","代名詞＋助動詞","/juv/","優夫","You've done it.","你做到了。","you've = you have"],
+"i'll":["我會","代名詞＋助動詞","/aɪl/","愛爾","I'll be there.","我會在那裡。","I'll = I will"],
+"you'll":["你會","代名詞＋助動詞","/jul/","優爾","You'll be fine.","你會沒事的。","you'll = you will"],
+"he'll":["他會","代名詞＋助動詞","/hil/","希爾","He'll come tomorrow.","他明天會來。","he'll = he will"],
+"she'll":["她會","代名詞＋助動詞","/ʃil/","許爾","She'll sing tonight.","她今晚會唱歌。","she'll = she will"],
+"we'll":["我們會","代名詞＋助動詞","/wil/","威爾","We'll sing together.","我們會一起唱。","we'll = we will"],
+"they'll":["他們會","代名詞＋助動詞","/ðeɪl/","贊爾","They'll be here soon.","他們很快就到。","they'll = they will"],
+"i'd":["我會；我想要","代名詞＋助動詞","/aɪd/","愛德","I'd like some water.","我想要一些水。","I'd = I would"],
+"you'd":["你會","代名詞＋助動詞","/jud/","優德","You'd like this song.","你會喜歡這首歌。","you'd = you would"],
+"he'd":["他會","代名詞＋助動詞","/hid/","希德","He'd help you.","他會幫你。","he'd = he would"],
+"she'd":["她會","代名詞＋助動詞","/ʃid/","許德","She'd love it.","她會很喜歡。","she'd = she would"],
+"we'd":["我們會","代名詞＋助動詞","/wid/","威德","We'd better go.","我們最好出發了。","we'd = we would"],
+"they'd":["他們會","代名詞＋助動詞","/ðeɪd/","贊德","They'd agree.","他們會同意。","they'd = they would"],
+"don't":["不要；不","助動詞＋否定","/doʊnt/","動特","Don't worry.","別擔心。","don't = do not"],
+"doesn't":["不（他／她／它）","助動詞＋否定","/ˈdʌznt/","達曾特","She doesn't know.","她不知道。","doesn't = does not"],
+"didn't":["沒有（過去）","助動詞＋否定","/ˈdɪdnt/","迪登特","I didn't see it.","我沒看到。","didn't = did not"],
+"can't":["不能；不會","助動詞＋否定","/kænt/","肯特","I can't wait.","我等不及了。","can't = cannot"],
+"couldn't":["不能（過去）；無法","助動詞＋否定","/ˈkʊdnt/","酷登特","I couldn't sleep.","我睡不著。","couldn't = could not"],
+"won't":["不會；不肯","助動詞＋否定","/woʊnt/","汪特","I won't give up.","我不會放棄。","won't = will not"],
+"wouldn't":["不會；不肯（過去）","助動詞＋否定","/ˈwʊdnt/","伍登特","He wouldn't listen.","他不肯聽。","wouldn't = would not"],
+"isn't":["不是","動詞＋否定","/ˈɪznt/","伊曾特","It isn't easy.","這不容易。","isn't = is not"],
+"aren't":["不是","動詞＋否定","/ɑrnt/","阿恩特","You aren't alone.","你不是一個人。","aren't = are not"],
+"wasn't":["不是（過去）","動詞＋否定","/ˈwʌznt/","哇曾特","I wasn't ready.","我還沒準備好。","wasn't = was not"],
+"weren't":["不是（過去）","動詞＋否定","/wɜrnt/","沃恩特","They weren't there.","他們不在那裡。","weren't = were not"],
+"haven't":["還沒有","助動詞＋否定","/ˈhævnt/","哈文特","I haven't finished.","我還沒完成。","haven't = have not"],
+"hasn't":["還沒有（他／她）","助動詞＋否定","/ˈhæznt/","哈曾特","She hasn't come yet.","她還沒來。","hasn't = has not"],
+"hadn't":["還沒有（過去）","助動詞＋否定","/ˈhædnt/","哈登特","I hadn't seen it before.","我之前沒看過。","hadn't = had not"],
+"shouldn't":["不應該","助動詞＋否定","/ˈʃʊdnt/","許登特","You shouldn't worry.","你不應該擔心。","shouldn't = should not"],
+"mustn't":["不可以；絕對不要","助動詞＋否定","/ˈmʌsnt/","馬森特","You mustn't give up.","你絕對不要放棄。","mustn't = must not"],
+"let's":["我們來……吧","動詞片語","/lets/","萊特斯","Let's sing together.","我們一起唱吧。","let's = let us"],
+"that's":["那是","代名詞＋動詞","/ðæts/","贊特斯","That's my song.","那是我的歌。","that's = that is"],
+"what's":["什麼是","疑問詞＋動詞","/wʌts/","哇特斯","What's your name?","你叫什麼名字？","what's = what is"],
+"there's":["有（那裡有）","副詞＋動詞","/ðeərz/","贊而茲","There's a light.","有一道光。","there's = there is"],
+"here's":["這裡有；給你","副詞＋動詞","/hɪərz/","希爾茲","Here's my heart.","這是我的心，給你。","here's = here is"],
+"who's":["誰是","疑問詞＋動詞","/huz/","胡茲","Who's that girl?","那個女孩是誰？","who's = who is"],
+"where's":["在哪裡","疑問詞＋動詞","/weərz/","威爾茲","Where's my phone?","我的手機在哪裡？","where's = where is"],
+"when's":["什麼時候","疑問詞＋動詞","/wenz/","溫茲","When's your birthday?","你的生日是什麼時候？","when's = when is"],
+"why's":["為什麼","疑問詞＋動詞","/waɪz/","懷茲","Why's it so hard?","為什麼這麼難？","why's = why is"],
+"how's":["如何；怎麼樣","疑問詞＋動詞","/haʊz/","好茲","How's your day?","你今天過得如何？","how's = how is"],
+"ain't":["不是；沒有（口語）","動詞＋否定（口語）","/eɪnt/","欸恩特","It ain't easy.","這可不容易。","ain't 是口語的 is not / are not / have not"],
+"gonna":["將要；打算（口語）","口語片語","/ˈɡʌnə/","嘎那","I'm gonna sing.","我要唱了。","gonna = going to"],
+"wanna":["想要（口語）","口語片語","/ˈwɑnə/","哇那","I wanna go home.","我想回家。","wanna = want to"],
+"gotta":["必須（口語）","口語片語","/ˈɡɑtə/","嘎他","I gotta go.","我得走了。","gotta = have got to"],
+"kinda":["有點；算是（口語）","副詞（口語）","/ˈkaɪndə/","凱恩達","I'm kinda tired.","我有點累。","kinda = kind of"],
+"sorta":["有點；算是（口語）","副詞（口語）","/ˈsɔrtə/","索爾他","It's sorta strange.","這有點奇怪。","sorta = sort of"],
+"dunno":["不知道（口語）","口語片語","/dəˈnoʊ/","達諾","I dunno.","我不知道。","dunno = don't know"],
+"gimme":["給我（口語）","口語片語","/ˈɡɪmi/","給米","Gimme a chance.","給我一個機會。","gimme = give me"],
+"lemme":["讓我（口語）","口語片語","/ˈlɛmi/","萊米","Lemme see.","讓我看看。","lemme = let me"],
+"cause":["因為（口語）","連接詞（口語）","/kʌz/","卡茲","Cause I love you.","因為我愛你。","cause 是 because 的口語縮短"],
+"'cause":["因為（口語）","連接詞（口語）","/kʌz/","卡茲","'Cause I love you.","因為我愛你。","'cause = because"],
+"til":["直到（口語）","介系詞（口語）","/tɪl/","提爾","Dance til morning.","跳舞直到早上。","til 是 until 的口語縮短"],
+"till":["直到","介系詞／連接詞","/tɪl/","提爾","Wait till tomorrow.","等到明天。","till = until"],
+"ya":["你（口語）","代名詞（口語）","/jə/","呀","Love ya.","愛你喔。","ya 是 you 的口語唸法"],
+"y'all":["你們大家（口語）","代名詞（口語）","/jɔl/","優爾","Y'all ready?","你們大家準備好了嗎？","y'all = you all"],
+"o'clock":["點鐘","副詞","/əˈklɑk/","額克拉克","It's seven o'clock.","現在七點。","o'clock 放在整點數字後面"],
+"ma'am":["女士；夫人（敬稱）","名詞","/mæm/","媽姆","Yes, ma'am.","是的，女士。","ma'am 是 madam 的縮短"],
+"yeah":["對；是啊","感嘆詞","/jæ/","耶","Yeah, let's go!","對，我們走吧！","yeah 是 yes 的口語版"],
+"oh":["喔；啊","感嘆詞","/oʊ/","歐","Oh, I see.","喔，我懂了。",""],
+"ooh":["喔（驚喜）","感嘆詞","/u/","嗚","Ooh, I like it.","喔，我喜歡。",""],
+"hey":["嘿；喂","感嘆詞","/heɪ/","嘿","Hey, how are you?","嘿，你好嗎？",""],
+"bye":["再見（口語）","感嘆詞","/baɪ/","掰","Bye bye, my love.","再見了，我的愛。","bye 是 goodbye 的口語版"],
+"baby":["寶貝（親暱稱呼）；嬰兒","名詞","/ˈbeɪbi/","貝比","Bye bye, baby.","再見了，寶貝。","歌裡的 baby 多半是親暱稱呼，不是嬰兒"]
+};
+var LW_IRREG={
+went:["go","過去式"],gone:["go","過去分詞"],came:["come","過去式"],saw:["see","過去式"],
+seen:["see","過去分詞"],took:["take","過去式"],taken:["take","過去分詞"],gave:["give","過去式"],
+given:["give","過去分詞"],told:["tell","過去式"],said:["say","過去式"],knew:["know","過去式"],
+known:["know","過去分詞"],felt:["feel","過去式"],found:["find","過去式"],left:["leave","過去式"],
+brought:["bring","過去式"],thought:["think","過去式"],bought:["buy","過去式"],caught:["catch","過去式"],
+taught:["teach","過去式"],ran:["run","過去式"],sang:["sing","過去式"],sung:["sing","過去分詞"],
+sat:["sit","過去式"],stood:["stand","過去式"],fell:["fall","過去式"],fallen:["fall","過去分詞"],
+broke:["break","過去式"],broken:["break","過去分詞"],wrote:["write","過去式"],written:["write","過去分詞"],
+spoke:["speak","過去式"],spoken:["speak","過去分詞"],drove:["drive","過去式"],driven:["drive","過去分詞"],
+forgot:["forget","過去式"],forgotten:["forget","過去分詞"],got:["get","過去式"],gotten:["get","過去分詞"],
+made:["make","過去式"],did:["do","過去式"],done:["do","過去分詞"],had:["have","過去式"],
+was:["be","過去式"],were:["be","過去式"],been:["be","過去分詞"],being:["be","-ing 形"],
+children:["child","複數"],men:["man","複數"],women:["woman","複數"],feet:["foot","複數"],
+teeth:["tooth","複數"],people:["person","複數"],better:["good","比較級"],best:["good","最高級"],
+worse:["bad","比較級"],worst:["bad","最高級"],more:["much","比較級；更多"],most:["much","最高級；最"],
+less:["little","比較級；更少"],least:["little","最高級；最少"],wives:["wife","複數"],
+knives:["knife","複數"],lives:["life","複數"],leaves:["leaf","複數"],selves:["self","複數"],
+died:["die","過去式"],lying:["lie","-ing 形"],tying:["tie","-ing 形"],dying:["die","-ing 形"],
+ate:["eat","過去式"],eaten:["eat","過去分詞"],drank:["drink","過去式"],slept:["sleep","過去式"],
+kept:["keep","過去式"],held:["hold","過去式"],heard:["hear","過去式"],lost:["lose","過去式"],
+paid:["pay","過去式"],sent:["send","過去式"],built:["build","過去式"],grew:["grow","過去式"],
+grown:["grow","過去分詞"],threw:["throw","過去式"],wore:["wear","過去式"],worn:["wear","過去分詞"],
+chose:["choose","過去式"],chosen:["choose","過去分詞"],began:["begin","過去式"],won:["win","過去式"],
+understood:["understand","過去式"],became:["become","過去式"],meant:["mean","過去式"],
+shook:["shake","過去式"],stole:["steal","過去式"],tore:["tear","過去式"],hid:["hide","過去式"],
+lit:["light","過去式"],shot:["shoot","過去式"],drew:["draw","過去式"],flew:["fly","過去式"],
+};
+var LW_FUNC_POS={the:"冠詞",a:"冠詞",an:"冠詞",i:"代名詞",you:"代名詞",he:"代名詞",she:"代名詞",
+it:"代名詞",we:"代名詞",they:"代名詞",me:"代名詞",him:"代名詞",her:"代名詞／所有格",us:"代名詞",
+them:"代名詞",my:"所有格",your:"所有格",his:"所有格",its:"所有格",our:"所有格",their:"所有格",
+this:"代名詞／形容詞",that:"代名詞／連接詞",these:"代名詞／形容詞",those:"代名詞／形容詞",
+and:"連接詞",or:"連接詞",but:"連接詞",if:"連接詞",so:"連接詞／副詞",because:"連接詞",
+when:"副詞／連接詞",where:"副詞",what:"疑問詞",why:"副詞",how:"副詞",who:"疑問詞",
+in:"介系詞",on:"介系詞",at:"介系詞",to:"介系詞",of:"介系詞",for:"介系詞",from:"介系詞",
+with:"介系詞",without:"介系詞",by:"介系詞",about:"介系詞",into:"介系詞",over:"介系詞／副詞",
+up:"副詞／介系詞",down:"副詞／介系詞",out:"副詞",off:"副詞／介系詞",back:"副詞／名詞",
+away:"副詞",not:"副詞",no:"副詞／形容詞",yes:"副詞",all:"形容詞／代名詞",very:"副詞",
+just:"副詞",now:"副詞",then:"副詞",here:"副詞",there:"副詞",again:"副詞",still:"副詞",
+even:"副詞",only:"副詞／形容詞",too:"副詞",also:"副詞",am:"動詞",is:"動詞",are:"動詞",
+be:"動詞",will:"助動詞",would:"助動詞",can:"助動詞",could:"助動詞",should:"助動詞",
+may:"助動詞",might:"助動詞",must:"助動詞",do:"助動詞／動詞",does:"助動詞／動詞"};
+function lwCandidates(key){
+  var out=[],seen={};
+  function add(k,note){if(k&&k.length>=1&&!seen[k]){seen[k]=1;out.push([k,note||""]);}}
+  add(key,"");
+  if(LW_IRREG[key])add(LW_IRREG[key][0],LW_IRREG[key][1]);
+  var w=key;
+  if(/ies$/.test(w)&&w.length>3)add(w.slice(0,-3)+"y","複數／第三人稱");
+  if(/ied$/.test(w)&&w.length>3)add(w.slice(0,-3)+"y","過去式");
+  if(/ing$/.test(w)&&w.length>4){
+    var s=w.slice(0,-3);
+    add(s,"-ing 形");add(s+"e","-ing 形");
+    if(s.length>2&&s[s.length-1]===s[s.length-2])add(s.slice(0,-1),"-ing 形");
+  }
+  if(/ed$/.test(w)&&w.length>3){
+    var d=w.slice(0,-2);
+    add(d,"過去式");add(w.slice(0,-1),"過去式");
+    if(d.length>2&&d[d.length-1]===d[d.length-2])add(d.slice(0,-1),"過去式");
+  }
+  if(/es$/.test(w)&&w.length>3){add(w.slice(0,-2),"複數／第三人稱");add(w.slice(0,-1),"複數／第三人稱");}
+  if(/s$/.test(w)&&!/ss$/.test(w)&&w.length>2)add(w.slice(0,-1),"複數／第三人稱");
+  if(/iest$/.test(w))add(w.slice(0,-4)+"y","最高級");
+  if(/ier$/.test(w))add(w.slice(0,-3)+"y","比較級");
+  if(/est$/.test(w)&&w.length>4){
+    var e=w.slice(0,-3);add(e,"最高級");add(e+"e","最高級");
+    if(e.length>2&&e[e.length-1]===e[e.length-2])add(e.slice(0,-1),"最高級");
+  }
+  if(/er$/.test(w)&&w.length>3){
+    var r=w.slice(0,-2);add(r,"比較級／做的人");add(r+"e","比較級／做的人");
+    if(r.length>2&&r[r.length-1]===r[r.length-2])add(r.slice(0,-1),"比較級／做的人");
+  }
+  if(/ily$/.test(w))add(w.slice(0,-3)+"y","副詞形");
+  if(/bly$/.test(w))add(w.slice(0,-3)+"ble","副詞形");
+  if(/ly$/.test(w)&&w.length>3)add(w.slice(0,-2),"副詞形");
+  if(/ness$/.test(w))add(w.slice(0,-4),"名詞形");
+  if(/ment$/.test(w))add(w.slice(0,-4),"名詞形");
+  if(/tion$/.test(w)){add(w.slice(0,-4)+"te","名詞形");add(w.slice(0,-3),"名詞形");}
+  if(/ful$/.test(w))add(w.slice(0,-3),"形容詞形");
+  if(/less$/.test(w))add(w.slice(0,-4),"形容詞形");
+  if(/(able|ible)$/.test(w)){add(w.slice(0,-4),"形容詞形");add(w.slice(0,-4)+"e","形容詞形");}
+  if(/ous$/.test(w))add(w.slice(0,-3),"形容詞形");
+  if(/ive$/.test(w))add(w.slice(0,-3)+"e","形容詞形");
+  if(/ity$/.test(w))add(w.slice(0,-3)+"e","名詞形");
+  if(/al$/.test(w)&&w.length>4)add(w.slice(0,-2),"形容詞形");
+  return out;
+}
+function lwApproxIpa(word){
+  var w=String(word||"").toLowerCase().replace(/'/g,"");
+  if(!w)return "";
+  var rules=[
+    [/tions?/g,"ʃən"],[/sions?/g,"ʒən"],[/cious|tious/g,"ʃəs"],[/ture/g,"tʃər"],
+    [/sure/g,"ʒər"],[/ough/g,"ʌf"],[/augh/g,"ɔː"],[/eigh/g,"eɪ"],[/igh/g,"aɪ"],
+    [/ere$/g,"ɪər"],[/are$/g,"eər"],[/ire$/g,"aɪər"],[/ore$/g,"ɔːr"],[/ure$/g,"ʊər"],
+    [/ch/g,"tʃ"],[/sh/g,"ʃ"],[/th/g,"θ"],[/ph/g,"f"],[/wh/g,"w"],[/ck/g,"k"],
+    [/qu/g,"kw"],[/gh/g,"g"],[/ng/g,"ŋ"],[/nk/g,"ŋk"],
+    [/ee|ea/g,"iː"],[/ai|ay/g,"eɪ"],[/oa/g,"əʊ"],[/ow$/g,"əʊ"],[/ou|ow/g,"aʊ"],
+    [/oi|oy/g,"ɔɪ"],[/au|aw/g,"ɔː"],[/oo/g,"uː"],[/ie$/g,"aɪ"],[/ie/g,"iː"],
+    [/ei|ey/g,"eɪ"],[/ue|ui/g,"uː"],[/eu|ew/g,"juː"],
+    [/er|ir|ur/g,"ɜːr"],[/ar/g,"ɑːr"],[/or/g,"ɔːr"]
+  ];
+  var s=w;
+  rules.forEach(function(r){s=s.replace(r[0],r[1]);});
+  /* 子音+e 結尾：母音拉長（make / like 型） */
+  s=s.replace(/a([^aeiou])e$/,"eɪ$1").replace(/i([^aeiou])e$/,"aɪ$1")
+     .replace(/o([^aeiou])e$/,"əʊ$1").replace(/u([^aeiou])e$/,"juː$1")
+     .replace(/([^aeiou])e$/,"$1");
+  s=s.replace(/c(?=[eiy])/g,"s").replace(/g(?=[eiy])/g,"dʒ")
+     .replace(/x/g,"ks").replace(/j/g,"dʒ").replace(/y$/g,"i")
+     .replace(/a/g,"æ").replace(/e/g,"e").replace(/i/g,"ɪ")
+     .replace(/o/g,"ɒ").replace(/u/g,"ʌ").replace(/y/g,"ɪ");
+  s=s.replace(/(.)\1+/g,"$1");
+  return "/"+s+"/";
+}
+function lwHomoFromIpa(ipa){
+  try{
+    if(typeof libSyllabifyIpa==="function"&&typeof libSylHomo==="function"){
+      var syl=libSyllabifyIpa(ipa);
+      if(syl&&syl.syls&&syl.syls.length)
+        return syl.syls.map(function(s){return libSylHomo(s);}).filter(Boolean);
+    }
+  }catch(e){}
+  return [];
+}
+function lwSplitHomoText(homo){
+  return String(homo||"").split(/[・\-－]/).map(function(x){return x.trim();}).filter(Boolean);
+}
+function lwPosLabel(pos){
+  if(!pos)return "";
+  try{if(typeof libPosLabel==="function")return libPosLabel(pos)||pos;}catch(e){}
+  return pos;
+}
+function lwInferPos(key,basePos,note){
+  if(LW_FUNC_POS[key])return LW_FUNC_POS[key];
+  if(note==="副詞形")return "副詞";
+  if(note==="名詞形")return "名詞";
+  if(note==="形容詞形")return "形容詞";
+  if(basePos)return basePos;
+  if(/ly$/.test(key)&&key.length>3)return "副詞";
+  if(/(tion|sion|ness|ment|ity|ance|ence|ship|hood|dom|ism|ist)$/.test(key))return "名詞";
+  if(/(ous|ful|less|ive|able|ible|ical|ic|al)$/.test(key))return "形容詞";
+  if(/(ize|ise|ify)$/.test(key))return "動詞";
+  return "單字";
+}
+function lwSuffixSound(note,baseIpa){
+  var core=String(baseIpa||"").replace(/\//g,"");
+  if(!core)return "";
+  var last=core[core.length-1];
+  if(note.indexOf("複數")>=0||note.indexOf("第三人稱")>=0){
+    if(/[sʃʒ]$/.test(core)||/tʃ$|dʒ$/.test(core))return "/"+core+"ɪz/";
+    if("ptkfθ".indexOf(last)>=0)return "/"+core+"s/";
+    return "/"+core+"z/";
+  }
+  if(note.indexOf("過去")>=0){
+    if(/[td]$/.test(core))return "/"+core+"ɪd/";
+    if("pkfθʃs".indexOf(last)>=0||/tʃ$/.test(core))return "/"+core+"t/";
+    return "/"+core+"d/";
+  }
+  if(note.indexOf("-ing")>=0)return "/"+core.replace(/ə$/,"")+"ɪŋ/";
+  if(note.indexOf("比較級")>=0)return "/"+core+"ər/";
+  if(note.indexOf("最高級")>=0)return "/"+core+"ɪst/";
+  if(note==="副詞形")return "/"+core+"li/";
+  return "";
+}
+function lwSuffixHomo(note){
+  if(note.indexOf("複數")>=0||note.indexOf("第三人稱")>=0)return "茲";
+  if(note.indexOf("過去")>=0)return "德";
+  if(note.indexOf("-ing")>=0)return "英";
+  if(note.indexOf("比較級")>=0)return "爾";
+  if(note.indexOf("最高級")>=0)return "斯特";
+  if(note==="副詞形")return "里";
+  return "";
+}
+var lwCache={};
+function lwResolve(raw){
+  var display=String(raw||"").trim();
+  var key=lwNorm(display);
+  if(!key)return null;
+  if(lwCache[key])return lwCache[key];
+  var info=null;
+  /* 連字號詞組：逐段拆 */
+  if(key.indexOf("-")>0&&!lwLib(key)&&!lwSongVocab(key)){
+    var parts=key.split("-").filter(Boolean).map(function(p){return lwResolve(p);}).filter(Boolean);
+    if(parts.length>1){
+      info={display:display,key:key,base:key,
+        zh:parts.map(function(p){return p.zh||p.key;}).join("＋"),
+        pos:"詞組",ipa:"/"+parts.map(function(p){return p.ipa.replace(/\//g,"");}).join(" ")+"/",
+        parts:parts.map(function(p){return p.key;}),
+        homos:parts.map(function(p){return p.homos.join("");}),
+        ex:"",exZh:"",note:"連字號把幾個字綁成一個詞組，一起唸。"};
+      info.homo=info.homos.join("－");
+      lwCache[key]=info;return info;
+    }
+  }
+  if(LW_CONTRA[key]){
+    var c=LW_CONTRA[key];
+    info={display:display,key:key,base:key,zh:c[0],pos:c[1],ipa:c[2],
+      parts:[key],homos:[c[3]],homo:c[3],ex:c[4],exZh:c[5],note:c[6]||""};
+    lwCache[key]=info;return info;
+  }
+  /* 一般縮寫：'ve / 'll / 're / 'd / 'm / n't / 's */
+  var sm=key.match(/^(.+?)('ve|'ll|'re|'d|'m|n't|'s)$/);
+  if(sm&&!lwLib(key)){
+    var sufMap={"'ve":["已經","助動詞 have","夫"]," 'll":["會","助動詞 will","爾"],
+      "'ll":["會","助動詞 will","爾"],"'re":["是","動詞 are","爾"],
+      "'d":["會","助動詞 would","德"],"'m":["是","動詞 am","姆"],
+      "n't":["不","否定 not","恩特"],"'s":["是；的","動詞 is／所有格","斯"]};
+    var suf=sufMap[sm[2]];
+    var bInfo=lwResolve(sm[1]);
+    if(suf&&bInfo){
+      info={display:display,key:key,base:sm[1],
+        zh:(bInfo.zh||sm[1])+"＋"+suf[0],pos:"縮寫（"+suf[1]+"）",
+        ipa:"/"+bInfo.ipa.replace(/\//g,"")+"…/",
+        parts:[key],homos:[bInfo.homos.join("")+suf[2]],
+        homo:bInfo.homos.join("")+suf[2],ex:bInfo.ex,exZh:bInfo.exZh,
+        note:key+" 是 "+sm[1]+" + "+suf[1]+" 的縮寫，歌裡常這樣唱。"};
+      lwCache[key]=info;return info;
+    }
+  }
+  var cands=lwCandidates(key),hit=null;
+  for(var i=0;i<cands.length;i++){
+    var ck=cands[i][0],note=cands[i][1];
+    var lib=lwLib(ck),song=lwSongVocab(ck);
+    var common="";
+    try{if(typeof LYRIC_COMMON!=="undefined")common=LYRIC_COMMON[ck]||"";}catch(e){}
+    if(lib||song||common){hit={base:ck,note:note,lib:lib,song:song,common:common};break;}
+  }
+  var zh="",pos="",ipa="",parts=[key],homos=[],ex="",exZh="",note="";
+  var base=key;
+  if(hit){
+    base=hit.base;note=hit.note;
+    var lib2=hit.lib,song2=hit.song;
+    zh=(song2&&song2.zh)||(lib2&&lib2.zh)||hit.common||"";
+    if(note&&zh&&base!==key){
+      if(note.indexOf("複數")>=0)zh=zh.split(/[；;]/)[0]+"（複數）";
+      else if(note.indexOf("過去")>=0&&!/了/.test(zh))zh=zh.split(/[；;]/)[0]+"（過去式）";
+      else if(note.indexOf("-ing")>=0)zh="正在"+zh.split(/[；;]/)[0].replace(/的$/,"");
+      else if(note==="比較級")zh="更"+zh.split(/[；;]/)[0].replace(/的$/,"");
+      else if(note==="最高級")zh="最"+zh.split(/[；;]/)[0].replace(/的$/,"");
+    }
+    pos=lwPosLabel(lib2&&lib2.pos)||LW_FUNC_POS[key]||LW_FUNC_POS[base]||"";
+    pos=lwInferPos(key,pos,note);
+    if(note&&base!==key&&pos.indexOf(note)<0)pos=pos+"（"+note+"）";
+    ipa=(lib2&&lib2.ipa)||"";
+    if(note&&base!==key&&ipa)ipa=lwSuffixSound(note,ipa)||ipa;
+    if(song2){ex=song2.ex||"";exZh=song2.exZh||"";if(song2.note)note=song2.note;}
+    if(lib2&&!ex){
+      try{
+        if(typeof libExample==="function"){var le=libExample(lib2);ex=le.ex||"";exZh=le.exZh||"";}
+      }catch(e){}
+      if(!ex){ex=lib2.ex||"";exZh=lib2.exZh||"";}
+    }
+    /* 諧音：先用站內逐字諧音，再用歌詞單字表，再用原形＋尾音 */
+    if(song2&&song2.homo){
+      homos=lwSplitHomoText(song2.homo);
+      try{
+        if(typeof libSpellSplit==="function"&&homos.length>1)
+          parts=libSpellSplit(key,homos.length);
+        else parts=[key];
+      }catch(e){parts=[key];}
+    }
+    if(!homos.length)try{
+      if(typeof nativeHomoInfo==="function"){
+        var nh=nativeHomoInfo(key);
+        if(nh&&nh.homoText){parts=nh.parts;homos=nh.homos;}
+      }
+    }catch(e){}
+    if(!homos.length&&lib2){
+      try{
+        if(typeof libSplitInfo==="function"){
+          var si=libSplitInfo(lib2);parts=si.parts;homos=si.homos.slice();
+          if(note&&base!==key&&lwSuffixHomo(note))homos[homos.length-1]+=lwSuffixHomo(note);
+        }
+      }catch(e){}
+    }
+    if(note&&base!==key&&!note.match(/（|。/))
+      note=key+" 是 "+base+" 的"+note+"。";
+    try{
+      if(lib2&&typeof libMnemo==="function"){
+        var mn=libMnemo(lib2);
+        if(mn)note=(note?note+" ":"")+"記憶法："+mn;
+      }
+    }catch(e){}
+  }
+  if(!zh){
+    try{if(typeof lyricWordZh==="function")zh=lyricWordZh(key)||"";}catch(e){}
+  }
+  if(!zh){
+    try{if(typeof S!=="undefined"&&S.lyricWordZh&&S.lyricWordZh[key])zh=S.lyricWordZh[key];}catch(e){}
+  }
+  if(!pos)pos=lwInferPos(key,"","");
+  if(!ipa)ipa=lwApproxIpa(key);
+  if(!homos.length||!homos.join("")){
+    homos=lwHomoFromIpa(ipa);
+    if(homos.length>1){
+      try{
+        if(typeof libSpellSplit==="function")parts=libSpellSplit(key,homos.length);
+      }catch(e){}
+    }
+    if(!homos.length)homos=[key];
+  }
+  if(parts.length!==homos.length){
+    if(homos.length===1)parts=[key];
+    else{
+      try{
+        if(typeof libSpellSplit==="function")parts=libSpellSplit(key,homos.length);
+      }catch(e){}
+      if(parts.length!==homos.length)parts=[key],homos=[homos.join("")];
+    }
+  }
+  info={display:display,key:key,base:base,zh:zh,pos:pos,ipa:ipa,parts:parts,homos:homos,
+    homo:homos.join("－"),ex:ex,exZh:exZh,note:note};
+  lwCache[key]=info;
+  return info;
+}
+function lwHomoOn(){
+  try{
+    if(typeof S!=="undefined"&&S.settings&&S.settings.lyricHomo!==undefined)
+      return S.settings.lyricHomo!==false;
+  }catch(e){}
+  try{return localStorage.getItem("pxEnglish.lyricHomo")!=="0";}catch(e){return true;}
+}
+function lwSetHomo(on){
+  try{
+    if(typeof S!=="undefined"){if(!S.settings)S.settings={};S.settings.lyricHomo=on;
+      if(typeof save==="function")save();}
+  }catch(e){}
+  try{localStorage.setItem("pxEnglish.lyricHomo",on?"1":"0");}catch(e){}
+  lwSyncHomo();
+}
+function lwSyncHomo(){
+  var on=lwHomoOn();
+  var view=document.getElementById("view-songs");
+  if(view){view.classList.toggle("lyric-homo-on",on);view.classList.toggle("lyric-homo-off",!on);}
+  document.querySelectorAll(".lyric-homo-toggle").forEach(function(b){
+    b.setAttribute("aria-pressed",String(on));
+    var t=b.querySelector(".lt-text");if(t)t.textContent="諧音："+(on?"開":"關");
+  });
+}
+function lwToggleHtml(){
+  var on=lwHomoOn();
+  return '<button type="button" class="lyric-homo-toggle" aria-pressed="'+String(on)+'" '
+    +'aria-label="歌詞諧音小字開關"><span class="lt-track"><span class="lt-knob"></span></span>'
+    +'<span class="lt-text">諧音：'+(on?"開":"關")+'</span></button>';
+}
+function lwEnsureTools(){
+  var view=document.getElementById("view-songs");if(!view)return;
+  var lead=view.querySelector(":scope > .lead");
+  if(lead&&!lead.dataset.lwLead){
+    lead.dataset.lwLead="1";
+    lead.textContent="點歌詞單字看中文介紹，也會唸給你聽。每句按「整句」聽整句，「慢速」慢慢聽。";
+  }
+  if(!view.querySelector(":scope > .lyric-tools")){
+    var tools=document.createElement("div");
+    tools.className="lyric-tools";
+    tools.innerHTML=lwToggleHtml()+'<span class="lt-hint">開：每字下方有諧音唸法；關：只看英文</span>';
+    if(lead&&lead.nextSibling)view.insertBefore(tools,lead.nextSibling);
+    else view.insertBefore(tools,view.firstChild);
+  }
+  view.querySelectorAll(".ktv-bar").forEach(function(bar){
+    if(!bar.querySelector(".lyric-homo-toggle")){
+      var tmp=document.createElement("div");tmp.innerHTML=lwToggleHtml();
+      bar.appendChild(tmp.firstChild);
+    }
+  });
+  lwSyncHomo();
+}
+var lwDecorating=false;
+function lwDecorate(){
+  var view=document.getElementById("view-songs");if(!view||lwDecorating)return;
+  lwDecorating=true;
+  try{
+    lwEnsureTools();
+    view.querySelectorAll(".lyric-line .tap-word,.sx-hook-en .tap-word").forEach(function(btn){
+      if(btn.parentElement&&btn.parentElement.classList.contains("lyric-word-wrap"))return;
+      var info=lwResolve(btn.dataset.tapWord||btn.textContent);
+      var wrap=document.createElement("span");wrap.className="lyric-word-wrap";
+      btn.parentNode.insertBefore(wrap,btn);
+      wrap.appendChild(btn);
+      var small=document.createElement("small");small.className="lyric-homo";
+      small.textContent=info?info.homo:"";
+      small.setAttribute("aria-hidden","true");
+      wrap.appendChild(small);
+      if(info){
+        btn.setAttribute("aria-label","看介紹："+info.display+(info.zh?"，"+info.zh:""));
+        btn.title="點一下看 "+info.display+" 的中文介紹";
+      }
+    });
+    /* 歌詞頁其他可點字也標明是看介紹 */
+    view.querySelectorAll("[data-tap-word]").forEach(function(btn){
+      if(btn.dataset.lwLabeled)return;btn.dataset.lwLabeled="1";
+      var info=lwResolve(btn.dataset.tapWord||btn.textContent);
+      if(info){
+        btn.setAttribute("aria-label","看介紹："+info.display+(info.zh?"，"+info.zh:""));
+        btn.title="點一下看 "+info.display+" 的中文介紹";
+      }
+    });
+  }finally{lwDecorating=false;}
+}
+/* ---- 介紹卡 ---- */
+var lwBack=null,lwLastFocus=null,lwOpenToken=0,lwContext={line:"",lineZh:""};
+function lwEnsureModal(){
+  if(lwBack)return lwBack;
+  lwBack=document.createElement("div");
+  lwBack.className="lyric-word-back";lwBack.id="lyricWordBack";lwBack.hidden=true;
+  lwBack.innerHTML='<div class="lyric-word-card" role="dialog" aria-modal="true" '
+    +'aria-labelledby="lyricWordTitle"><div id="lyricWordBody"></div></div>';
+  document.body.appendChild(lwBack);
+  return lwBack;
+}
+function lwSentHtml(label,en,zh){
+  if(!en)return "";
+  var enHtml="";
+  try{enHtml=(typeof tapWords==="function")?tapWords(en):lwEsc(en);}catch(e){enHtml=lwEsc(en);}
+  return '<div class="lw-label">'+lwEsc(label)+'</div><div class="lw-sent">'
+    +'<div class="lw-sent-en en">'+enHtml+'</div>'
+    +(zh?'<div class="lw-sent-zh">'+lwEsc(zh)+'</div>':"")
+    +'<div class="lw-sent-btns">'
+    +'<button type="button" data-lw-say="'+lwEsc(en)+'" aria-label="整句播放：'+lwEsc(en)+'">▶ 整句</button>'
+    +'<button type="button" class="slow" data-lw-say="'+lwEsc(en)+'" data-lw-rate="0.55" '
+    +'aria-label="慢速播放整句：'+lwEsc(en)+'">慢速</button>'
+    +'</div></div>';
+}
+function lwOpenWord(raw,context,focusEl){
+  var info=lwResolve(raw);if(!info)return;
+  if(context)lwContext=context;
+  if(focusEl)lwLastFocus=focusEl;
+  var back=lwEnsureModal();
+  var token=++lwOpenToken;
+  var usage="";
+  try{
+    if(typeof window.__usageHtml==="function"){
+      usage=window.__usageHtml(
+        {en:info.base||info.key,key:info.base||info.key,zh:info.zh,pos:info.pos,ex:info.ex},
+        {ex:info.ex||lwContext.line||""})||"";
+    }
+  }catch(e){usage="";}
+  var splitHtml=info.parts.map(function(p,i){
+    return (i?'<span class="lw-plus" aria-hidden="true">+</span>':"")
+      +'<span class="lw-syl"><b class="en">'+lwEsc(p)+'</b><small>'+lwEsc(info.homos[i]||"")+'</small></span>';
+  }).join("");
+  var lineBlock="";
+  if(lwContext.line&&lwContext.line.trim()
+     &&lwContext.line.trim().toLowerCase()!==(info.ex||"").trim().toLowerCase())
+    lineBlock=lwSentHtml("這句歌詞",lwContext.line.trim(),lwContext.lineZh||"");
+  var exBlock=info.ex?lwSentHtml("例句",info.ex,info.exZh):"";
+  if(!lineBlock&&!exBlock&&lwContext.line)
+    lineBlock=lwSentHtml("這句歌詞",lwContext.line.trim(),lwContext.lineZh||"");
+  document.getElementById("lyricWordBody").innerHTML=
+    '<button type="button" class="lw-close" data-lw-close aria-label="關閉，回到歌詞">✕</button>'
+    +'<div class="lw-kicker">單字介紹</div>'
+    +'<div class="lw-word"><h2 class="en" id="lyricWordTitle">'+lwEsc(info.display)+'</h2>'
+    +'<button type="button" class="lw-say" data-lw-say="'+lwEsc(info.display)+'" '
+    +'aria-label="聽發音：'+lwEsc(info.display)+'">▶ 聽單字</button></div>'
+    +'<div class="lw-meta"><span class="lw-chip pos">'+lwEsc(info.pos)+'</span>'
+    +'<span class="lw-chip en">'+lwEsc(info.ipa)+'</span></div>'
+    +'<div class="lw-zh" data-lw-zh>'+lwEsc(info.zh||"中文查詢中…")+'</div>'
+    +(info.note?'<div class="lw-note">'+lwEsc(info.note)+'</div>':"")
+    +'<div class="lw-label">諧音唸法</div><div class="lw-split">'+splitHtml+'</div>'
+    +'<div class="lw-homo-line">唸「'+lwEsc(info.homo)+'」</div>'
+    +lineBlock+exBlock
+    +(usage?usage:"")
+    +'<button type="button" class="lw-back-btn" data-lw-close>回到歌詞</button>';
+  back.hidden=false;
+  document.body.style.overflow="hidden";
+  var card=back.querySelector(".lyric-word-card");if(card)card.scrollTop=0;
+  try{if(typeof speakText==="function")speakText(info.display.replace(/-/g," "),0.72);}catch(e){}
+  var closeBtn=back.querySelector(".lw-close");if(closeBtn)closeBtn.focus();
+  if(!info.zh){
+    var done=function(zh){
+      if(token!==lwOpenToken)return;
+      var el=back.querySelector("[data-lw-zh]");
+      if(zh){
+        info.zh=zh;
+        if(el)el.textContent=zh;
+        try{
+          if(typeof S!=="undefined"){
+            if(!S.lyricWordZh)S.lyricWordZh={};
+            S.lyricWordZh[info.key]=zh;
+            if(typeof save==="function")save();
+          }
+        }catch(e){}
+      }else if(el){
+        el.textContent="先看下面整句中文，這個字多半是專有名詞或口語字。";
+      }
+    };
+    try{
+      if(typeof translateLineApi==="function")
+        translateLineApi(info.display).then(done).catch(function(){done("");});
+      else done("");
+    }catch(e){done("");}
+  }
+}
+function lwCloseWord(){
+  if(!lwBack||lwBack.hidden)return;
+  lwBack.hidden=true;lwOpenToken++;
+  document.body.style.overflow="";
+  try{if(typeof stopPronunciation==="function")stopPronunciation();}catch(e){}
+  if(lwLastFocus&&document.contains(lwLastFocus))lwLastFocus.focus();
+}
+function lwCleanLineText(el){
+  if(!el)return "";
+  var clone=el.cloneNode(true);
+  clone.querySelectorAll(".lyric-homo").forEach(function(x){x.remove();});
+  return clone.textContent.replace(/\s+/g," ").trim();
+}
+function lwContextFrom(btn){
+  var row=btn.closest(".lyric-line");
+  if(row){
+    var enEl=row.querySelector(".line-text .en");
+    var zhEl=row.querySelector(".lyric-zh");
+    return {line:lwCleanLineText(enEl),lineZh:zhEl?zhEl.textContent.trim():""};
+  }
+  var hook=btn.closest(".sx-hook");
+  if(hook){
+    var hEn=hook.querySelector(".sx-hook-en"),hZh=hook.querySelector(".sx-hook-zh");
+    return {line:lwCleanLineText(hEn),lineZh:hZh?hZh.textContent.trim():""};
+  }
+  var sxRow=btn.closest(".sx-row");
+  if(sxRow){
+    var exEn=sxRow.querySelector(".sx-ex .en");
+    if(exEn&&btn.closest(".sx-ex"))return {line:exEn.textContent.trim(),lineZh:""};
+    var mainEn=sxRow.querySelector(".sx-main .sx-en");
+    var mainZh=sxRow.querySelector(".sx-main .sx-zh");
+    if(mainEn)return {line:mainEn.textContent.trim(),lineZh:mainZh?mainZh.textContent.trim():""};
+  }
+  return {line:"",lineZh:""};
+}
+document.addEventListener("click",function(e){
+  var tog=e.target.closest(".lyric-homo-toggle");
+  if(tog){
+    e.preventDefault();e.stopPropagation();
+    lwSetHomo(!lwHomoOn());
+    return;
+  }
+  if(lwBack&&!lwBack.hidden&&e.target.closest("#lyricWordBack")){
+    if(e.target===lwBack||e.target.closest("[data-lw-close]")){
+      e.preventDefault();e.stopPropagation();lwCloseWord();return;
+    }
+    var say=e.target.closest("[data-lw-say]");
+    if(say){
+      e.preventDefault();e.stopPropagation();
+      try{
+        if(typeof speakText==="function")
+          speakText(say.dataset.lwSay,say.dataset.lwRate?parseFloat(say.dataset.lwRate):0.82);
+      }catch(err){}
+      return;
+    }
+    var chip=e.target.closest(".usage-chip[data-syn-word],.usage-chip[data-related-key]");
+    if(chip){
+      e.preventDefault();e.stopPropagation();
+      lwOpenWord(chip.dataset.synWord||chip.dataset.relatedKey,null,chip);
+      return;
+    }
+    var chipSay=e.target.closest(".usage-chip[data-say-text]");
+    if(chipSay){
+      e.preventDefault();e.stopPropagation();
+      try{if(typeof speakText==="function")speakText(chipSay.dataset.sayText,0.82);}catch(err){}
+      return;
+    }
+    var inner=e.target.closest("[data-tap-word]");
+    if(inner){
+      e.preventDefault();e.stopPropagation();
+      lwOpenWord(inner.dataset.tapWord,null,inner);
+      return;
+    }
+    return;
+  }
+  var tw=e.target.closest("#view-songs [data-tap-word]");
+  if(tw){
+    e.preventDefault();e.stopPropagation();
+    lwOpenWord(tw.dataset.tapWord,lwContextFrom(tw),tw);
+  }
+},true);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape")lwCloseWord();
+});
+function lwInit(){
+  lwEnsureModal();
+  lwDecorate();
+  var view=document.getElementById("view-songs");
+  if(view&&typeof MutationObserver!=="undefined"){
+    var timer=null;
+    var obs=new MutationObserver(function(){
+      if(lwDecorating)return;
+      clearTimeout(timer);
+      timer=setTimeout(lwDecorate,60);
+    });
+    obs.observe(view,{childList:true,subtree:true});
+  }
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",lwInit);
+else lwInit();
 })();
