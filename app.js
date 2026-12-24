@@ -633,7 +633,7 @@ function speakText(text,rate,onEnd){
   }catch(e){toast("這個瀏覽器無法播放發音");finish();}
 }
 if("speechSynthesis" in window)speechSynthesis.getVoices();
-/* 歌詞句子慢速：0.3 倍逐字唸，字與字之間停久一點（其他慢速維持 0.55 整句） */
+/* 歌詞句子慢速：0.45 倍逐字唸，字與字之間停 300ms（其他慢速維持 0.55 整句） */
 function speakLyricSlow(text){
   const words=String(text||"").split(/\s+/)
     .map(w=>w.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g,"")).filter(Boolean);
@@ -649,11 +649,11 @@ function speakLyricSlow(text){
       if(token!==lyricSlowToken||i>=words.length)return;
       const word=words[i++];
       const u=new SpeechSynthesisUtterance(word);
-      u.lang="en-US";u.rate=0.3;
+      u.lang="en-US";u.rate=0.45;
       if(v)u.voice=v;
       let advanced=false;
       const advance=()=>{if(advanced)return;advanced=true;
-        if(token===lyricSlowToken)setTimeout(next,700);};
+        if(token===lyricSlowToken)setTimeout(next,300);};
       u.onend=advance;u.onerror=advance;
       speechSynthesis.speak(u);
       setTimeout(advance,Math.max(2200,word.length*460));
@@ -692,7 +692,7 @@ function sentenceBtn(text,label,small,rate,wordByWord){
 /* 整句＋慢速一組按鈕 */
 function sentenceBtns(text,label,small,lyricSlow){
   return '<span class="ex-btns">'+sentenceBtn(text,label,small)
-    +(lyricSlow?sentenceBtn(text,"慢速",small,0.3,true)
+    +(lyricSlow?sentenceBtn(text,"慢速",small,0.45,true)
                :sentenceBtn(text,"慢速",small,0.55))+"</span>";
 }
 function wordSentenceBtn(w,label,small){
