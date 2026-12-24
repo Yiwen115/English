@@ -6103,3 +6103,25 @@ html[data-theme="dark"] .gram-card{box-shadow:none}
 @media (prefers-reduced-motion:reduce){
   .lyric-homo-toggle .lt-track,.lyric-homo-toggle .lt-knob{transition:none}
 }
+
+
+/* 拆音節可單點 */
+button.lib-syl,button.bk-syl,button.lw-syl{font:inherit;color:inherit;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;min-height:48px}
+button.lib-syl:active,button.bk-syl:active,button.lw-syl:active,.nh-syl-btn:active{transform:scale(.97)}
+.syl-all-btn{align-self:center;min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--border,#dbe4f0);background:var(--pink-soft,#ffe0ec);
+  color:var(--teal-dark,#b03a63);font-weight:900;font-size:14px;font-family:inherit;
+  -webkit-tap-highlight-color:transparent}
+.syl-playing{outline:3px solid #ff7aa8!important;outline-offset:1px}
+button.lib-syl:focus-visible,button.bk-syl:focus-visible,button.lw-syl:focus-visible,
+.syl-all-btn:focus-visible,.nh-syl-btn:focus-visible{outline:3px solid #ff7aa8;outline-offset:2px}
+.nh-syl-btn{display:inline-flex;flex-direction:column;align-items:center;gap:0;cursor:pointer;
+  background:var(--surface2,#f2f8ff);border:1px solid var(--border,#dbe4f0);border-radius:12px;
+  padding:6px 12px;min-height:48px;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.nh-syl-btn b{font-size:16px;line-height:1.3}
+.nh-syl-btn i{font-style:normal;font-size:13.5px;font-weight:800;color:var(--coral,#d94f7a);line-height:1.35}
+.native-homo .plus{align-self:center;font-weight:900;color:var(--muted,#5b6b82)}
+@media (prefers-reduced-motion:reduce){
+  button.lib-syl:active,button.bk-syl:active,button.lw-syl:active,.nh-syl-btn:active{transform:none}
+}

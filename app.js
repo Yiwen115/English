@@ -8107,31 +8107,124 @@ function libSplitInfo(w){
   w._splitInfo=info;
   return info;
 }
+
+/* ---- 拆音節可單點：點一塊唸該音節；連唸逐塊慢唸＋亮起，最後唸整字 ---- */
+const SYL_IPA_SAY={"θ":"th","ð":"th","ʃ":"sh","ʒ":"zh","tʃ":"ch","dʒ":"j","ŋ":"ng","j":"y",
+ "iː":"ee","ɪ":"i","i":"ee","e":"e","æ":"a","ə":"uh","ʌ":"uh","ɑː":"ah","ɑ":"ah","ɒ":"o",
+ "ɔː":"aw","ɔ":"aw","ʊ":"oo","uː":"oo","u":"oo","ɜː":"er","ɜ":"er","ɚ":"er","eɪ":"ay",
+ "aɪ":"y","ɔɪ":"oy","aʊ":"ow","əʊ":"oh","ɪə":"eer","eə":"air","ʊə":"oor","a":"a","o":"oh"};
+function sylRespell(ph){
+  const hasV=ph.some(x=>LIB_VOWELS.has(x));
+  let out="";
+  ph.forEach((x,i)=>{
+    if(!hasV&&i===ph.length-1)out+="uh";
+    if((x==="ɪ"||x==="i")&&i===ph.length-1){out+="ee";return;}
+    if(x==="aɪ"&&i<ph.length-1){out+="y";return;}
+    out+=SYL_IPA_SAY[x]!==undefined?SYL_IPA_SAY[x]:x;
+  });
+  /* aɪ＋子音：lyte / nyse 這種拼法 TTS 才唸對 */
+  const ai=ph.indexOf("aɪ");
+  if(ai>=0&&ai<ph.length-1&&!/e$/.test(out))out+="e";
+  return out.replace(/[^a-z]/gi,"")||"uh";
+}
+function sylSayText(part,homo,ipa,idx,count){
+  if(homo&&/^[a-z]+$/i.test(homo))return homo.toLowerCase();
+  try{
+    const syls=libSyllabifyIpa(ipa||"").syls;
+    if(syls.length===count&&syls[idx])return sylRespell(syls[idx]);
+  }catch(e){}
+  let t=String(part||"").toLowerCase().replace(/[^a-z']/g,"");
+  if(!t)return String(part||"");
+  if(count===1)return t;
+  t=t.replace(/tions?$/,"shun").replace(/sions?$/,"zhun")
+     .replace(/cious$/,"shus").replace(/tious$/,"shus")
+     .replace(/ture$/,"cher").replace(/sure$/,"zher")
+     .replace(/ough$/,"uff").replace(/augh$/,"aw").replace(/eigh$/,"ay")
+     .replace(/igh$/,"y").replace(/ph/g,"f").replace(/qu/g,"kw")
+     .replace(/x/g,"ks").replace(/y$/,"ee").replace(/e$/,"");
+  return t||String(part||"");
+}
+let sylPlayToken=0;
+function sylUtter(text,rate,token,done){
+  let advanced=false;
+  const advance=()=>{if(advanced)return;advanced=true;if(token===sylPlayToken&&done)done();};
+  try{
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang="en-US";u.rate=rate;
+    const voices=speechSynthesis.getVoices();
+    const v=voices.find(x=>x.lang==="en-US")||voices.find(x=>x.lang&&x.lang.indexOf("en")===0);
+    if(v)u.voice=v;
+    u.onend=advance;u.onerror=advance;
+    speechSynthesis.speak(u);
+    setTimeout(advance,Math.max(1600,text.length*520));
+  }catch(e){advance();}
+}
+function speakSylOne(say,el){
+  if(!say)return;
+  const token=++sylPlayToken;
+  try{speechSynthesis.cancel();}catch(e){}
+  document.querySelectorAll(".syl-playing").forEach(x=>x.classList.remove("syl-playing"));
+  if(el)el.classList.add("syl-playing");
+  sylUtter(say,0.55,token,()=>{if(el)el.classList.remove("syl-playing");});
+}
+function speakSylSeq(says,whole,els){
+  says=(says||[]).filter(Boolean);
+  if(!says.length)return;
+  const token=++sylPlayToken;
+  try{speechSynthesis.cancel();}catch(e){}
+  document.querySelectorAll(".syl-playing").forEach(x=>x.classList.remove("syl-playing"));
+  let i=0;
+  const next=()=>{
+    if(token!==sylPlayToken)return;
+    document.querySelectorAll(".syl-playing").forEach(x=>x.classList.remove("syl-playing"));
+    if(i>=says.length){
+      if(whole)setTimeout(()=>{if(token===sylPlayToken)sylUtter(whole,0.8,token,null);},320);
+      return;
+    }
+    const el=els&&els[i];
+    if(el)el.classList.add("syl-playing");
+    sylUtter(says[i++],0.55,token,()=>setTimeout(next,240));
+  };
+  next();
+}
+document.addEventListener("click",e=>{
+  const one=e.target.closest&&e.target.closest("[data-syl-say]");
+  if(one){
+    e.preventDefault();e.stopPropagation();
+    speakSylOne(one.dataset.sylSay,one);
+    return;
+  }
+  const all=e.target.closest&&e.target.closest("[data-syl-all]");
+  if(all){
+    e.preventDefault();e.stopPropagation();
+    const box=all.closest(".lib-split,.bk-split,.lw-split,.native-homo,.td-detail");
+    const els=box?Array.from(box.querySelectorAll("[data-syl-say]")):[];
+    speakSylSeq(all.dataset.sylAll.split("|"),all.dataset.sylWhole||"",els);
+  }
+},true);
+function sylAllBtnHtml(says,whole){
+  if(!says||says.length<2)return "";
+  return '<button type="button" class="syl-all-btn" data-syl-all="'+esc(says.join("|"))
+    +'" data-syl-whole="'+esc(whole||"")+'" aria-label="逐音節慢速連唸 '+esc(whole||"")
+    +'" title="逐音節慢慢唸，再唸整字">▶ 連唸</button>';
+}
 function libSplitHtml(w){
   const info=libSplitInfo(w);
-  return '<div class="lib-split" aria-label="'+(IMM?"Syllables ":"拆音節 ")+esc(info.splitText)+(IMM?"":"，諧音 "+esc(info.homos.join("－")))+'">'
-    +info.parts.map((p,i)=>(i?'<span class="plus">+</span>':"")
-      +'<span class="lib-syl'+(i===info.stress&&info.parts.length>1?" stress":"")+'">'
-      +'<span class="s-en en">'+esc(p)+'</span><span class="s-homo">'+esc(info.homos[i]||"·")+'</span></span>').join("")
+  const ipa=w.libRawIpa||w.ipa||"";
+  const says=info.parts.map((p,i)=>sylSayText(p,info.homos[i],ipa,i,info.parts.length));
+  return '<div class="lib-split">'
+    +info.parts.map((p,i)=>(i?'<span class="plus" aria-hidden="true">+</span>':"")
+      +'<button type="button" class="lib-syl'+(i===info.stress&&info.parts.length>1?" stress":"")
+      +'" data-syl-say="'+esc(says[i])+'" aria-label="聽音節 '+esc(p)+'，諧音 '+esc(info.homos[i]||"")
+      +'" title="點一下聽這個音節">'
+      +'<span class="s-en en">'+esc(p)+'</span><span class="s-homo">'+esc(info.homos[i]||"·")+'</span></button>').join("")
+    +sylAllBtnHtml(says,w.en)
     +'</div>';
 }
 function libSpeakSyllables(w){
   const info=libSplitInfo(w);
-  try{
-    speechSynthesis.cancel();
-    info.parts.forEach(p=>{
-      const u=new SpeechSynthesisUtterance(p);
-      u.lang="en-US";u.rate=0.55;
-      const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.indexOf("en")===0);
-      if(v)u.voice=v;
-      speechSynthesis.speak(u);
-    });
-    const whole=new SpeechSynthesisUtterance(w.en);
-    whole.lang="en-US";whole.rate=0.8;
-    const v2=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.indexOf("en")===0);
-    if(v2)whole.voice=v2;
-    speechSynthesis.speak(whole);
-  }catch(e){toast("這個瀏覽器無法播放發音");}
+  const ipa=w.libRawIpa||w.ipa||"";
+  speakSylSeq(info.parts.map((p,i)=>sylSayText(p,info.homos[i],ipa,i,info.parts.length)),w.en,null);
 }
 function libPlayWord(w){
   if(wordByKey[w.key])playWord(wordByKey[w.key]);
@@ -12474,8 +12567,16 @@ function nativeHomoLineHtml(token){
   if(!nativeHomoOn())return "";
   const info=nativeHomoInfo(token);
   if(!info||!info.homoText)return "";
-  return '<div class="native-homo"><span class="nh-split en">'+esc(info.splitText)+'</span>'
-    +'<span class="homo-arrow">→</span><span class="nh-sound">'+esc(info.homoText)+'</span></div>';
+  const ipa=(info.word&&info.word.ipa)||"";
+  const says=info.parts.map((p,i)=>(typeof sylSayText==="function")
+    ?sylSayText(p,info.homos[i],ipa,i,info.parts.length):p);
+  return '<div class="native-homo">'
+    +info.parts.map((p,i)=>(i?'<span class="plus" aria-hidden="true">+</span>':"")
+      +'<button type="button" class="nh-syl-btn" data-syl-say="'+esc(says[i])
+      +'" aria-label="聽音節 '+esc(p)+'，諧音 '+esc(info.homos[i]||"")+'" title="點一下聽這個音節">'
+      +'<b class="en">'+esc(p)+'</b><i>'+esc(info.homos[i]||"")+'</i></button>').join("")
+    +((typeof sylAllBtnHtml==="function")?sylAllBtnHtml(says,info.en):"")
+    +'</div>';
 }
 function nativePunHtml(token,zh){
   if(!nativeHomoOn())return "";
@@ -14848,9 +14949,16 @@ function renderDay(root){
         html+='<div class="td-detail">'
           +(w.ipa?'<p class="ipa en">'+esc(w.ipa)+'</p>':"")
           +'<div class="lib-split" style="margin-top:10px">'+w.split.split("-").map(function(p,j){
-              return (j?'<span class="plus">+</span>':"")+'<span class="lib-syl"><span class="s-en en">'+esc(p)
-                +'</span><span class="s-homo">'+esc((w.homo.split(/[－-]/)[j])||"·")+'</span></span>';
-            }).join("")+'</div>'
+              var hp=w.homo.split(/[－-]/)[j]||"";
+              var say=(typeof sylSayText==="function")?sylSayText(p,hp,w.ipa||"",j,w.split.split("-").length):p;
+              return (j?'<span class="plus" aria-hidden="true">+</span>':"")
+                +'<button type="button" class="lib-syl" data-syl-say="'+esc(say)
+                +'" aria-label="聽音節 '+esc(p)+'，諧音 '+esc(hp)+'" title="點一下聽這個音節">'
+                +'<span class="s-en en">'+esc(p)+'</span><span class="s-homo">'+esc(hp||"·")+'</span></button>';
+            }).join("")
+            +((typeof sylAllBtnHtml==="function")?sylAllBtnHtml(w.split.split("-").map(function(p,j){
+                return sylSayText(p,w.homo.split(/[－-]/)[j]||"",w.ipa||"",j,w.split.split("-").length);}),w.en):"")
+            +'</div>'
           +(w.pun?'<p class="native-pun">'+punDisplayHtml(w.en,w.pun)+'</p>':"")
           +(w.ex?'<div class="lib-ex"><span class="en">'+tapWords(w.ex)+'</span>'
               +(w.exZh?'<div class="ex-zh">'+esc(w.exZh)+'</div>':"")+'</div>'
@@ -15297,9 +15405,15 @@ function bkRender(){
     +'<div class="bk-meta">'+(w.ipa?'<span class="bk-ipa">'+esc(w.ipa)+'</span>':"")
     +(w.pos?'<span class="bk-dot">·</span><span class="bk-pos-txt">'+esc(w.pos)+'</span>':"")+'</div>'
     +'<div class="bk-split">'+splitParts.map(function(part,j){
-        return '<span class="bk-syl"><span class="s-en">'+esc(part)+'</span>'
-          +'<span class="s-homo">'+esc(homoParts[j]||"·")+'</span></span>';
-      }).join("")+'</div>'
+        var say=(typeof sylSayText==="function")?sylSayText(part,homoParts[j],w.ipa||"",j,splitParts.length):part;
+        return '<button type="button" class="bk-syl" data-syl-say="'+esc(say)
+          +'" aria-label="聽音節 '+esc(part)+'，諧音 '+esc(homoParts[j]||"")+'" title="點一下聽這個音節">'
+          +'<span class="s-en">'+esc(part)+'</span>'
+          +'<span class="s-homo">'+esc(homoParts[j]||"·")+'</span></button>';
+      }).join("")
+      +((typeof sylAllBtnHtml==="function")?sylAllBtnHtml(splitParts.map(function(part,j){
+          return sylSayText(part,homoParts[j],w.ipa||"",j,splitParts.length);}),w.en):"")
+      +'</div>'
     +(w.pun?'<p class="bk-pun">'+punDisplayHtml(w.en,w.pun)+'</p>':"")
     +'<div class="bk-confirm">確認意思：<b>'+esc(w.zh)+'</b>'
     +(sent.exZh?'<span class="bk-confirm-sent">'+esc(sent.exZh)+'</span>':"")+'</div>'
@@ -19187,10 +19301,21 @@ function lwOpenWord(raw,context,focusEl){
         {ex:info.ex||lwContext.line||""})||"";
     }
   }catch(e){usage="";}
+  var sylSays=info.parts.map(function(p,i){
+    return (typeof sylSayText==="function")
+      ?sylSayText(p,info.homos[i],info.ipa||"",i,info.parts.length):p;
+  });
   var splitHtml=info.parts.map(function(p,i){
     return (i?'<span class="lw-plus" aria-hidden="true">+</span>':"")
-      +'<span class="lw-syl"><b class="en">'+lwEsc(p)+'</b><small>'+lwEsc(info.homos[i]||"")+'</small></span>';
-  }).join("");
+      +'<button type="button" class="lw-syl" data-syl-say="'+lwEsc(sylSays[i])
+      +'" aria-label="聽音節 '+lwEsc(p)+'，諧音 '+lwEsc(info.homos[i]||"")+'" title="點一下聽這個音節">'
+      +'<b class="en">'+lwEsc(p)+'</b><small>'+lwEsc(info.homos[i]||"")+'</small></button>';
+  }).join("")
+    +(sylSays.length>1
+      ?'<button type="button" class="syl-all-btn" data-syl-all="'+lwEsc(sylSays.join("|"))
+        +'" data-syl-whole="'+lwEsc(info.display)+'" aria-label="逐音節慢速連唸 '+lwEsc(info.display)
+        +'" title="逐音節慢慢唸，再唸整字">▶ 連唸</button>'
+      :"");
   var lineBlock="";
   if(lwContext.line&&lwContext.line.trim()
      &&lwContext.line.trim().toLowerCase()!==(info.ex||"").trim().toLowerCase())
@@ -19208,7 +19333,7 @@ function lwOpenWord(raw,context,focusEl){
     +'<span class="lw-chip en">'+lwEsc(info.ipa)+'</span></div>'
     +'<div class="lw-zh" data-lw-zh>'+lwEsc(info.zh||"中文查詢中…")+'</div>'
     +(info.note?'<div class="lw-note">'+lwEsc(info.note)+'</div>':"")
-    +'<div class="lw-label">諧音唸法</div><div class="lw-split">'+splitHtml+'</div>'
+    +'<div class="lw-label">諧音唸法 · 點一塊聽那個音節</div><div class="lw-split">'+splitHtml+'</div>'
     +'<div class="lw-homo-line">唸「'+lwEsc(info.homo)+'」</div>'
     +lineBlock+exBlock
     +(usage?usage:"")
