@@ -277,7 +277,7 @@ Object.assign(RAW,{
 
 const WORDS=[];
 THEMES.forEach(t=>{RAW[t.id].forEach(r=>{
-  WORDS.push({en:r[0],zh:r[1],pos:r[2],ipa:r[3],homo:r[4],mnemo:r[5],ex:r[6],exZh:r[7],
+  WORDS.push({en:r[0],zh:r[1],pos:r[2],ipa:r[3],homo:homoTailFix(r[0],r[4]),mnemo:r[5],ex:r[6],exZh:r[7],
     theme:t.id,track:t.track,no:WORDS.length+1,key:r[0].toLowerCase()});
 });});
 const wordByKey={}; WORDS.forEach(w=>wordByKey[w.key]=w);
@@ -722,8 +722,7 @@ function quizWordByKey(k){
   if(!w)return null;
   if(w._quizWord)return w._quizWord;
   const ex=(typeof libExample==="function")?libExample(w):{ex:w.ex||"",exZh:w.exZh||""};
-  let homo=w.homo||"";
-  if(!homo&&typeof libSplitInfo==="function"){try{homo=libSplitInfo(w).joined||"";}catch(e){}}
+  let homo=(typeof homoSplitText==="function")?homoSplitText(w):(w.homo||"");
   let mnemo=w.mnemo||"";
   if(!mnemo&&typeof libMnemo==="function"){try{mnemo=libMnemo(w)||"";}catch(e){}}
   const pos=(typeof libPosLabel==="function")?(libPosLabel(w.pos)||w.pos||""):(w.pos||"");
@@ -863,7 +862,7 @@ function renderHome(){
     +'<button class="audio-btn" data-audio="'+w.key+'" aria-label="播放 '+esc(w.en)+' 發音">▶</button>'
     +'<div class="small muted"><span class="master-dot l'+levelOf(w)+'"></span>'+(w.track==="toeic"?"★ 多益":"▲ 進階基礎")+" · "+esc(themeById[w.theme]?themeById[w.theme].name:"全民英檢")+"</div>"
     +'<div class="w en">'+esc(w.en)+'</div>'
-    +'<div class="homo">→ '+esc(w.homo)+'</div>'
+    +'<div class="homo">→ '+esc(homoSplitText(w))+'</div>'
     +'<div class="zh">'+esc(w.zh)+'</div>'
     
     +'<div class="ex"><span class="en">'+tapWords(w.ex)+'</span><div class="ex-zh">'+esc(w.exZh)+'</div>'
@@ -1180,7 +1179,7 @@ function makeWordQuestion(w,type){
     q.kind="看情境句，選正確單字";q.main="";q.sub="先想畫面，再選字";q.audio=false;
     q.mainHtml='<div class="q-scene-sent">'+blanked+'</div>';
     q.options=shuffle([w].concat(others)).map(x=>({label:x.en,correct:x.key===w.key,en:true}));}
-  else if(type==="en2zh"){q.kind="這個英文是什麼意思？";q.main=w.en;q.sub=w.ipa+" · 諧音："+w.homo;q.audio=false;
+  else if(type==="en2zh"){q.kind="這個英文是什麼意思？";q.main=w.en;q.sub=w.ipa+" · 諧音："+homoSplitText(w);q.audio=false;
     q.options=shuffle([w].concat(others)).map(x=>({label:x.zh,correct:x.key===w.key}));}
   else if(type==="zh2en"){q.kind="這個中文的英文是？";q.main=w.zh;q.sub=w.pos;q.audio=false;
     q.options=shuffle([w].concat(others)).map(x=>({label:x.en,correct:x.key===w.key,en:true}));}
@@ -1307,7 +1306,7 @@ function explainHtml(q){
   }
   const ri=ROOT_BY_WORD[w.key];
   return '<div><b class="en" style="font-size:20px">'+esc(w.en)+'</b> '+esc(w.ipa)
-    +' · <b>'+esc(w.zh)+'</b>（'+esc(w.pos)+'）· 諧音：'+esc(w.homo)
+    +' · <b>'+esc(w.zh)+'</b>（'+esc(w.pos)+'）· 諧音：'+esc(homoSplitText(w))
     +(ri?'<div style="margin-top:4px">詞根拆解：<b class="en">'+esc(ri.word.split)+'</b>（'+esc(ri.word.splitZh)+'）</div>':"")
     +' <button class="audio-btn" data-fb-audio="'+w.key+'" aria-label="播放發音" style="width:38px;height:38px;font-size:15px;min-height:38px;vertical-align:middle">▶</button></div>'
     +'<div style="margin-top:4px">◆ '+esc(w.mnemo)+'</div>'
@@ -2200,7 +2199,7 @@ $("lessonPick").addEventListener("click",e=>{
   microIdx=parseInt(b.dataset.micro);slideIdx=0;stopSlides();renderLessonPick();renderSlide();});
 $("playBtn").addEventListener("click",()=>{playing?stopSlides():playSlides();});
 $("slideAudio").addEventListener("click",()=>playSlideAudio());
-$("slideAudioSlow").addEventListener("click",()=>playSlideAudio(0.65));
+$("slideAudioSlow").addEventListener("click",()=>playSlideAudio(0.55));
 $("slidePrev").addEventListener("click",()=>{stopSlides();if(slideIdx>0)slideIdx--;renderSlide();});
 $("slideNext").addEventListener("click",()=>{stopSlides();
   if(slideIdx<MICRO[microIdx].slides.length-1)slideIdx++;renderSlide();});
@@ -2238,7 +2237,7 @@ function renderMistakes(){
       return '<div class="card mistake">'
         +'<button class="audio-btn" data-m-audio="'+k+'" aria-label="播放 '+esc(w.en)+' 發音">▶</button>'
         +'<div class="info"><span class="w en">'+esc(w.en)+'</span> <span class="muted">'+esc(w.ipa)+'</span>'
-        +' <b>'+esc(w.zh)+'</b> <span class="chip">諧音：'+esc(w.homo)+'</span>'
+        +' <b>'+esc(w.zh)+'</b> <span class="chip">諧音：'+esc(homoSplitText(w))+'</span>'
         +'<div class="small muted">錯了 '+m.count+' 次 · 最近 '+esc(m.last)+' · 來自'+esc(MODE_NAMES[m.mode]||"練習")
         +' · '+esc(themeById[w.theme].name)+'</div>'
         +'<div class="small">◆ '+esc(w.mnemo)+'</div>'
@@ -2264,7 +2263,7 @@ $("copyMistakes").addEventListener("click",async()=>{
   if(!keys.length){toast(IMM?"Mistake list is empty":"錯題本是空的");return;}
   const text=keys.map(k=>{const w=quizWordByKey(k);if(!w)return "";
     return IMM?w.en+" "+w.ipa+" — "+shortDef(w,60)+" (missed "+S.mistakes[k].count+"x)"
-      :w.en+" "+w.ipa+" — "+w.zh+"（諧音："+w.homo+"）錯 "+S.mistakes[k].count+" 次";}).join("\n");
+      :w.en+" "+w.ipa+" — "+w.zh+"（諧音："+homoSplitText(w)+"）錯 "+S.mistakes[k].count+" 次";}).join("\n");
   try{await navigator.clipboard.writeText((IMM?"My mistake words":"我的英文錯題清單")+"\n"+text);
     toast(IMM?"Mistake list copied":"已複製錯題清單");}
   catch(e){toast(IMM?"Copy failed":"複製失敗，請手動抄下清單");}
@@ -2518,7 +2517,7 @@ function renderLesson(){
       +'<div class="card stage">'
       +'<div class="stage-head"><span class="n">2</span><h3>Listen to 3 sentences</h3>'
       +'<span class="seg" style="margin-left:auto" role="group" aria-label="Speed">'
-      +'<button data-rate-play="0.65" aria-pressed="'+String(listenRate===0.65)+'">Slow</button>'
+      +'<button data-rate-play="0.55" aria-pressed="'+String(listenRate===0.55)+'">Slow</button>'
       +'<button data-rate-play="1" aria-pressed="'+String(listenRate===1)+'">▶ Normal</button></span></div>'
       +'<p class="small muted" style="margin:0">No text first: listen and picture it. Listen twice, then tap “Show the text”.</p>'
       +'<div class="sentence-list">'+l.sentences.map((s,j)=>
@@ -2561,7 +2560,7 @@ function renderLesson(){
       '<div class="preteach"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">'
       +'<div class="w en">'+esc(w[0])+'</div>'
       +'<button class="audio-btn" data-listen-word="'+esc(w[0])+'" aria-label="播放 '+esc(w[0])+' 發音" style="width:40px;height:40px;font-size:16px;min-height:40px">▶</button></div>'
-      +'<div class="homo">→ '+esc(w[2])+'</div><div class="zh">'+esc(w[1])+'</div>'
+      +'<div class="homo">→ '+esc(homoSplitText(w[0]))+'</div><div class="zh">'+esc(w[1])+'</div>'
       +'<div class="ex"><span class="en">'+tapWords(w[3])+'</span><br>'+esc(w[4])+'<br>'
       +sentenceBtns(w[3],"聽例句",true)
       +'</div></div>').join("")
@@ -2570,7 +2569,7 @@ function renderLesson(){
     +'<div class="card stage">'
     +'<div class="stage-head"><span class="n">2</span><h3>聽 3 句短句</h3>'
     +'<span class="seg" style="margin-left:auto" role="group" aria-label="播放速度">'
-    +'<button data-rate-play="0.65" aria-pressed="'+String(listenRate===0.65)+'">慢速唸</button>'
+    +'<button data-rate-play="0.55" aria-pressed="'+String(listenRate===0.55)+'">慢速唸</button>'
     +'<button data-rate-play="1" aria-pressed="'+String(listenRate===1)+'">▶ 正常速度</button></span></div>'
     +'<p class="small muted" style="margin:0">先不要看文字：按喇叭聽，試著在心裡翻成中文。聽兩次還不懂，再按「顯示文字」對答案。</p>'
     +'<div class="sentence-list">'+l.sentences.map((s,j)=>
@@ -2618,8 +2617,8 @@ $("lessonArea").addEventListener("click",e=>{
   if(rb){listenRate=parseFloat(rb.dataset.ratePlay);
     document.querySelectorAll("[data-rate-play]").forEach(x=>
       x.setAttribute("aria-pressed",String(x===rb)));
-    toast(IMM?(listenRate===0.65?"Slow speed — tap the speaker again":"Normal speed")
-      :(listenRate===0.65?"已切換：慢速唸，再按喇叭聽一次":"已切換：正常速度"));return;}
+    toast(IMM?(listenRate===0.55?"Slow speed — tap the speaker again":"Normal speed")
+      :(listenRate===0.55?"已切換：慢速唸，再按喇叭聽一次":"已切換：正常速度"));return;}
   const rv=e.target.closest("[data-reveal]");
   if(rv){const body=document.querySelector('[data-sentence-body="'+rv.dataset.reveal+'"]');
     const open=body.hidden;body.hidden=!open;
@@ -2752,7 +2751,7 @@ const SONGS=[
   ["one way ticket","單程票","one way 是單程，ticket 是票。買了 one way ticket 就是不打算回來了。"]],
  sections:[
   ["Verse 1","主歌 1","他年輕時離開去追搖滾夢，叫她不要擔心。先聽過去式：told、booked、met。"],
-  ["Chorus","副歌","告別 baby blue，副歌一直重複。先跟這段就好，跟不上切 0.75 倍循環唱。"],
+  ["Chorus","副歌","告別 baby blue，副歌一直重複。先跟這段就好，跟不上切 0.55 倍循環唱。"],
   ["Verse 2","主歌 2","故事回到故鄉那邊，他整個人變了。聽 miss（想念）和 blame（責怪）。"],
   ["Bridge","橋段","情緒越堆越高，一邊說還在試，一邊說麻木了。聽 try 和 numb 一直重複。"],
   ["Final Chorus","最後副歌","副歌再來一次。這次不要停，整段大聲唱完，你就唱完整首了。"]]},
@@ -3616,7 +3615,7 @@ function playKaraoke(fromIdx,container){
   if(!raw)return;
   const lines=JSON.parse(raw);
   const rateEl=box.querySelector(".karaoke-rate");
-  const rate=parseFloat((rateEl||{}).value||"0.72");
+  const rate=parseFloat((rateEl||{}).value||"0.55");
   const token=++karaokeToken;
   let i=fromIdx||0;
   const step=()=>{
@@ -4015,7 +4014,7 @@ function playReadingAll(){
     const row=document.querySelector('[data-read-row="'+i+'"]');
     if(row){row.classList.add("now");row.scrollIntoView({behavior:"smooth",block:"nearest"});}
     const cur=i;
-    speakLineThen(lines[cur],0.68,()=>{
+    speakLineThen(lines[cur],0.55,()=>{
       if(token!==readingToken)return;
       i=cur+1;setTimeout(step,420);
     });
@@ -7562,7 +7561,7 @@ y:"呀·耶腰優耶一魚也·煙煙音雲羊英英用要優言元···耶呀"
 };
 const LIB_ONSET_DEFAULT={b:"不",p:"普",m:"姆",f:"夫",d:"德",t:"特",n:"恩",l:"勒",g:"格",k:"克",h:"哈",j:"機",q:"七",x:"西",zh:"知",ch:"吃",sh:"是",r:"日",z:"子",c:"次",s:"四",w:"五",y:"一","":"額"};
 const LIB_FINAL_DEFAULT={a:"啊",ai:"愛",ei:"欸",ao:"奧",ou:"歐",e:"額",i:"一",u:"烏",ie:"耶",er:"而",an:"安",en:"恩",in:"因",un:"溫",ang:"昂",eng:"嗯",ing:"林",ong:"翁",iao:"要",iu:"優",ian:"煙",uan:"彎",ui:"威",uai:"歪",ua:"哇"};
-const LIB_CODA_EXTRA={p:"普",b:"布",t:"特",d:"德",k:"克",g:"格",f:"夫",v:"夫",s:"斯",z:"茲","ʃ":"許","tʃ":"取","dʒ":"舉","θ":"斯","ð":"茲"};
+const LIB_CODA_EXTRA={p:"ㄆ",b:"ㄅ",t:"ㄊ",d:"ㄉ",k:"K",g:"ㄍ",f:"ㄈ",v:"ㄈ",s:"ㄙ",z:"Z","ʃ":"ㄒ","ʒ":"ㄖ","tʃ":"ㄑ","dʒ":"ㄐ","θ":"ㄙ","ð":"Z"};
 function libHomoChar(onset,final){
   const row=LIB_HOMO[onset]||LIB_HOMO[""];
   let idx=LIB_FINALS.indexOf(final);
@@ -7576,7 +7575,7 @@ function libHomoChar(onset,final){
 }
 const LIB_VOWELS=new Set(["iː","ɪ","i","e","æ","ə","ʌ","ɑː","ɑ","ɒ","ɔː","ɔ","ʊ","uː","u","ɜː","ɜ","eɪ","aɪ","ɔɪ","aʊ","əʊ","ɪə","eə","ʊə","a","o"]);
 function libPhonemes(ipa){
-  let s=String(ipa||"").replace(/\//g,"").replace(/ˈ/g,"'").replace(/ˌ/g,",").replace(/ә/g,"ə").replace(/ɡ/g,"g").trim();
+  let s=String(ipa||"").replace(/\//g,"").replace(/ˈ/g,"'").replace(/ˌ/g,",").replace(/ә/g,"ə").replace(/ɡ/g,"g").replace(/oʊ/g,"əʊ").trim();
   const ph=[];let stressStart=-1;
   const multi=["eɪ","aɪ","ɔɪ","aʊ","əʊ","ɪə","eə","ʊə","tʃ","dʒ","iː","uː","ɑː","ɔː","ɜː"];
   for(let i=0;i<s.length;){
@@ -7818,7 +7817,89 @@ function libSpellSplitInner(w,target){
   parts.push(w.slice(prev));
   return parts.filter(Boolean);
 }
+
+/* 諧音尾音：子音尾不用硬湊整字，改單一注音／英文字母補在後面
+   例 squat 死貴ㄊ、book 布K、top 塔ㄆ、good 古ㄉ、dog 道ㄍ、bus 巴ㄙ、off 奧ㄈ。
+   part 是該音節的英文拼法，用來確認尾字真的是尾音（data 的特不動、ter 的特不動）。 */
+function homoTailFix(part,homo){
+  homo=String(homo||"");
+  if(!homo)return homo;
+  var p=String(part||"").toLowerCase().replace(/[^a-z]/g,"");
+  if(/ing$/.test(p)&&homo.slice(-1)==="英")return homo.slice(0,-1)+"林";
+  if(/ly$/.test(p)&&homo.slice(-1)==="里")return homo.slice(0,-1)+"利";
+  if(homo.length<2)return homo;
+  var map={"特":"ㄊ","德":"ㄉ","克":"K","格":"ㄍ","普":"ㄆ","布":"ㄅ","夫":"ㄈ","斯":"ㄙ","茲":"Z","許":"ㄒ","取":"ㄑ","舉":"ㄐ"};
+  var last=homo.slice(-1),rep=map[last];
+  if(!rep)return homo;
+  if(p){
+    var ok={"特":/te?$/,"德":/de?$/,"克":/(k|ck|c|ke|que)$/,"格":/ge?$/,"普":/pe?$/,"布":/be?$/,
+      "夫":/(f|fe|ve|ph)$/,"斯":/(s|se|ce|th|x)$/,"茲":/(z|ze|s|se|x)$/,"許":/sh$/,"取":/(ch|tch)$/,"舉":/(ge|dge|j)$/}[last];
+    if(ok&&!ok.test(p))return homo;
+  }
+  return homo.slice(0,-1)+rep;
+}
+/* 沒有音標／查不到的字：用拼字規則估音，再自動拆音節＋諧音，保證每字都有 */
+function homoApproxIpa(word){
+  var w=String(word||"").toLowerCase().replace(/[^a-z]/g,"");
+  if(!w)return "";
+  var rules=[
+    [/tions?/g,"ʃən"],[/sions?/g,"ʒən"],[/cious|tious/g,"ʃəs"],[/ture/g,"tʃər"],
+    [/sure/g,"ʒər"],[/ough/g,"ʌf"],[/augh/g,"ɔː"],[/eigh/g,"eɪ"],[/igh/g,"aɪ"],
+    [/ere$/g,"ɪər"],[/are$/g,"eər"],[/ire$/g,"aɪər"],[/ore$/g,"ɔːr"],[/ure$/g,"ʊər"],
+    [/ch/g,"tʃ"],[/sh/g,"ʃ"],[/th/g,"θ"],[/ph/g,"f"],[/wh/g,"w"],[/ck/g,"k"],
+    [/qu/g,"kw"],[/gh/g,"g"],[/ng/g,"ŋ"],[/nk/g,"ŋk"],
+    [/ee|ea/g,"iː"],[/ai|ay/g,"eɪ"],[/oa/g,"əʊ"],[/ow$/g,"əʊ"],[/ou|ow/g,"aʊ"],
+    [/oi|oy/g,"ɔɪ"],[/au|aw/g,"ɔː"],[/oo/g,"uː"],[/ie$/g,"aɪ"],[/ie/g,"iː"],
+    [/ei|ey/g,"eɪ"],[/ue|ui/g,"uː"],[/eu|ew/g,"juː"],
+    [/er|ir|ur/g,"ɜːr"],[/ar/g,"ɑːr"],[/or/g,"ɔːr"]
+  ];
+  var s=w;
+  rules.forEach(function(r){s=s.replace(r[0],r[1]);});
+  s=s.replace(/a([^aeiou])e$/,"eɪ$1").replace(/i([^aeiou])e$/,"aɪ$1")
+     .replace(/o([^aeiou])e$/,"əʊ$1").replace(/u([^aeiou])e$/,"juː$1")
+     .replace(/([^aeiou])e$/,"$1");
+  s=s.replace(/c(?=[eiy])/g,"s").replace(/g(?=[eiy])/g,"dʒ")
+     .replace(/x/g,"ks").replace(/j/g,"dʒ").replace(/y$/g,"i")
+     .replace(/a/g,"æ").replace(/e/g,"e").replace(/i/g,"ɪ")
+     .replace(/o/g,"ɒ").replace(/u/g,"ʌ").replace(/y/g,"ɪ");
+  s=s.replace(/(.)\1+/g,"$1");
+  return "/"+s+"/";
+}
+function homoAutoSplit(word,ipa){
+  var key=String(word||"").toLowerCase().replace(/[^a-z]/g,"");
+  if(!key)return {parts:[String(word||"")],homos:[""],stress:0};
+  var syl=libSyllabifyIpa(ipa||"");
+  if(!syl.syls.length)syl=libSyllabifyIpa(homoApproxIpa(key));
+  if(!syl.syls.length)return {parts:[key],homos:[key],stress:0};
+  var homos=syl.syls.map(libSylHomo).filter(Boolean);
+  if(!homos.length)homos=[key];
+  var parts=libSpellSplit(key,homos.length);
+  if(parts.length!==homos.length){parts=[key];homos=[homos.join("")];}
+  homos=homos.map(function(h,i){return homoTailFix(parts[i],h);});
+  return {parts:parts,homos:homos,stress:syl.stress||0};
+}
+/* 任一單字的拆音節諧音文字（迪－外ㄙ 型）：有字庫用字庫，沒有自動拆 */
+function homoSplitText(w){
+  try{
+    var obj=(typeof w==="string")?null:w;
+    if(!obj){
+      var k=String(w||"").toLowerCase();
+      obj=(typeof LIB_ALL!=="undefined"&&LIB_ALL[k])
+        ||(typeof wordByKey!=="undefined"&&wordByKey[k])
+        ||{en:k,key:k,ipa:""};
+    }
+    if(typeof libSplitInfo==="function"){
+      var info=libSplitInfo(obj);
+      if(info&&info.homos&&info.homos.join(""))return info.homos.join("－");
+    }
+    if(obj.homo)return homoTailFix(obj.en,obj.homo);
+    return homoAutoSplit(obj.en,obj.ipa||"").homos.join("－");
+  }catch(e){return (w&&w.homo)||"";}
+}
 const LIB_WORD_HOMO={
+ squat:{parts:["squat"],homos:["死貴ㄊ"]},
+ opening:{parts:["o","pen","ing"],homos:["歐","噴","林"]},
+ queue:{parts:["queue"],homos:["邱"]},
  want:{parts:["want"],homos:["汪特"]},
  year:{parts:["year"],homos:["耶爾"]},
  come:{parts:["come"],homos:["康"]},
@@ -7916,10 +7997,23 @@ function libSplitInfo(w){
         homos=Array.from(w.homo);
       }
       info={parts:parts,homos:homos,stress:syl.stress,custom:false};
+    }else if(w.homo&&/[\-－・]/.test(w.homo)){
+      const homos=w.homo.split(/[\-－・]/).map(s=>s.trim()).filter(Boolean);
+      const parts=libSpellSplit(w.en,homos.length);
+      info={parts:parts.length===homos.length?parts:[w.en],
+        homos:parts.length===homos.length?homos:[homos.join("")],stress:0,custom:false};
+    }else if(w.homo&&!/^[a-z]+$/i.test(w.homo)){
+      info={parts:[w.en],homos:[w.homo],stress:0,custom:false};
     }else{
-      info={parts:[w.en],homos:[w.homo||""],stress:0,custom:false};
+      const auto=homoAutoSplit(w.en,w.ipa||"");
+      info={parts:auto.parts,homos:auto.homos,stress:auto.stress,custom:false};
     }
   }
+  /* 尾音改單注音／字母；缺諧音的音節自動拆補齊（使用者自訂的不動，除非空白） */
+  info.homos=info.homos.map((h,i)=>{
+    if(!h||/^[a-z]+$/i.test(h))return homoAutoSplit(info.parts[i]||w.en).homos.join("");
+    return homoTailFix(info.parts[i],h);
+  });
   info.joined=info.homos.join("");
   info.splitText=info.parts.join("-");
   w._splitInfo=info;
@@ -10520,9 +10614,9 @@ document.addEventListener("click",e=>{
   const w=(typeof LIB_ALL!=="undefined"&&LIB_ALL[key])||wordByKey[key]||{en:key,ex:""};
   const hint=b.parentElement?b.parentElement.querySelector(".repeat-hint"):null;
   const ex=(typeof libExample==="function"&&w.key)?libExample(w).ex:(w.ex||"");
-  speakText(w.en,0.62,()=>{
+  speakText(w.en,0.55,()=>{
     setTimeout(()=>{
-      if(ex)speakText(ex,0.62,()=>{
+      if(ex)speakText(ex,0.55,()=>{
         if(hint){hint.hidden=false;setTimeout(()=>{hint.hidden=true;},2600);}
       });
       else if(hint){hint.hidden=false;setTimeout(()=>{hint.hidden=true;},2600);}
@@ -10686,7 +10780,7 @@ const I18N_EXACT={
 "每一字、每一句都能按":"every word and line is tappable",
 "，打開就有完整文章。":" for full articles you can tap through.",
 "先按播放，整首跟著原唱唱一遍。聽不懂沒關係，先抓旋律和副歌。":"Press play and sing along once. Catch the melody and chorus first.",
-"副歌跟不上就切 0.75 倍，再把那一段設成循環，唱順了切回原速。":"Too fast? Use 0.75x and loop the chorus until it feels easy.",
+"副歌跟不上就切 0.55 倍，再把那一段設成循環，唱順了切回原速。":"Too fast? Use 0.55x and loop the chorus until it feels easy.",
 "唱完再認歌裡的關鍵字和片語，最後填空挑戰，答對加分打勾。":"Then learn the key words and finish the fill-in challenge for points.",
 "第一首就是你點的 The Other Side Of Paradise。其他首也都有整首原唱，點了馬上換過去唱。":"Your song is first: The Other Side Of Paradise. Tap any song to switch.",
 "把整首歌詞貼進來，一鍵產出逐句課程：每一句都能點字聽發音、慢速拆解，還會自動抓最常出現的單字出填空題。歌名跟上面精選歌一樣時，會自動附上整首原唱播放器。":"Paste full lyrics to build a line-by-line lesson: tap any word, slow it down, and get fill-in questions from the most common words.",
@@ -11349,7 +11443,7 @@ function renderFloat(){
     :(w.track==="toeic"?"★ 多益必備":"▲ 大學實用基礎")+" · "+themeById[w.theme].name;
   $("floatPic").innerHTML=IMM?pxSceneHtml(w,"med"):"";
   $("floatWord").textContent=w.en;
-  $("floatHomo").textContent=IMM?w.ipa:w.en+" → "+w.homo+"　"+w.ipa;
+  $("floatHomo").textContent=IMM?w.ipa:w.en+" → "+homoSplitText(w)+"　"+w.ipa;
   $("floatZh").textContent=IMM?shortDef(w,70):w.zh;
   $("floatZh").classList.toggle("f-def",IMM);
   $("floatEx").innerHTML=tapWords(w.ex);
@@ -11462,7 +11556,7 @@ function drawPipCanvas(){
       .forEach((ln,i)=>ctx.fillText(ln,W/2,388+i*34));
   }else{
     ctx.fillStyle="#ff5a3c";ctx.font='900 29px "Noto Sans TC",sans-serif';
-    ctx.fillText("諧音："+w.homo,W/2,262);
+    ctx.fillText("諧音："+homoSplitText(w),W/2,262);
     ctx.fillStyle="#45457c";ctx.font='700 24px "Noto Sans TC",sans-serif';
     ctx.fillText(w.ipa+"　"+(w.track==="toeic"?"★ 多益":"▲ 進階基礎"),W/2,300);
     ctx.fillStyle="#1d1d4e";ctx.font='900 56px "Noto Sans TC",sans-serif';
@@ -11502,7 +11596,7 @@ function updateDocPip(){
     :(w.track==="toeic"?"★ 多益必備":"▲ 大學實用基礎")+" · "+themeById[w.theme].name
       +"　"+(floatIdx+1)+" / "+floatList.length);
   set("dpWord",w.en);
-  set("dpHomo",IMM?w.ipa:w.en+" → "+w.homo+"　"+w.ipa);
+  set("dpHomo",IMM?w.ipa:w.en+" → "+homoSplitText(w)+"　"+w.ipa);
   set("dpZh",IMM?shortDef(w,70):w.zh);
   set("dpExZh",IMM?"":w.exZh);
   const dpPic=d.getElementById("dpPic");
@@ -11550,7 +11644,7 @@ async function tryDocPip(){
     d.getElementById("dpWordBtn").addEventListener("click",()=>playFloat("word"));
     d.getElementById("dpExBtn").addEventListener("click",()=>playFloat("ex"));
     d.getElementById("dpExSlowBtn").addEventListener("click",()=>{
-      if(floatAuto)setFloatAuto(false);playFloat("ex",0.65);});
+      if(floatAuto)setFloatAuto(false);playFloat("ex",0.55);});
     d.addEventListener("click",e=>{
       const tw=e.target.closest("[data-tap-word]");if(!tw)return;
       if(floatAuto)setFloatAuto(false);
@@ -11645,7 +11739,7 @@ $("floatCloseBtn").addEventListener("click",closeFloat);
 $("floatWordBtn").addEventListener("click",()=>playFloat("word"));
 $("floatExBtn").addEventListener("click",()=>playFloat("ex"));
 $("floatExSlowBtn").addEventListener("click",()=>{
-  if(floatAuto)setFloatAuto(false);playFloat("ex",0.65);});
+  if(floatAuto)setFloatAuto(false);playFloat("ex",0.55);});
 $("floatPrevBtn").addEventListener("click",()=>floatStep(-1));
 $("floatNextBtn").addEventListener("click",()=>floatStep(1));
 $("floatAutoBtn").addEventListener("click",()=>setFloatAuto(!floatAuto));
@@ -11702,8 +11796,7 @@ function earSavePrefs(){const p=earPrefs();p.speed=earSpeed;p.loop=earLoop;save(
 function earNormalize(w){
   let ex=w.ex||"",exZh=w.exZh||"";
   if(!ex&&typeof libExample==="function"){const e=libExample(w);ex=e.ex;exZh=e.exZh;}
-  let homo=w.homo||"";
-  if(!homo&&typeof libSplitInfo==="function"){try{homo=libSplitInfo(w).joined||"";}catch(e){}}
+  let homo=(typeof homoSplitText==="function")?homoSplitText(w):(w.homo||"");
   return {en:w.en,key:w.key||w.en.toLowerCase(),zh:w.zh||"",ipa:w.ipa||"",
     homo:homo,ex:ex,exZh:exZh,def:shortDef(w,90)};
 }
@@ -11837,12 +11930,12 @@ function earPlayWord(){
   const steps=(IMM?[
     [w.en,"en-US",0.85*s,420],
     [w.def,"en-US",0.85*s,520],
-    [w.ex,"en-US",0.62*s,560],
+    [w.ex,"en-US",0.55*s,560],
     [w.ex,"en-US",0.92*s,1500]
   ]:[
     [w.en,"en-US",0.85*s,420],
     [w.zh,"zh-TW",0.98*s,520],
-    [w.ex,"en-US",0.62*s,560],
+    [w.ex,"en-US",0.55*s,560],
     [w.ex,"en-US",0.92*s,1500]
   ]).filter(st=>st[0]);
   let i=0;
@@ -11948,7 +12041,7 @@ function renderEar(){
   if(!earInit){
     earInit=true;
     const p=earPrefs();
-    earSpeed=p.speed===0.75?0.75:1;
+    earSpeed=(p.speed===0.75||p.speed===0.55)?0.55:1;
     earLoop=p.loop!==false;
     earBuildSources();
     $("earSource").value=p.src||"today";
@@ -11978,7 +12071,7 @@ $("earPlay").addEventListener("click",()=>earSetPlaying(!earPlaying));
 $("earPrev").addEventListener("click",()=>earStep(-1));
 $("earNext").addEventListener("click",()=>earStep(1));
 $("earSpeed").addEventListener("click",()=>{
-  earSpeed=earSpeed===1?0.75:1;earSavePrefs();
+  earSpeed=earSpeed===1?0.55:1;earSavePrefs();
   if(earPlaying)earPlayWord();else earRender();
 });
 $("earLoop").addEventListener("click",()=>{
@@ -12261,8 +12354,9 @@ function nativeHomoInfo(token){
   const extra=NATIVE_HOMO_EXTRA[key];
   if(extra){
     const seg=extra.split("|");
-    if(seg.length===2)out={en:key,key:key,parts:seg[0].split("-"),homos:seg[1].split("-"),zh:nativeZhOf(key),pos:""};
-    else out={en:key,key:key,parts:[key],homos:[extra],zh:nativeZhOf(key),pos:""};
+    if(seg.length===2){const ps=seg[0].split("-");
+      out={en:key,key:key,parts:ps,homos:seg[1].split("-").map((h,i)=>homoTailFix(ps[i],h)),zh:nativeZhOf(key),pos:""};}
+    else out={en:key,key:key,parts:[key],homos:[homoTailFix(key,extra)],zh:nativeZhOf(key),pos:""};
   }else{
     const lib=(typeof LIB_ALL!=="undefined"&&LIB_ALL[key])||(typeof wordByKey!=="undefined"&&wordByKey[key])||null;
     if(lib){
@@ -12270,8 +12364,8 @@ function nativeHomoInfo(token){
       out={en:lib.en,key:key,parts:info.parts,homos:info.homos,zh:String(lib.zh||"").split(/[；;]/)[0],pos:lib.pos||"",word:lib};
     }else{
       /* 安全網：剝掉複數/過去式/進行式尾巴，用原形諧音＋尾音 */
-      const tries=[[/ies$/,"y","茲"],[/es$/,"","茲"],[/s$/,"","斯"],[/ied$/,"y","德"],[/ed$/,"","德"],
-                   [/ing$/,"","英"],[/er$/,"","爾"],[/est$/,"","斯特"]];
+      const tries=[[/ies$/,"y","Z"],[/es$/,"","Z"],[/s$/,"","ㄙ"],[/ied$/,"y","ㄉ"],[/ed$/,"","ㄉ"],
+                   [/ing$/,"","林"],[/er$/,"","爾"],[/est$/,"","ㄙㄊ"]];
       for(const t of tries){
         if(!t[0].test(key)||key.length<4)continue;
         const base=key.replace(t[0],t[1]);
@@ -12279,7 +12373,7 @@ function nativeHomoInfo(token){
         if(b&&b.homos.join("")){out={en:key,key:key,parts:b.parts.concat([]),homos:b.homos.slice(),zh:b.zh,pos:b.pos};
           out.homos[out.homos.length-1]+=t[2];break;}
       }
-      if(!out)out={en:key,key:key,parts:[key],homos:[""],zh:"",pos:""};
+      if(!out){const auto=homoAutoSplit(key);out={en:key,key:key,parts:auto.parts,homos:auto.homos,zh:"",pos:""};}
     }
   }
   out.splitText=out.parts.join("-");
@@ -15282,7 +15376,17 @@ function fixHomo(w){
   if(en==="opening"){w.homo="歐-噴-林";return w;}
   var parts=String(w.split||"").split("-");
   var homos=String(w.homo||"").split(/[－-]/);
-  if(homos.length!==parts.length)return w;
+  if(!w.homo||/^[a-z]+$/i.test(String(w.homo).trim())){
+    if(typeof homoAutoSplit==="function"){
+      var auto=homoAutoSplit(en,w.ipa||"");
+      w.split=auto.parts.join("-");w.homo=auto.homos.join("-");
+    }
+    return w;
+  }
+  if(homos.length!==parts.length){
+    homos[homos.length-1]=homoTailFix(en,homos[homos.length-1]);
+    w.homo=homos.join("-");return w;
+  }
   homos=homos.map(function(h,j){
     var p=(parts[j]||"").toLowerCase();
     if(p==="ing"&&h==="英")return "林";
@@ -15290,7 +15394,7 @@ function fixHomo(w){
     if(p==="ly"&&h==="里")return "利";
     if(p==="er"&&(h==="克"||h==="特"||h==="格"))return h+"爾";
     if(j===parts.length-1&&h==="英")return "林";
-    return h;
+    return homoTailFix(p,h);
   });
   w.homo=homos.join("-");
   return w;
@@ -18696,12 +18800,12 @@ function lwSuffixSound(note,baseIpa){
   return "";
 }
 function lwSuffixHomo(note){
-  if(note.indexOf("複數")>=0||note.indexOf("第三人稱")>=0)return "茲";
-  if(note.indexOf("過去")>=0)return "德";
-  if(note.indexOf("-ing")>=0)return "英";
+  if(note.indexOf("複數")>=0||note.indexOf("第三人稱")>=0)return "Z";
+  if(note.indexOf("過去")>=0)return "ㄉ";
+  if(note.indexOf("-ing")>=0)return "林";
   if(note.indexOf("比較級")>=0)return "爾";
-  if(note.indexOf("最高級")>=0)return "斯特";
-  if(note==="副詞形")return "里";
+  if(note.indexOf("最高級")>=0)return "ㄙㄊ";
+  if(note==="副詞形")return "利";
   return "";
 }
 var lwCache={};
@@ -18727,17 +18831,18 @@ function lwResolve(raw){
   }
   if(LW_CONTRA[key]){
     var c=LW_CONTRA[key];
+    var contraHomo=(typeof homoTailFix==="function")?homoTailFix(key,c[3]):c[3];
     info={display:display,key:key,base:key,zh:c[0],pos:c[1],ipa:c[2],
-      parts:[key],homos:[c[3]],homo:c[3],ex:c[4],exZh:c[5],note:c[6]||""};
+      parts:[key],homos:[contraHomo],homo:contraHomo,ex:c[4],exZh:c[5],note:c[6]||""};
     lwCache[key]=info;return info;
   }
   /* 一般縮寫：'ve / 'll / 're / 'd / 'm / n't / 's */
   var sm=key.match(/^(.+?)('ve|'ll|'re|'d|'m|n't|'s)$/);
   if(sm&&!lwLib(key)){
-    var sufMap={"'ve":["已經","助動詞 have","夫"]," 'll":["會","助動詞 will","爾"],
+    var sufMap={"'ve":["已經","助動詞 have","ㄈ"]," 'll":["會","助動詞 will","爾"],
       "'ll":["會","助動詞 will","爾"],"'re":["是","動詞 are","爾"],
-      "'d":["會","助動詞 would","德"],"'m":["是","動詞 am","姆"],
-      "n't":["不","否定 not","恩特"],"'s":["是；的","動詞 is／所有格","斯"]};
+      "'d":["會","助動詞 would","ㄉ"],"'m":["是","動詞 am","姆"],
+      "n't":["不","否定 not","恩ㄊ"],"'s":["是；的","動詞 is／所有格","ㄙ"]};
     var suf=sufMap[sm[2]];
     var bInfo=lwResolve(sm[1]);
     if(suf&&bInfo){
@@ -18784,7 +18889,7 @@ function lwResolve(raw){
       if(!ex){ex=lib2.ex||"";exZh=lib2.exZh||"";}
     }
     /* 諧音：先用站內逐字諧音，再用歌詞單字表，再用原形＋尾音 */
-    if(song2&&song2.homo){
+    if(song2&&song2.homo&&!/^[a-z\- ]+$/i.test(song2.homo)){
       homos=lwSplitHomoText(song2.homo);
       try{
         if(typeof libSpellSplit==="function"&&homos.length>1)
@@ -18830,6 +18935,10 @@ function lwResolve(raw){
         if(typeof libSpellSplit==="function")parts=libSpellSplit(key,homos.length);
       }catch(e){}
     }
+    if(!homos.length&&typeof homoAutoSplit==="function"){
+      var auto=homoAutoSplit(key,ipa);
+      parts=auto.parts;homos=auto.homos;
+    }
     if(!homos.length)homos=[key];
   }
   if(parts.length!==homos.length){
@@ -18841,6 +18950,15 @@ function lwResolve(raw){
       if(parts.length!==homos.length)parts=[key],homos=[homos.join("")];
     }
   }
+  /* 每字都要拆音節諧音：尾音單注音，空白／英文誤填的自動拆補齊 */
+  homos=homos.map(function(h,i){
+    if(!h||/^[a-z]+$/i.test(h)){
+      if(typeof homoAutoSplit==="function")
+        return homoAutoSplit(parts[i]||key).homos.join("");
+      return h;
+    }
+    return (typeof homoTailFix==="function")?homoTailFix(parts[i],h):h;
+  });
   info={display:display,key:key,base:base,zh:zh,pos:pos,ipa:ipa,parts:parts,homos:homos,
     homo:homos.join("－"),ex:ex,exZh:exZh,note:note};
   lwCache[key]=info;
