@@ -611,7 +611,9 @@ let toastTimer=null;
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);}
 /* 發音：瀏覽器 TTS（不帶音檔）；單字頁翻到下一字／上一字、進課程時自動唸該字，其餘點了才唸 */
+let lyricSlowToken=0;
 function speakText(text,rate,onEnd){
+  lyricSlowToken++;
   let done=false;
   const finish=()=>{if(done)return;done=true;if(onEnd)onEnd();};
   try{
@@ -631,8 +633,36 @@ function speakText(text,rate,onEnd){
   }catch(e){toast("這個瀏覽器無法播放發音");finish();}
 }
 if("speechSynthesis" in window)speechSynthesis.getVoices();
+/* 歌詞句子慢速：0.4 倍逐字唸，字與字之間停一下（其他慢速維持 0.55 整句） */
+function speakLyricSlow(text){
+  const words=String(text||"").split(/\s+/)
+    .map(w=>w.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g,"")).filter(Boolean);
+  if(!words.length)return;
+  const token=++lyricSlowToken;
+  try{
+    if(!("speechSynthesis" in window))throw new Error("no tts");
+    speechSynthesis.cancel();
+    const voices=speechSynthesis.getVoices();
+    const v=voices.find(x=>x.lang==="en-US")||voices.find(x=>x.lang&&x.lang.indexOf("en")===0);
+    let i=0;
+    const next=()=>{
+      if(token!==lyricSlowToken||i>=words.length)return;
+      const word=words[i++];
+      const u=new SpeechSynthesisUtterance(word);
+      u.lang="en-US";u.rate=0.4;
+      if(v)u.voice=v;
+      let advanced=false;
+      const advance=()=>{if(advanced)return;advanced=true;
+        if(token===lyricSlowToken)setTimeout(next,380);};
+      u.onend=advance;u.onerror=advance;
+      speechSynthesis.speak(u);
+      setTimeout(advance,Math.max(1600,word.length*340));
+    };
+    next();
+  }catch(e){toast("這個瀏覽器無法播放發音");}
+}
 function speakWord(w){speakText(w.en,0.82);}
-function stopPronunciation(){try{speechSynthesis.cancel();}catch(e){}}
+function stopPronunciation(){lyricSlowToken++;try{speechSynthesis.cancel();}catch(e){}}
 function playWord(w){if(!w)return;speakText(w.en,0.82);}
 function playSentenceWord(w,slow){if(!w)return;speakText(w.ex,slow?0.55:0.82);}
 /* 例句逐字可點：每個英文單字變成按鈕，點了只唸那個字 */
@@ -651,17 +681,19 @@ function speakTapWord(word){
   const known=(typeof wordByKey!=="undefined")?wordByKey[clean.toLowerCase()]:null;
   if(known)playWord(known);else speakText(clean,0.72);
 }
-function sentenceBtn(text,label,small,rate){
+function sentenceBtn(text,label,small,rate,wordByWord){
   var lab=String(label||"整句").replace(/^聽/,"");
   return '<button class="sentence-btn'+(small?" small":"")+(rate?" slow":"")
     +'" data-say-text="'+esc(text)+'"'+(rate?' data-say-rate="'+rate+'"':"")
+    +(wordByWord?' data-say-words="1"':"")
     +' aria-label="'+(rate?"慢速播放句子語音：":"播放句子語音：")+esc(text)
     +'">'+(rate?esc(label||"慢速"):"▶ "+esc(lab))+"</button>";
 }
 /* 整句＋慢速一組按鈕 */
-function sentenceBtns(text,label,small){
+function sentenceBtns(text,label,small,lyricSlow){
   return '<span class="ex-btns">'+sentenceBtn(text,label,small)
-    +sentenceBtn(text,"慢速",small,0.55)+"</span>";
+    +(lyricSlow?sentenceBtn(text,"慢速",small,0.4,true)
+               :sentenceBtn(text,"慢速",small,0.55))+"</span>";
 }
 function wordSentenceBtn(w,label,small){
   return sentenceBtns(w.ex,label,small);
@@ -2699,7 +2731,8 @@ document.addEventListener("click",e=>{
     setTimeout(()=>tw.classList.remove("speaking"),1100);
     speakTapWord(tw.dataset.tapWord);return;}
   const say=e.target.closest("[data-say-text]");
-  if(say){speakText(say.dataset.sayText,
+  if(say){if(say.dataset.sayWords)speakLyricSlow(say.dataset.sayText);
+    else speakText(say.dataset.sayText,
     say.dataset.sayRate?parseFloat(say.dataset.sayRate):0.82);sfx("pop");return;}
   if(e.target.closest("#sfxToggle"))return;
   const el=e.target.closest("button,a,summary,.word-mini,.chunk");
@@ -3132,7 +3165,7 @@ function songExtraHtml(s){
   if(s.hook)h+='<div class="sx-hook"><div class="sx-label">先聽順副歌這句</div>'
     +'<div class="sx-hook-en en">'+tapWords(s.hook)+'</div>'
     +'<div class="sx-hook-zh">'+esc(s.hookZh||"")+'</div>'
-    +'<div style="margin-top:10px">'+sentenceBtns(s.hook,"整句",true)+'</div>'
+    +'<div style="margin-top:10px">'+sentenceBtns(s.hook,"整句",true,true)+'</div>'
     +(s.why?'<p class="sx-why">'+esc(s.why)+'</p>':"")+'</div>';
   if(s.vocab&&s.vocab.length)h+='<h2 class="sx-h">這首的單字</h2><div class="sx-list">'
     +s.vocab.map(v=>'<div class="sx-row"><div class="sx-main">'
@@ -3573,7 +3606,7 @@ function renderCustomLesson(song,target,embedded){
       return '<div class="lyric-line" data-line-row="'+i+'" title="點這一句聽整句"><span class="no">'+(i+1)+'</span>'
       +'<div class="line-text"><span class="en">'+tapWords(l)+'</span>'
       +'<div class="lyric-zh" data-zh-line="'+i+'">'+esc(zh)+'</div>'
-      +'<div style="margin-top:8px">'+sentenceBtns(l,"整句",true)+'</div>'
+      +'<div style="margin-top:8px">'+sentenceBtns(l,"整句",true,true)+'</div>'
       +'</div>'
       +'</div>';}).join("")+'</div>'
   +(embedded?"":'</div>');
@@ -19059,7 +19092,7 @@ function lwEnsureModal(){
   document.body.appendChild(lwBack);
   return lwBack;
 }
-function lwSentHtml(label,en,zh){
+function lwSentHtml(label,en,zh,isLyric){
   if(!en)return "";
   var enHtml="";
   try{enHtml=(typeof tapWords==="function")?tapWords(en):lwEsc(en);}catch(e){enHtml=lwEsc(en);}
@@ -19068,7 +19101,8 @@ function lwSentHtml(label,en,zh){
     +(zh?'<div class="lw-sent-zh">'+lwEsc(zh)+'</div>':"")
     +'<div class="lw-sent-btns">'
     +'<button type="button" data-lw-say="'+lwEsc(en)+'" aria-label="整句播放：'+lwEsc(en)+'">▶ 整句</button>'
-    +'<button type="button" class="slow" data-lw-say="'+lwEsc(en)+'" data-lw-rate="0.55" '
+    +'<button type="button" class="slow" data-lw-say="'+lwEsc(en)+'" '
+    +'data-lw-rate="'+(isLyric?"0.4":"0.55")+'"'+(isLyric?' data-lw-words="1"':"")+' '
     +'aria-label="慢速播放整句：'+lwEsc(en)+'">慢速</button>'
     +'</div></div>';
 }
@@ -19093,10 +19127,10 @@ function lwOpenWord(raw,context,focusEl){
   var lineBlock="";
   if(lwContext.line&&lwContext.line.trim()
      &&lwContext.line.trim().toLowerCase()!==(info.ex||"").trim().toLowerCase())
-    lineBlock=lwSentHtml("這一句",lwContext.line.trim(),lwContext.lineZh||"");
+    lineBlock=lwSentHtml("這一句",lwContext.line.trim(),lwContext.lineZh||"",true);
   var exBlock=info.ex?lwSentHtml("例句",info.ex,info.exZh):"";
   if(!lineBlock&&!exBlock&&lwContext.line)
-    lineBlock=lwSentHtml("這一句",lwContext.line.trim(),lwContext.lineZh||"");
+    lineBlock=lwSentHtml("這一句",lwContext.line.trim(),lwContext.lineZh||"",true);
   document.getElementById("lyricWordBody").innerHTML=
     '<button type="button" class="lw-close" data-lw-close aria-label="關閉介紹卡">✕</button>'
     +'<div class="lw-kicker">單字介紹</div>'
@@ -19214,7 +19248,9 @@ document.addEventListener("click",function(e){
     if(say){
       e.preventDefault();e.stopPropagation();
       try{
-        if(typeof speakText==="function")
+        if(say.dataset.lwWords&&typeof speakLyricSlow==="function")
+          speakLyricSlow(say.dataset.lwSay);
+        else if(typeof speakText==="function")
           speakText(say.dataset.lwSay,say.dataset.lwRate?parseFloat(say.dataset.lwRate):0.82);
       }catch(err){}
       return;
