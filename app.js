@@ -643,7 +643,7 @@ function tapWords(text){
     const m=part.match(/^([^A-Za-z]*)([A-Za-z]+(?:['\u2019-][A-Za-z]+)*)([^A-Za-z]*)$/);
     if(!m)return esc(part);
     return esc(m[1])+'<button type="button" class="tap-word" data-tap-word="'+esc(m[2])
-      +'" aria-label="唸這個字：'+esc(m[2])+'" title="點一下唸 '+esc(m[2])+'">'+esc(m[2])+"</button>"+esc(m[3]);
+      +'" aria-label="看中文介紹：'+esc(m[2])+'" title="點一下看 '+esc(m[2])+' 的中文介紹">'+esc(m[2])+"</button>"+esc(m[3]);
   }).join("");
 }
 function speakTapWord(word){
@@ -3981,7 +3981,7 @@ function renderReadArticle(){
   +(S.readingDone[r.id]?' ・ <span class="chip basic">✓ '+(IMM?"Done":"已完成")+'</span>':"")+'</div>'
   +'<h2 class="read-title en">'+tapWords(r.title)+'</h2>'
   +(IMM?'<div style="font-weight:900;color:var(--muted)">'+idx+' sentences · tap every word</div>'
-    :'<div style="font-weight:900;color:var(--muted)">'+esc(r.zhTitle)+' ・ 全文 '+idx+' 句，每一字都能點</div>'
+    :'<div style="font-weight:900;color:var(--muted)">'+esc(r.zhTitle)+' ・ 全文 '+idx+' 句，點任一字看中文</div>'
       +'<p class="small muted" style="font-weight:800;margin:10px 0 0">'+esc(r.intro)+'</p>')
   +'<div class="read-tools">'
   +'<button class="btn coral" data-read-tool="play-all">▶ '+(IMM?"Read it all, sentence by sentence":"逐句慢速唸整篇")+'</button>'
@@ -3989,16 +3989,11 @@ function renderReadArticle(){
   +(IMM?"":'<button class="btn sunny" data-read-tool="zh" aria-pressed="'+String(showZh)+'">中文翻譯：'+(showZh?"開":"關")+'</button>')
   +'<button class="btn primary" data-read-tool="done">'+(IMM?(S.readingDone[r.id]?"✓ Read":"✔ I read it"):(S.readingDone[r.id]?"✓ 已讀完這篇":"✔ 我讀完了"))+'</button>'
   +'</div>'
-  +'<div class="read-vocab">'+r.vocab.map(v=>
-      '<button class="freq-chip" data-song-say="'+esc(v[0])+'" data-song-rate="0.72">'
-      +(IMM?pxSceneHtml({en:v[0],key:v[0].toLowerCase()},"mini"):"")
-      +'<span class="en" style="font-size:20px">'+esc(v[0])+'</span> '
-      +'<span style="color:var(--teal-dark)">'+esc(IMM?shortDef({en:v[0],key:v[0].toLowerCase()},34):v[1])+'</span></button>').join("")+'</div>'
   +parasHtml
   +'<div class="read-quiz"><h2 style="margin-top:0">'+(IMM?"Check: did you get it?":"理解測驗")+'</h2>'
   +'<p class="small muted" style="font-weight:800;margin:0">'
   +(IMM?"Tap any word in the questions to hear it. +5 for each right answer."
-    :"題目和選項的每個字也能點來聽，答完看解析。")+'</p>'
+     :"題目和選項點任一字看中文介紹，答完看解析。")+'</p>'
   +quizHtml+'</div></article>';
   $("readArticle").dataset.sentences=JSON.stringify(readingSentences(r).map(s=>s[0]));
 }
@@ -15082,7 +15077,7 @@ function bkTapSentence(text,target){
     if(!m)return esc(part);
     var hit=forms[m[2].toLowerCase()]?" bk-target":"";
     return esc(m[1])+'<button type="button" class="tap-word'+hit+'" data-tap-word="'+esc(m[2])
-      +'" aria-label="唸這個字：'+esc(m[2])+'">'+esc(m[2])+"</button>"+esc(m[3]);
+      +'" aria-label="看中文介紹：'+esc(m[2])+'" title="點一下看 '+esc(m[2])+' 的中文介紹">'+esc(m[2])+"</button>"+esc(m[3]);
   }).join("");
 }
 window.__renderBookSection=function(){
@@ -18102,7 +18097,7 @@ function sentHtml(){
   if(!g)return "";
   return '<button type="button" class="btn talk-back" data-talk-back>‹ 全部情境</button>'
     +'<h2 style="margin:0 0 4px">'+escT(g.name)+'</h2>'
-    +'<p class="talk-lead" style="margin-bottom:16px">點單字聽那個字，整句和慢速在每句下面。</p>'
+    +'<p class="talk-lead" style="margin-bottom:16px">點單字看中文介紹，整句和慢速在每句下面。</p>'
     +'<div class="talk-sent-list">'+g.sent.map(function(s,i){
       return '<div class="talk-sent"><div class="ts-no">'+String(i+1).padStart(2,"0")+'</div>'
         +'<div class="ts-en en">'+tapT(s[0])+'</div>'
@@ -18208,7 +18203,7 @@ function buildTalk(){
   sec.innerHTML='<div class="talk-wrap">'
     +'<button type="button" class="layer-back" data-talk-home aria-label="回首頁"><span aria-hidden="true">‹</span> 首頁</button>'
     +'<h1>日常對話</h1>'
-    +'<p class="talk-lead">先聽懂，再開口。點單字聽那個字。</p>'
+    +'<p class="talk-lead">先聽懂，再開口。點單字看中文介紹。</p>'
     +'<div class="talk-tabs" role="group" aria-label="日常對話分頁">'
     +'<button type="button" data-talk-tab="sent" aria-pressed="true">情境句</button>'
     +'<button type="button" data-talk-tab="listen" aria-pressed="false">聽懂問句</button>'
@@ -18449,6 +18444,12 @@ function lwSongVocab(key){
         (s.phrases||[]).forEach(function(p){
           var k=lwNorm(p[0]);
           if(k&&!lwSongMap[k])lwSongMap[k]={zh:p[1]||"",homo:"",ex:"",exZh:"",note:p[2]||""};
+        });
+      });
+      if(typeof READINGS!=="undefined")READINGS.forEach(function(r){
+        (r.vocab||[]).forEach(function(v){
+          var k=lwNorm(v[0]);
+          if(k&&!lwSongMap[k])lwSongMap[k]={zh:v[1]||"",homo:"",ex:"",exZh:""};
         });
       });
     }catch(e){}
@@ -18974,12 +18975,12 @@ function lwOpenWord(raw,context,focusEl){
   var lineBlock="";
   if(lwContext.line&&lwContext.line.trim()
      &&lwContext.line.trim().toLowerCase()!==(info.ex||"").trim().toLowerCase())
-    lineBlock=lwSentHtml("這句歌詞",lwContext.line.trim(),lwContext.lineZh||"");
+    lineBlock=lwSentHtml("這一句",lwContext.line.trim(),lwContext.lineZh||"");
   var exBlock=info.ex?lwSentHtml("例句",info.ex,info.exZh):"";
   if(!lineBlock&&!exBlock&&lwContext.line)
-    lineBlock=lwSentHtml("這句歌詞",lwContext.line.trim(),lwContext.lineZh||"");
+    lineBlock=lwSentHtml("這一句",lwContext.line.trim(),lwContext.lineZh||"");
   document.getElementById("lyricWordBody").innerHTML=
-    '<button type="button" class="lw-close" data-lw-close aria-label="關閉，回到歌詞">✕</button>'
+    '<button type="button" class="lw-close" data-lw-close aria-label="關閉介紹卡">✕</button>'
     +'<div class="lw-kicker">單字介紹</div>'
     +'<div class="lw-word"><h2 class="en" id="lyricWordTitle">'+lwEsc(info.display)+'</h2>'
     +'<button type="button" class="lw-say" data-lw-say="'+lwEsc(info.display)+'" '
@@ -18992,7 +18993,7 @@ function lwOpenWord(raw,context,focusEl){
     +'<div class="lw-homo-line">唸「'+lwEsc(info.homo)+'」</div>'
     +lineBlock+exBlock
     +(usage?usage:"")
-    +'<button type="button" class="lw-back-btn" data-lw-close>回到歌詞</button>';
+    +'<button type="button" class="lw-back-btn" data-lw-close>關閉</button>';
   back.hidden=false;
   document.body.style.overflow="hidden";
   var card=back.querySelector(".lyric-word-card");if(card)card.scrollTop=0;
@@ -19056,6 +19057,28 @@ function lwContextFrom(btn){
     var mainZh=sxRow.querySelector(".sx-main .sx-zh");
     if(mainEn)return {line:mainEn.textContent.trim(),lineZh:mainZh?mainZh.textContent.trim():""};
   }
+  var read=btn.closest(".read-sent");
+  if(read){
+    var rEn=read.querySelector(".sent-en"),rZh=read.querySelector(".read-zh");
+    return {line:lwCleanLineText(rEn),lineZh:rZh?rZh.textContent.trim():""};
+  }
+  var title=btn.closest(".read-title");
+  if(title){
+    var tZh=title.nextElementSibling;
+    return {line:lwCleanLineText(title),
+      lineZh:tZh?tZh.textContent.split("・")[0].trim():""};
+  }
+  var block=btn.closest(".bk-sent,.sent-en,.lib-ex,.ex,.sec-en,.text,td,h2,h3,p,li");
+  if(block){
+    var enEl=block.querySelector(".en")||block,zh2="";
+    var host=block.parentElement;
+    if(host){
+      var z=host.querySelector(":scope > .ex-zh,:scope > .zh");
+      if(z)zh2=z.textContent.trim();
+    }
+    if(!zh2){var z2=block.querySelector(".ex-zh,.zh");if(z2)zh2=z2.textContent.trim();}
+    return {line:lwCleanLineText(enEl),lineZh:zh2};
+  }
   return {line:"",lineZh:""};
 }
 document.addEventListener("click",function(e){
@@ -19098,7 +19121,7 @@ document.addEventListener("click",function(e){
     }
     return;
   }
-  var tw=e.target.closest("#view-songs [data-tap-word]");
+  var tw=e.target.closest("[data-tap-word]");
   if(tw){
     e.preventDefault();e.stopPropagation();
     lwOpenWord(tw.dataset.tapWord,lwContextFrom(tw),tw);
