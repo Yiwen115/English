@@ -3217,7 +3217,7 @@ function fullLyricsHtml(s){
   +'<h2 style="margin-top:14px">▤ '+(IMM?"Lyrics":"歌詞")+'</h2>'
   +'<p class="small muted" style="font-weight:800;margin:0">'
   +(IMM?"Tap a word to hear it. Every line has Play and Slow buttons."
-    :"每句下面都有<b>中文</b>。<b>點單字看中文介紹</b>，按「整句」聽整句、「慢速」慢慢聽。")+'</p>'
+    :"連起來的<b>片語下面有中文</b>，整句中文在下面。<b>點單字看中文介紹</b>，按「整句」聽整句、「慢速」慢慢聽。")+'</p>'
   +'<div id="fullLyricsBody"></div></div>';
 }
 function populateFullLyrics(s){
@@ -8059,10 +8059,11 @@ function homoSplitText(w){
 }
 const LIB_WORD_HOMO={
  feather:{parts:["fea","ther"],homos:["飛","得"],stress:0},
- jumbo:{parts:["ju","m","bo"],homos:["炸","姆","巴ㄡ"],stress:0},
- jewellery:{parts:["jew","el","ry"],homos:["啾","額","里"],stress:0},
- jewelry:{parts:["jew","el","ry"],homos:["啾","額","里"],stress:0},
- jewel:{parts:["jew","el"],homos:["啾","額"],stress:0},
+ jumbo:{parts:["jum","bo"],homos:["將ㄅ","巴ㄡ"],stress:0},
+ versace:{parts:["ver","sa","ce"],homos:["佛","薩","奇"],stress:1},
+ jewellery:{parts:["jew","el","le","ry"],homos:["揪","昂","勒","里"],stress:0},
+ jewelry:{parts:["jew","el","ry"],homos:["揪","昂","里"],stress:0},
+ jewel:{parts:["jew","el"],homos:["揪","昂"],stress:0},
  squat:{parts:["squat"],homos:["死貴ㄊ"]},
  opening:{parts:["o","pen","ing"],homos:["歐","噴","林"]},
  queue:{parts:["queue"],homos:["邱"]},
@@ -8265,15 +8266,83 @@ const LIB_WORD_HOMO={
  written:{parts:["writ","ten"],homos:["瑞","登"]},
  spoken:{parts:["spo","ken"],homos:["斯坡","肯"]},
  driven:{parts:["dri","ven"],homos:["德里","文"]},
- forgotten:{parts:["for","got","ten"],homos:["佛","嘎","登"]},
+ forgotten:{parts:["for","got","ten"],homos:["佛","嘎","登"],stress:1},
  gotten:{parts:["got","ten"],homos:["嘎","登"]},
  done:{parts:["done"],homos:["當"]},
  been:{parts:["been"],homos:["賓"]},
  eaten:{parts:["ea","ten"],homos:["一","登"]},
  grown:{parts:["grown"],homos:["格肉恩"]},
- worn:{parts:["worn"],homos:["我恩"]},
+ worn:{parts:["worn"],homos:["握恩"]},
  chosen:{parts:["cho","sen"],homos:["抽","真"]},
  sung:{parts:["sung"],homos:["桑"]},
+ wear:{parts:["wear"],homos:["為兒"]},
+ wore:{parts:["wore"],homos:["握兒"]},
+ wept:{parts:["wept"],homos:["為ㄆㄊ"]},
+ crept:{parts:["crept"],homos:["克瑞ㄆㄊ"]},
+ leapt:{parts:["leapt"],homos:["萊ㄆㄊ"]},
+ dealt:{parts:["dealt"],homos:["戴ㄌㄊ"]},
+ dreamt:{parts:["dreamt"],homos:["抓姆ㄊ"]},
+ learnt:{parts:["learnt"],homos:["勒恩ㄊ"]},
+ bent:{parts:["bent"],homos:["本ㄊ"]},
+ lent:{parts:["lent"],homos:["倫ㄊ"]},
+ spent:{parts:["spent"],homos:["死噴ㄊ"]},
+ went:{parts:["went"],homos:["問ㄊ"]},
+ came:{parts:["came"],homos:["凱姆"]},
+ saw:{parts:["saw"],homos:["搜"]},
+ took:{parts:["took"],homos:["圖K"]},
+ gave:{parts:["gave"],homos:["給夫"]},
+ told:{parts:["told"],homos:["偷ㄌㄉ"]},
+ said:{parts:["said"],homos:["賽ㄉ"]},
+ knew:{parts:["knew"],homos:["紐"]},
+ felt:{parts:["felt"],homos:["飛ㄌㄊ"]},
+ left:{parts:["left"],homos:["萊ㄈㄊ"]},
+ brought:{parts:["brought"],homos:["布肉ㄊ"]},
+ thought:{parts:["thought"],homos:["搜ㄊ"]},
+ bought:{parts:["bought"],homos:["包ㄊ"]},
+ caught:{parts:["caught"],homos:["考ㄊ"]},
+ taught:{parts:["taught"],homos:["套ㄊ"]},
+ ran:{parts:["ran"],homos:["然"]},
+ sang:{parts:["sang"],homos:["桑恩"]},
+ sat:{parts:["sat"],homos:["曬ㄊ"]},
+ stood:{parts:["stood"],homos:["斯圖ㄉ"]},
+ fell:{parts:["fell"],homos:["飛ㄌ"]},
+ broke:{parts:["broke"],homos:["布肉K"]},
+ wrote:{parts:["wrote"],homos:["肉ㄊ"]},
+ spoke:{parts:["spoke"],homos:["死坡K"]},
+ drove:{parts:["drove"],homos:["桌夫"]},
+ forgot:{parts:["for","got"],homos:["佛","嘎ㄊ"],stress:1},
+ got:{parts:["got"],homos:["嘎ㄊ"]},
+ made:{parts:["made"],homos:["美ㄉ"]},
+ did:{parts:["did"],homos:["迪ㄉ"]},
+ had:{parts:["had"],homos:["哈ㄉ"]},
+ was:{parts:["was"],homos:["哇Z"]},
+ were:{parts:["were"],homos:["沃爾"]},
+ ate:{parts:["ate"],homos:["欸ㄊ"]},
+ drank:{parts:["drank"],homos:["壯K"]},
+ slept:{parts:["slept"],homos:["死萊ㄆㄊ"]},
+ kept:{parts:["kept"],homos:["開ㄆㄊ"]},
+ held:{parts:["held"],homos:["黑ㄌㄉ"]},
+ heard:{parts:["heard"],homos:["喝爾ㄉ"]},
+ lost:{parts:["lost"],homos:["勞ㄙㄊ"]},
+ paid:{parts:["paid"],homos:["佩ㄉ"]},
+ sent:{parts:["sent"],homos:["森ㄊ"]},
+ built:{parts:["built"],homos:["比ㄌㄊ"]},
+ grew:{parts:["grew"],homos:["格魯"]},
+ threw:{parts:["threw"],homos:["斯魯"]},
+ chose:{parts:["chose"],homos:["抽Z"]},
+ began:{parts:["be","gan"],homos:["比","甘"],stress:1},
+ won:{parts:["won"],homos:["萬"]},
+ understood:{parts:["un","der","stood"],homos:["安","德","斯圖ㄉ"],stress:2},
+ became:{parts:["be","came"],homos:["比","凱姆"],stress:1},
+ meant:{parts:["meant"],homos:["門ㄊ"]},
+ shook:{parts:["shook"],homos:["許K"]},
+ stole:{parts:["stole"],homos:["斯偷ㄌ"]},
+ tore:{parts:["tore"],homos:["托爾"]},
+ hid:{parts:["hid"],homos:["希ㄉ"]},
+ lit:{parts:["lit"],homos:["里ㄊ"]},
+ shot:{parts:["shot"],homos:["夏ㄊ"]},
+ drew:{parts:["drew"],homos:["抓魯"]},
+ flew:{parts:["flew"],homos:["夫魯"]},
  disease:{parts:["di","sease"],homos:["低","西Z"]},
  easy:{parts:["ea","sy"],homos:["一","西"]},
  busy:{parts:["bu","sy"],homos:["比","西"]},
@@ -8303,8 +8372,8 @@ const COMPOUND_EXTRA={
 const COMPOUND_WHY={
  sunswept:[["sun","swept"],"灑滿陽光的","sun 是太陽，swept 是掃過：被陽光掃過的地方，就是灑滿陽光"],
  poolside:[["pool","side"],"泳池邊","pool 是泳池，side 是邊：泳池的邊邊，就是 poolside",0,["鋪","賽ㄉ"]],
- jewellery:[["jewel","ry"],"珠寶；首飾","jewel 是寶石，後面加 ry 把它變成一整類：所有珠寶首飾，就是 jewellery",0,["啾","額","里"]],
- jewelry:[["jewel","ry"],"珠寶；首飾","jewel 是寶石，後面加 ry 把它變成一整類：所有珠寶首飾，就是 jewelry",0,["啾","額","里"]],
+ jewellery:[["jewel","ry"],"珠寶；首飾","jewel 是寶石，後面加 ry 把它變成一整類：所有珠寶首飾，就是 jewellery",0,["揪","昂","勒","里"]],
+ jewelry:[["jewel","ry"],"珠寶；首飾","jewel 是寶石，後面加 ry 把它變成一整類：所有珠寶首飾，就是 jewelry",0,["揪","昂","里"]],
  bedsit:[["bed","sit"],"小套房；單人房","bed 是床，sit 是坐：房間小到只能放一張床、坐在床邊，所以是小套房"],
  sunlight:[["sun","light"],"日光","sun 太陽＋light 光＝太陽的光"],
  sunshine:[["sun","shine"],"陽光","sun 太陽＋shine 照耀＝太陽照下來的陽光"],
@@ -9191,7 +9260,7 @@ const LIB_MNEMO_OVERRIDE={
  value:"「為流」汗，價值值得——value 就是價值。",action:"「愛選」行動起來，選手衝刺——action 就是行動。",
  full:"「福了」滿滿，肚子吃飽了——full 就是滿的。",model:"「模的了」特兒走秀，姿勢真帥——model 就是模型。",
  join:"「揪恩」加入，一起玩——join 就是加入。",record:"「瑞可的」紀錄打破，可以慶祝——record 就是紀錄。",
- pick:"「必可」挑選可口的蘋果——pick 就是挑選。",wear:"「為啊」穿新衣，照鏡子臭美——wear 就是穿。",
+ pick:"「必可」挑選可口的蘋果——pick 就是挑選。",wear:"「為兒」穿新衣，照鏡子臭美——wear 就是穿。",
  paper:"「怕撲啊」紙被吹走，壓著寫字——paper 就是紙。",special:"「死選了」特別的禮物，選了好久——special 就是特別的。",
  ground:"「格浪的」地面，摔了好痛——ground 就是地面。",
  couple:"「卡撲了」一對情侶，撲向彼此——couple 就是一對。",hit:"「黑特」打蚊子，啪一聲——hit 就是打。",
@@ -19660,7 +19729,7 @@ function lwSuffixHomo(note,baseIpa,baseHomo){
   return "";
 }
 var LW_ZH_OVERRIDE={
- jumbo:"超大的；特大的",jewellery:"珠寶；首飾",jewelry:"珠寶；首飾",jewel:"寶石",
+ jumbo:"超大的；特大的",versace:"凡賽斯（品牌）",jewellery:"珠寶；首飾",jewelry:"珠寶；首飾",jewel:"寶石",
  riches:"財富；富貴",bedsit:"小套房；單人房",sunswept:"灑滿陽光的",poolside:"泳池邊",
  swept:"掃過（sweep 的過去式）",met:"遇見；見面（meet 的過去式）",
  children:"孩子們（child 的複數）",women:"女人們（woman 的複數）",
@@ -19668,8 +19737,27 @@ var LW_ZH_OVERRIDE={
  lives:"生命（life 的複數）；住（live 的第三人稱）",leaves:"葉子（leaf 的複數）；離開（leave 的第三人稱）"
 };
 var LW_IPA_OVERRIDE={jumbo:"/ˈdʒʌmbəʊ/",jewellery:"/ˈdʒuːəlri/",jewelry:"/ˈdʒuːəlri/",
- jewel:"/ˈdʒuːəl/",riches:"/ˈrɪtʃɪz/",met:"/met/",swept:"/swept/"};
-var LW_POS_OVERRIDE={jumbo:"形容詞",jewellery:"名詞",jewelry:"名詞",jewel:"名詞",riches:"名詞（複數）"};
+ jewel:"/ˈdʒuːəl/",riches:"/ˈrɪtʃɪz/",met:"/met/",swept:"/swept/",versace:"/vərˈsɑːtʃi/",
+ wear:"/weər/",wore:"/wɔːr/",worn:"/wɔːrn/",wept:"/wept/",crept:"/krept/",
+ leapt:"/lept/",dealt:"/delt/",dreamt:"/dremt/",learnt:"/lɜːnt/",bent:"/bent/",
+ lent:"/lent/",spent:"/spent/",went:"/went/",gone:"/ɡɒn/",came:"/keɪm/",
+ saw:"/sɔː/",seen:"/siːn/",took:"/tʊk/",taken:"/ˈteɪkən/",gave:"/ɡeɪv/",
+ given:"/ˈɡɪvən/",told:"/təʊld/",said:"/sed/",knew:"/njuː/",known:"/nəʊn/",
+ felt:"/felt/",found:"/faʊnd/",left:"/left/",brought:"/brɔːt/",thought:"/θɔːt/",
+ bought:"/bɔːt/",caught:"/kɔːt/",taught:"/tɔːt/",ran:"/ræn/",sang:"/sæŋ/",
+ sung:"/sʌŋ/",sat:"/sæt/",stood:"/stʊd/",fell:"/fel/",fallen:"/ˈfɔːlən/",
+ broke:"/brəʊk/",broken:"/ˈbrəʊkən/",wrote:"/rəʊt/",written:"/ˈrɪtən/",
+ spoke:"/spəʊk/",spoken:"/ˈspəʊkən/",drove:"/drəʊv/",driven:"/ˈdrɪvən/",
+ forgot:"/fəˈɡɒt/",forgotten:"/fəˈɡɒtən/",got:"/ɡɒt/",gotten:"/ˈɡɒtən/",
+ made:"/meɪd/",did:"/dɪd/",done:"/dʌn/",had:"/hæd/",was:"/wɒz/",were:"/wɜːr/",
+ been:"/biːn/",ate:"/eɪt/",eaten:"/ˈiːtən/",drank:"/dræŋk/",slept:"/slept/",
+ kept:"/kept/",held:"/held/",heard:"/hɜːrd/",lost:"/lɒst/",paid:"/peɪd/",
+ sent:"/sent/",built:"/bɪlt/",grew:"/ɡruː/",grown:"/ɡrəʊn/",threw:"/θruː/",
+ chose:"/tʃəʊz/",chosen:"/ˈtʃəʊzən/",began:"/bɪˈɡæn/",won:"/wʌn/",
+ understood:"/ˌʌndərˈstʊd/",became:"/bɪˈkeɪm/",meant:"/ment/",shook:"/ʃʊk/",
+ stole:"/stəʊl/",tore:"/tɔːr/",hid:"/hɪd/",lit:"/lɪt/",shot:"/ʃɒt/",
+ drew:"/druː/",flew:"/fluː/",died:"/daɪd/"};
+var LW_POS_OVERRIDE={versace:"專有名詞（品牌）",jumbo:"形容詞",jewellery:"名詞",jewelry:"名詞",jewel:"名詞",riches:"名詞（複數）"};
 /* 使用情境：何時用、跟誰說 */
 var LW_USAGE={
  jumbo:["形容超大尺寸、點餐或買東西加大時用","跟朋友、店員說都可以，如 jumbo size 就是特大號"],
@@ -20014,12 +20102,12 @@ function lwEnsureTools(){
   var lead=view.querySelector(":scope > .lead");
   if(lead&&!lead.dataset.lwLead){
     lead.dataset.lwLead="1";
-    lead.textContent="點英文單字看中文介紹；點單字下方的諧音塊，聽那個音節；▶連唸逐塊唸完再唸整字。";
+    lead.textContent="點英文單字看中文介紹；單字下方是諧音塊，點一塊聽那個音節；連起來的片語下方有片語中文。";
   }
   if(!view.querySelector(":scope > .lyric-tools")){
     var tools=document.createElement("div");
     tools.className="lyric-tools";
-    tools.innerHTML=lwToggleHtml()+'<span class="lt-hint">開：每字下方有可點的諧音音節塊；關：只看英文</span>';
+    tools.innerHTML=lwToggleHtml()+'<span class="lt-hint">開：每字下方有諧音塊、片語下方有中文；關：不顯示諧音塊</span>';
     if(lead&&lead.nextSibling)view.insertBefore(tools,lead.nextSibling);
     else view.insertBefore(tools,view.firstChild);
   }
@@ -20058,6 +20146,183 @@ function lwHomoChunksHtml(info){
       +'" title="逐音節慢慢唸，再唸整字">▶連唸</button>';
   return h;
 }
+
+/* ===== 片語中文：把連起來的字分組，組下方放這一小段的意思（不是整句） ===== */
+var LW_PHRASE_ZH={the:"",a:"一個",an:"一個",and:"和",but:"但",or:"或",so:"所以",
+ if:"如果",of:"的",to:"到",in:"在",on:"在",at:"在",from:"從",with:"和",
+ without:"沒有",for:"為了",by:"靠",into:"進",over:"越過",under:"在…下",like:"像",
+ as:"像",than:"比",after:"之後",before:"之前",about:"關於",through:"穿過",
+ when:"當",where:"哪裡",what:"什麼",why:"為什麼",how:"如何",who:"誰",
+ not:"不",no:"不",all:"全部",very:"很",just:"只是",now:"現在",then:"然後",
+ again:"再",still:"仍然",even:"甚至",only:"只有",too:"也",also:"也",
+ never:"從不",always:"總是",ever:"曾經",here:"這裡",there:"那裡",
+ this:"這",that:"那",these:"這些",those:"那些",
+ my:"我的",your:"你的",his:"他的",her:"她的",its:"它的",our:"我們的",their:"他們的",
+ i:"我",you:"你",he:"他",she:"她",we:"我們",they:"他們",me:"我",him:"他",
+ us:"我們",them:"他們",it:"它",is:"是",are:"是",am:"是",was:"是",were:"是",
+ be:"是",been:"是",will:"會",would:"會",can:"能",could:"能",should:"應該",
+ may:"可能",might:"可能",must:"必須",do:"做",does:"做",did:"做",
+ have:"有",has:"有",had:"有",gonna:"要",wanna:"想要",gotta:"必須",
+ yeah:"對",oh:"喔",ooh:"喔",la:"啦",baby:"寶貝",up:"起來",down:"下去",
+ out:"出去",off:"離開",away:"離開",back:"回來"};
+function lwPhraseWordZh(word){
+  var key=lwNorm(word);
+  if(!key)return "";
+  if(LW_PHRASE_ZH[key]!==undefined)return LW_PHRASE_ZH[key];
+  if(/'s$/.test(key)&&LW_PHRASE_ZH[key.slice(0,-2)]===undefined){
+    var baseZh=lwPhraseWordZh(key.slice(0,-2));
+    if(baseZh)return baseZh+"的";
+  }
+  var info=lwResolve(word);
+  var zh=info?String(info.zh||""):"";
+  zh=zh.split(/[；;]/)[0].replace(/（[^）]*）/g,"").trim();
+  if(zh.length>7)zh=zh.split(/[、，,]/)[0].trim();
+  if(!zh||/^[A-Za-z]/.test(zh))return word; /* 專有名詞／查不到：留英文 */
+  return zh;
+}
+var LW_PHRASE_WHOLE={"give up":"放棄","wake up":"醒來","get up":"起床",
+ "stand up":"站起來","hold on":"撐住","let go":"放手","come back":"回來",
+ "go back":"回去","go away":"離開","run away":"逃跑","far away":"很遠的地方",
+ "look at":"看","listen to":"聽","wait for":"等","think of":"想起",
+ "dream of":"夢想","fall in love":"墜入愛河","in love":"戀愛中",
+ "of course":"當然","thank you":"謝謝你","i love you":"我愛你",
+ "miss you":"想你","need you":"需要你","want you":"想要你",
+ "where are you":"你在哪裡","how are you":"你好嗎","who are you":"你是誰",
+ "right now":"現在立刻","all night":"整夜","every day":"每天",
+ "one day":"有一天","some day":"總有一天","someday":"總有一天","tonight":"今晚"};
+function lwPhraseZh(words){
+  var whole=LW_PHRASE_WHOLE[words.map(function(w){return lwNorm(w);}).join(" ")];
+  if(whole)return whole;
+  var out="";
+  words.forEach(function(w,wi){
+    /* 動詞後面的 up/down/out/off 是小尾巴，不另外翻 */
+    if(wi>0&&/^(up|down|out|off)$/.test(lwNorm(w)))return;
+    var zh=lwPhraseWordZh(w);
+    if(!zh)return;
+    if(out&&(/^[A-Za-z]/.test(zh)||/[A-Za-z]$/.test(out)))out+=" ";
+    out+=zh;
+  });
+  return out;
+}
+var LW_PREP={in:1,on:1,at:1,to:1,for:1,from:1,with:1,without:1,about:1,into:1,
+ over:1,under:1,by:1,like:1,after:1,before:1,through:1,of:1,off:1,against:1,
+ behind:1,between:1,near:1,upon:1,onto:1,across:1,around:1};
+var LW_DET={the:1,a:1,an:1,my:1,your:1,his:1,her:1,its:1,our:1,their:1,
+ this:1,that:1,these:1,those:1,each:1,every:1,any:1,some:1,no:1};
+var LW_PRON={i:1,you:1,he:1,she:1,we:1,they:1,it:1,me:1,him:1,us:1,them:1};
+var LW_AUX={will:1,would:1,can:1,could:1,should:1,may:1,might:1,must:1,
+ do:1,does:1,did:1,have:1,has:1,had:1,am:1,is:1,are:1,was:1,were:1,
+ be:1,been:1,being:1,gonna:1,wanna:1,gotta:1};
+var LW_CONJ={and:1,but:1,or:1,so:1};
+var LW_PART={up:1,down:1,out:1,off:1,away:1,back:1,on:1,in:1};
+var LW_ADV={never:1,always:1,just:1,still:1,even:1,only:1,really:1,not:1};
+var LW_Q={what:1,where:1,when:1,why:1,how:1,who:1};
+function lwPosOf(word){
+  var info=lwResolve(word);
+  return info?String(info.pos||""):"";
+}
+function lwIsFunc(k){
+  return !!(LW_PREP[k]||LW_DET[k]||LW_PRON[k]||LW_AUX[k]||LW_CONJ[k]||LW_Q[k]);
+}
+/* 把一行的字切成片語：回傳 [[字...],...]，breaks[i]=true 表示第 i 字後有標點要斷 */
+function lwChunkPhrases(words,breaks){
+  var keys=words.map(function(w){return lwNorm(w);});
+  var groups=[],i=0;
+  function take(n){var g=words.slice(i,i+n);i+=n;return g;}
+  function nounTail(max){
+    /* 從 i 開始吃形容詞／名詞（最多 max 個），遇到動詞或功能字停 */
+    var n=0;
+    while(n<max&&i+n<words.length){
+      var k=keys[i+n];
+      if(lwIsFunc(k))break;
+      var pos=lwPosOf(words[i+n]);
+      if(/動詞/.test(pos)&&!/名詞/.test(pos))break;
+      if(/副詞/.test(pos)&&!/形容詞|名詞/.test(pos))break;
+      n++;
+      if(breaks[i+n-1])break;
+    }
+    return n;
+  }
+  while(i<words.length){
+    var k=keys[i],start=i;
+    if(LW_CONJ[k]&&i+1<words.length&&!breaks[i]){
+      i++; /* 連接詞跟後面的名詞組一起 */
+      if(LW_DET[keys[i]]){i++;i+=nounTail(2);}
+      else if(LW_PRON[keys[i]]){i++;}
+      else i+=Math.max(1,nounTail(3));
+    }else if(LW_PREP[k]&&i+1<words.length&&!breaks[i]){
+      i++;
+      if(LW_DET[keys[i]]){i++;i+=nounTail(2);}
+      else if(LW_PRON[keys[i]]){i++;}
+      else i+=Math.max(1,nounTail(2));
+    }else if(LW_DET[k]&&i+1<words.length&&!breaks[i]){
+      i++;i+=Math.max(1,nounTail(3));
+    }else if(LW_PRON[k]&&i+1<words.length&&!breaks[i]){
+      i++;
+      while(i<words.length&&LW_AUX[keys[i]]&&!breaks[i-1])i++;
+      if(i<words.length&&!breaks[i-1]&&!lwIsFunc(keys[i])
+        &&(/動詞/.test(lwPosOf(words[i]))||/(ing|ed)$/.test(keys[i])))i++;
+      if(i<words.length&&LW_PART[keys[i]]&&!breaks[i-1])i++;
+    }else if(LW_Q[k]&&i+1<words.length&&!breaks[i]){
+      i++;
+      while(i<words.length&&(LW_AUX[keys[i]]||LW_PRON[keys[i]])&&!breaks[i-1])i++;
+    }else if(LW_AUX[k]&&i+1<words.length&&!breaks[i]){
+      i++;
+      while(i<words.length&&LW_AUX[keys[i]]&&!breaks[i-1])i++;
+      if(i<words.length&&!breaks[i-1]&&!lwIsFunc(keys[i]))i++;
+    }else if(LW_ADV[k]&&i+1<words.length&&!breaks[i]
+      &&/動詞/.test(lwPosOf(words[i+1]))){
+      i+=2;
+      if(i<words.length&&LW_PART[keys[i]]&&!breaks[i-1])i++;
+    }else if(/動詞/.test(lwPosOf(words[i]))&&!/名詞/.test(lwPosOf(words[i]))){
+      i++;
+      if(i<words.length&&!breaks[i-1]
+        &&(LW_PART[keys[i]]||LW_PRON[keys[i]]))i++;
+    }else{
+      var n=nounTail(3);
+      i+=Math.max(1,n);
+    }
+    if(i===start)i++;
+    groups.push(words.slice(start,i));
+    if(breaks[i-1]){/* 標點後自然斷組，下一組重新開始 */}
+  }
+  return groups;
+}
+function lwPhraseGroupLine(enEl){
+  if(!enEl||enEl.dataset.phraseDone)return;
+  var wraps=Array.prototype.slice.call(
+    enEl.querySelectorAll(":scope > .lyric-word-wrap"));
+  if(wraps.length<2)return;
+  /* 收集每個字後面的標點（逗號句號處斷片語） */
+  var breaks=[],nodes=Array.prototype.slice.call(enEl.childNodes),wi=-1;
+  nodes.forEach(function(node){
+    if(node.nodeType===1&&node.classList.contains("lyric-word-wrap"))wi++;
+    else if(node.nodeType===3&&wi>=0&&/[,.;:!?…—]/.test(node.textContent))
+      breaks[wi]=true;
+  });
+  var words=wraps.map(function(w){
+    var btn=w.querySelector(".tap-word");
+    return btn?(btn.dataset.tapWord||btn.textContent):"";});
+  var groups=lwChunkPhrases(words,breaks);
+  if(groups.length<1)return;
+  enEl.dataset.phraseDone="1";
+  var idx=0;
+  groups.forEach(function(g){
+    var phrase=document.createElement("span");phrase.className="lyric-phrase";
+    var row=document.createElement("span");row.className="lyric-phrase-words";
+    var first=wraps[idx];
+    first.parentNode.insertBefore(phrase,first);
+    g.forEach(function(){row.appendChild(wraps[idx++]);});
+    phrase.appendChild(row);
+    var zh=lwPhraseZh(g);
+    if(zh){
+      var lab=document.createElement("span");lab.className="lyric-phrase-zh";
+      lab.textContent=zh;
+      lab.setAttribute("aria-label","片語中文："+zh);
+      phrase.appendChild(lab);
+    }
+  });
+}
 var lwDecorating=false;
 function lwDecorate(){
   var view=document.getElementById("view-songs");if(!view||lwDecorating)return;
@@ -20078,6 +20343,7 @@ function lwDecorate(){
         btn.title="點一下看 "+info.display+" 的中文介紹";
       }
     });
+    view.querySelectorAll(".lyric-line .line-text .en").forEach(lwPhraseGroupLine);
     /* 歌詞頁其他可點字也標明是看介紹 */
     view.querySelectorAll("[data-tap-word]").forEach(function(btn){
       if(btn.dataset.lwLabeled)return;btn.dataset.lwLabeled="1";
@@ -20210,7 +20476,7 @@ function lwCloseWord(){
 function lwCleanLineText(el){
   if(!el)return "";
   var clone=el.cloneNode(true);
-  clone.querySelectorAll(".lyric-homo").forEach(function(x){x.remove();});
+  clone.querySelectorAll(".lyric-homo,.lyric-phrase-zh").forEach(function(x){x.remove();});
   return clone.textContent.replace(/\s+/g," ").trim();
 }
 function lwContextFrom(btn){
