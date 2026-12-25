@@ -89,9 +89,9 @@ place:[
 ["convenient","方便的","形容詞","/kənˈviːniənt/","肯維尼恩特","來得很順、不用費力，就是 convenient 方便的。","Online learning is convenient for busy students.","線上學習對忙碌的學生很方便。"]
 ],
 verb:[
-["decide","決定","動詞","/dɪˈsaɪd/","迪賽德","de ＋ cide（切），切掉其他選項、留下一個，就是 decide。","I need to decide which course to take.","我需要決定要修哪門課。"],
+["decide","決定","迪・ˈ賽ㄉ","/dɪˈsaɪd/","迪賽德","de ＋ cide（切），切掉其他選項、留下一個，就是 decide。","I need to decide which course to take.","我需要決定要修哪門課。"],
 ["choose","選擇","動詞","/tʃuːz/","邱斯","從幾個裡面「邱斯」一個，choose 就是選擇。","Choose a topic that interests you.","選一個你感興趣的主題。"],
-["remember","記得；想起","動詞","/rɪˈmembər/","瑞曼伯","把事情放回腦中，就是 remember 記得。","I cannot remember his name.","我想不起他的名字。"],
+["remember","記得；想起","瑞・ˈ曼・伯","/rɪˈmembər/","瑞曼伯","把事情放回腦中，就是 remember 記得。","I cannot remember his name.","我想不起他的名字。"],
 ["forget","忘記","動詞","/fərˈɡet/","佛給特","記憶拿不回來了，就是 forget 忘記。","Do not forget to bring your notebook.","不要忘記帶筆記本。"],
 ["understand","理解；懂","動詞","/ˌʌndərˈstænd/","安德斯坦德","under（下面）＋ stand（站），站在下面看懂，就是 understand。","I understand the main idea, but not every word.","我懂主旨，但不是每個字都懂。"],
 ["believe","相信","動詞","/bɪˈliːv/","比利夫","心裡覺得這是真的，就是 believe 相信。","I believe small steps can make a big change.","我相信小步也能帶來大改變。"],
@@ -2404,7 +2404,7 @@ const LISTEN_LESSONS=[
 {title:"科技不夠，還需要動機",tag:"聽說基礎",goal:"上次那段太難的話，拆開慢慢聽。這課聽完你就全懂了。",
  words:[
   ["technology","科技","泰克諾勒基","Technology can help students.","科技可以幫學生。","technology"],
-  ["need","需要","尼德","Students need practice.","學生需要練習。","need"],
+  ["need","需要","尼ㄉ","Students need practice.","學生需要練習。","need"],
   ["enough","足夠","依納夫","Technology is not enough.","科技還不夠。","enough"],
   ["motivation","動機","摸提維申","Students need motivation.","學生需要動機。","motivation"],
   ["practice","練習","普瑞克提斯","I practice every day.","我每天練習。","practice"]],
@@ -2419,7 +2419,7 @@ const LISTEN_LESSONS=[
   ["interested","有興趣的","因垂斯提德","I am interested in science.","我對科學有興趣。","interested"],
   ["important","重要的","因波騰特","Practice is important.","練習很重要。","important"],
   ["because","因為","比考斯","I learn because I like science.","我學習，因為我喜歡科學。","because"],
-  ["better","更好","貝特","I want to speak better.","我想說得更好。","better"],
+  ["better","更好","貝・特","I want to speak better.","我想說得更好。","better"],
   ["teacher","老師","提丘","Good teachers help students.","好老師幫助學生。","teacher"]],
  sentences:[
   ["I am interested in learning science.","我對學習科學有興趣。","interested in = 對……有興趣；learning = 學習（learn + ing）。"],
@@ -2767,16 +2767,16 @@ const SONGS=[
  blank:"blue",
  url:"https://www.youtube.com/watch?v=iFbbnzR2E88",srcLabel:"來源：Glass Animals – The Other Side Of Paradise (Fan Lyric Video)／GlassAnimalsVEVO（官方頻道，無 MV 講話）",
  vocab:[
-  ["paradise","天堂；樂園","派・瑞・戴斯","This island is a paradise.","這座島是個樂園。"],
-  ["wicked","邪惡的；殘酷的","威・克德","That is a wicked truth.","那是一個殘酷的真相。"],
-  ["truth","真相；事實","吹斯","Tell me the truth.","告訴我真相。"],
-  ["ghost","幽靈；影子般的人","勾斯特","I do not want a ghost.","我不想要一個影子。"],
-  ["settle","勉強接受；安頓下來","賽・偷","Do not settle for less.","不要勉強接受更差的。"],
-  ["rush","匆忙；一股衝勁","拉許","Do not rush. Take your time.","不要趕，慢慢來。"],
-  ["grip","緊握；抓牢","格瑞普","Keep a grip on your dream.","抓牢你的夢想。"],
-  ["numb","麻木的；沒感覺的","納姆","My hands feel numb.","我的手麻麻的。"],
-  ["blame","責怪","布・雷姆","Do not blame yourself.","不要責怪你自己。"],
-  ["crazy","瘋狂的","克・瑞・西","That idea is crazy, but I like it.","那個想法很瘋狂，但我喜歡。"]],
+  ["paradise","天堂；樂園","派・熱・代ㄙ","This island is a paradise.","這座島是個樂園。"],
+  ["wicked","邪惡的；殘酷的","維・克ㄉ","That is a wicked truth.","那是一個殘酷的真相。"],
+  ["truth","真相；事實","trueㄙ","Tell me the truth.","告訴我真相。"],
+  ["ghost","幽靈；影子般的人","goㄙㄊ","I do not want a ghost.","我不想要一個影子。"],
+  ["settle","勉強接受；安頓下來","色・偷","Do not settle for less.","不要勉強接受更差的。"],
+  ["rush","匆忙；一股衝勁","拉ㄒ","Do not rush. Take your time.","不要趕，慢慢來。"],
+  ["grip","緊握；抓牢","格里ㄆ","Keep a grip on your dream.","抓牢你的夢想。"],
+  ["numb","麻木的；沒感覺的","拿姆","My hands feel numb.","我的手麻麻的。"],
+  ["blame","責怪","布雷姆","Do not blame yourself.","不要責怪你自己。"],
+  ["crazy","瘋狂的","克瑞・西","That idea is crazy, but I like it.","那個想法很瘋狂，但我喜歡。"]],
  phrases:[
   ["bye bye baby blue","再見了，baby blue","bye bye 是口語的再見；baby blue 在這首歌裡是對那個人的稱呼，帶著淡藍色的憂鬱感。副歌第一句就是它，先唱順這句。"],
   ["settle for","勉強接受；退而求其次","settle 本來是安頓下來，settle for 是「只好接受這個」。論文和日常都常用：settle for less 勉強接受更少的。"],
@@ -2796,11 +2796,11 @@ const SONGS=[
  blank:"without",
  url:"https://www.youtube.com/watch?v=xl8thVrlvjI",srcLabel:"來源：See You Again (feat. Charlie Puth)／Wiz Khalifa - Topic（官方音訊）",
  vocab:[
-  ["without","沒有；缺少","威・早特","I can't learn without practice.","沒有練習，我學不好。"],
-  ["again","再一次","阿・根","Please say it again.","請再說一次。"],
-  ["friend","朋友","夫・連德","You are my best friend.","你是我最好的朋友。"],
-  ["remember","記得；想起","瑞・門・伯","I remember your name.","我記得你的名字。"],
-  ["miss","想念；錯過","密斯","I miss my family.","我想念我的家人。"]],
+  ["without","沒有；缺少","維ㄉ・ˈ奧ㄊ","I can't learn without practice.","沒有練習，我學不好。"],
+  ["again","再一次","額・ˈ蓋恩","Please say it again.","請再說一次。"],
+  ["friend","朋友","夫蘭ㄉ","You are my best friend.","你是我最好的朋友。"],
+  ["remember","記得；想起","瑞・ˈ曼・伯","I remember your name.","我記得你的名字。"],
+  ["miss","想念；錯過","米ㄙ","I miss my family.","我想念我的家人。"]],
  phrases:[
   ["see you again","再見到你","see（看見）＋ you（你）＋ again（再一次），不是告別，是約好再見。"],
   ["without you","沒有你","without 後面直接接人或東西：without music 沒有音樂。"],
@@ -2813,11 +2813,11 @@ const SONGS=[
  blank:"yourself",
  url:"https://www.youtube.com/watch?v=oyEuk8j8imI",srcLabel:"來源：Justin Bieber – Love Yourself (PURPOSE : The Movement)／JustinBieberVEVO（官方版，無講話）",
  vocab:[
-  ["yourself","你自己","悠・瑟夫","Take care of yourself.","照顧好你自己。"],
-  ["should","應該","許德","You should rest today.","你今天應該休息。"],
+  ["yourself","你自己","魚爾・ˈ色爾ㄈ","Take care of yourself.","照顧好你自己。"],
+  ["should","應該","許ㄉ","You should rest today.","你今天應該休息。"],
   ["care","在乎；照顧","凱爾","I care about you.","我在乎你。"],
   ["better","更好的","貝・特","You can do better.","你可以做得更好。"],
-  ["alone","獨自一人","阿・漏恩","I study alone at night.","我晚上一個人讀書。"]],
+  ["alone","獨自一人","額・ˈ樓恩","I study alone at night.","我晚上一個人讀書。"]],
  phrases:[
   ["show off","炫耀；秀給別人看","show（秀）＋ off，合起來就是愛現。Don't show off! 不要炫耀！"],
   ["bye-bye","再見（口語）","比 goodbye 更輕鬆口語，唱歌裡超常出現，唸「掰掰」就對了。"],
@@ -2830,11 +2830,11 @@ const SONGS=[
  blank:"late",
  url:"https://www.youtube.com/watch?v=8ELbX5CMomE",srcLabel:"來源：Justin Bieber – Sorry (Lyric Video)／JustinBieberVEVO（官方歌詞版）",
  vocab:[
-  ["sorry","對不起；抱歉","搜・瑞","I am sorry I am late.","抱歉我遲到了。"],
-  ["late","晚的；遲到的","累特","It is too late now.","現在太晚了。"],
-  ["chance","機會","欠斯","Give me one more chance.","再給我一次機會。"],
-  ["forgive","原諒","佛・給夫","Please forgive me.","請原諒我。"],
-  ["mean","意思是；認真的","敏","I mean it. I am sorry.","我是認真的，對不起。"]],
+  ["sorry","對不起；抱歉","索・里","I am sorry I am late.","抱歉我遲到了。"],
+  ["late","晚的；遲到的","雷ㄊ","It is too late now.","現在太晚了。"],
+  ["chance","機會","欠ㄙ","Give me one more chance.","再給我一次機會。"],
+  ["forgive","原諒","佛・ˈ給ㄈ","Please forgive me.","請原諒我。"],
+  ["mean","意思是；認真的","民","I mean it. I am sorry.","我是認真的，對不起。"]],
  phrases:[
   ["too late","太晚了","too 是「太過頭」，too late、too tired（太累）都這樣用。"],
   ["say sorry","說對不起","say 後面接說出口的話：say hello、say thank you。"],
@@ -2847,11 +2847,11 @@ const SONGS=[
  blank:"mean",
  url:"https://www.youtube.com/watch?v=NywWB67Z7zQ",srcLabel:"來源：Justin Bieber – What Do You Mean? (Lyric Video)／JustinBieberVEVO（官方歌詞版）",
  vocab:[
-  ["mean","意思是","敏","What does this word mean?","這個字是什麼意思？"],
-  ["confused","困惑的；搞不懂的","肯・飛優斯德","I am confused. Please explain.","我搞不懂，請解釋一下。"],
-  ["say","說","say","What did you say?","你剛剛說什麼？"],
-  ["mind","心裡；介意","買恩德","Make up your mind.","下定決心吧。"],
-  ["decide","決定","迪・賽德","I can't decide yet.","我還沒辦法決定。"]],
+  ["mean","意思是","民","What does this word mean?","這個字是什麼意思？"],
+  ["confused","困惑的；搞不懂的","肯・ˈ飛優Zㄉ","I am confused. Please explain.","我搞不懂，請解釋一下。"],
+  ["say","說","色","What did you say?","你剛剛說什麼？"],
+  ["mind","心裡；介意","買恩ㄉ","Make up your mind.","下定決心吧。"],
+  ["decide","決定","迪・ˈ賽ㄉ","I can't decide yet.","我還沒辦法決定。"]],
  phrases:[
   ["what do you mean","你是什麼意思","mean 是「意思」，這句在論文討論和面試也超常用。"],
   ["make up your mind","下定決心","字面是「把心整理好」，就是不要再猶豫了。"],
@@ -2864,11 +2864,11 @@ const SONGS=[
  blank:"count",
  url:"https://www.youtube.com/watch?v=6k8cpUkKK4c",srcLabel:"來源：Bruno Mars – Count on Me (Official Lyric Video)／Bruno Mars（官方歌詞版）",
  vocab:[
-  ["count","數；靠得住","康特","Count to ten with me.","跟我一起數到十。"],
-  ["trust","信任","吹斯特","I trust you.","我信任你。"],
-  ["always","總是","奧・味斯","I will always help you.","我總是會幫你。"],
-  ["need","需要","尼德","Call me when you need help.","需要幫忙時打給我。"],
-  ["help","幫助","黑歐普","Can you help me?","你能幫我嗎？"]],
+  ["count","數；靠得住","康ㄊ","Count to ten with me.","跟我一起數到十。"],
+  ["trust","信任","特拉ㄙㄊ","I trust you.","我信任你。"],
+  ["always","總是","奧爾・wayZ","I will always help you.","我總是會幫你。"],
+  ["need","需要","尼ㄉ","Call me when you need help.","需要幫忙時打給我。"],
+  ["help","幫助","海普","Can you help me?","你能幫我嗎？"]],
  phrases:[
   ["count on me","靠我；交給我","count 本來是「數」，count on 是「指望、依靠」，是固定搭配。"],
   ["I'll be there","我會在那裡","I'll 是 I will 的縮寫，there 是「那裡」。朋友需要時就說這句。"],
@@ -2881,11 +2881,11 @@ const SONGS=[
  blank:"found",
  url:"https://www.youtube.com/watch?v=iKzRIweSBLA",srcLabel:"來源：Ed Sheeran – Perfect [Official Lyric Video]／Ed Sheeran（官方歌詞版）",
  vocab:[
-  ["perfect","完美的","波・飛克特","This song is perfect for practice.","這首歌很適合練習。"],
-  ["found","找到（find 的過去式）","方德","I found my key.","我找到我的鑰匙了。"],
-  ["heart","心","哈特","You are in my heart.","你在我心裡。"],
-  ["beautiful","美麗的","標・踢・佛","What a beautiful day!","多美的一天啊！"],
-  ["dance","跳舞；舞蹈","但斯","Let's dance together.","我們一起跳舞吧。"]],
+  ["perfect","完美的","潑・飛Kㄊ","This song is perfect for practice.","這首歌很適合練習。"],
+  ["found","找到（find 的過去式）","方ㄉ","I found my key.","我找到我的鑰匙了。"],
+  ["heart","心","哈ㄊ","You are in my heart.","你在我心裡。"],
+  ["beautiful","美麗的","標・踢・夫爾","What a beautiful day!","多美的一天啊！"],
+  ["dance","跳舞；舞蹈","但ㄙ","Let's dance together.","我們一起跳舞吧。"]],
  phrases:[
   ["fall in love","愛上；墜入愛河","fall 是「掉下去」，fall in love 就是掉進愛裡。"],
   ["for me","為了我；屬於我的","for 是「為了」，a love for me 是「一份給我的愛」。"],
@@ -7567,7 +7567,7 @@ function route500CardHtml(){
 /* ---- 拆音節 + 中文諧音（依音標產生） ---- */
 const LIB_FINALS=["a","ai","ei","ao","ou","e","i","u","ie","er","an","en","in","un","ang","eng","ing","ong","iao","iu","ian","uan","ui","uai","ua","eI","ae"];
 const LIB_HOMO={
-"":"啊愛欸奧歐額一烏耶而安恩因溫昂嗯林翁要優煙彎威歪哇欸愛",
+"":"阿愛欸奧歐額一烏耶而安恩因溫昂嗯林翁要優煙彎威歪哇欸愛",
 b:"巴拜杯包波伯比不別·班奔賓·幫崩冰·標·邊····貝巴",
 p:"帕派配跑剖潑皮普撇·潘噴拼·胖烹平·票·篇····佩帕",
 m:"媽買美毛謀麼米木滅·慢門民·忙夢明·秒謬面····美麥",
@@ -7608,25 +7608,34 @@ function libHomoChar(onset,final){
 }
 const LIB_VOWELS=new Set(["iː","ɪ","i","e","æ","ə","ʌ","ɑː","ɑ","ɒ","ɔː","ɔ","ʊ","uː","u","ɜː","ɜ","eɪ","aɪ","ɔɪ","aʊ","əʊ","ɪə","eə","ʊə","a","o"]);
 function libPhonemes(ipa){
-  let s=String(ipa||"").replace(/\//g,"").replace(/ˈ/g,"'").replace(/ˌ/g,",").replace(/ә/g,"ə").replace(/ɡ/g,"g").replace(/oʊ/g,"əʊ").trim();
-  const ph=[];let stressStart=-1;
+  let s=String(ipa||"").replace(/\//g,"").replace(/ˈ/g,"'").replace(/ˌ/g,",").replace(/ә/g,"ə").replace(/ɡ/g,"g").replace(/oʊ/g,"əʊ")
+    .replace(/ai/g,"aɪ").replace(/au/g,"aʊ").replace(/ei/g,"eɪ").replace(/ou/g,"əʊ").replace(/oi/g,"ɔɪ")
+    .replace(/ɑr/g,"ɑːr").replace(/ɔr/g,"ɔːr").replace(/ɜr/g,"ɜːr").trim();
+  const ph=[];let stressStart=-1;const stressStarts=[];
   const multi=["eɪ","aɪ","ɔɪ","aʊ","əʊ","ɪə","eə","ʊə","tʃ","dʒ","iː","uː","ɑː","ɔː","ɜː"];
   for(let i=0;i<s.length;){
     const c=s[i];
-    if(c==="'"){if(stressStart<0)stressStart=ph.length;i++;continue;}
+    if(c==="'"){stressStarts.push(ph.length);stressStart=ph.length;i++;continue;}
     if(c===","||c===" "||c==="."){i++;continue;}
     const two=s.substr(i,2);
     if(multi.indexOf(two)>=0){ph.push(two);i+=2;continue;}
     if("pbtdkgfvθðszʃʒhmnŋlrwjieæəʌɒɔʊuɑɜaɪoɚ".indexOf(c)>=0){ph.push(c);i++;continue;}
     i++;
   }
-  return {ph:ph,stressStart:stressStart};
+  return {ph:ph,stressStart:stressStart,stressStarts:stressStarts};
 }
 function libSyllabifyIpa(ipa){
   const parsed=libPhonemes(ipa),ph=parsed.ph;
   if(!ph.length)return {syls:[],stress:0};
   const nuclei=[];
   ph.forEach((p,i)=>{if(LIB_VOWELS.has(p))nuclei.push(i);});
+  /* 音節子音：student 的 -dent、pleasant、presence、recently 的 n 自己是一個音節 */
+  ph.forEach((p,i)=>{
+    if((p==="n"||p==="m")&&i>0&&!LIB_VOWELS.has(ph[i-1])
+       &&(i===ph.length-1||!LIB_VOWELS.has(ph[i+1]))
+       &&nuclei.indexOf(i-1)<0&&nuclei.indexOf(i+1)<0)nuclei.push(i);
+  });
+  nuclei.sort((a,b)=>a-b);
   const last=ph[ph.length-1];
   if((last==="l"||last==="m"||last==="n")&&ph.length>1&&!LIB_VOWELS.has(ph[ph.length-2])
      &&(nuclei.length===0||nuclei[nuclei.length-1]<ph.length-2)){
@@ -7663,7 +7672,7 @@ function libSyllabifyIpa(ipa){
 }
 function libOnsetKey(ph,vowel){
   const front=(vowel==="iː"||vowel==="ɪ"||vowel==="i"||vowel==="eɪ"||vowel==="e");
-  const map={p:"p",b:"b",t:"t",d:"d",k:"k",g:"g",f:"f",v:"w","θ":front?"x":"s","ð":"z",s:(vowel==="iː"?"x":"s"),z:"z",
+  const map={p:"p",b:"b",t:"t",d:"d",k:"k",g:"g",f:"f",v:"w","θ":front?"x":"s","ð":"d",s:((vowel==="iː"||vowel==="ɪ"||vowel==="i")?"x":"s"),z:"z",
     "ʃ":front?"x":"sh","ʒ":"r",h:"h",m:"m",n:"n","ŋ":"","l":"l",r:"r",w:"w",j:"y",
     "tʃ":front?"q":"ch","dʒ":front?"j":"zh"};
   return map[ph]!==undefined?map[ph]:"";
@@ -7672,10 +7681,66 @@ function libSylHomo(syl){
   let vi=syl.findIndex(p=>LIB_VOWELS.has(p));
   let onset,vowel,coda;
   if(vi<0){
-    const last=syl[syl.length-1];
-    onset=syl.slice(0,-1);vowel="ə";coda=[last];
+    const si=syl.findIndex((x,i)=>i>0&&(x==="n"||x==="m"||x==="l"));
+    if(si>0){onset=syl.slice(0,si);vowel="ə";coda=syl.slice(si);}
+    else{const last=syl[syl.length-1];onset=syl.slice(0,-1);vowel="ə";coda=[last];}
   }else{
     onset=syl.slice(0,vi);vowel=syl[vi];coda=syl.slice(vi+1);
+  }
+  /* 特殊音節：依 IPA 修正怪諧音（sunswept 的 swept＝死為ㄆㄊ、sun＝桑、sit＝西ㄊ） */
+  const codaExtra=(base)=>libCodaExtra(coda,base||"e",vowel,"").extra;
+  if(onset.length===2&&onset[0]==="s"&&onset[1]==="w")
+    return "死"+libSylHomo(["w",vowel].concat(coda));
+  if(onset.length===3&&onset[0]==="s"&&onset[1]==="k"&&onset[2]==="w")
+    return "死"+libSylHomo(["k","w",vowel].concat(coda));
+  if(onset.length===1&&onset[0]==="ʃ"&&vowel==="ə"){
+    if(coda[0]==="n")return "神"+libCodaExtra(coda.slice(1),"en",vowel,"sh").extra;
+    if(coda.length===1&&coda[0]==="r")return "許";
+    return "許"+codaExtra("e");
+  }
+  if(onset.length===1&&onset[0]==="tʃ"&&vowel==="ə"){
+    if(coda[0]==="n")return "陳"+libCodaExtra(coda.slice(1),"en",vowel,"ch").extra;
+    if(coda.length===1&&coda[0]==="r")return "丘";
+    return "丘"+codaExtra("e");
+  }
+  if(onset.length===1&&onset[0]==="ʒ"&&vowel==="ə"){
+    if(coda[0]==="n")return "人"+libCodaExtra(coda.slice(1),"en",vowel,"r").extra;
+    if(coda.length===1&&coda[0]==="r")return "熱";
+    return "熱"+codaExtra("e");
+  }
+  if(onset.length===1&&onset[0]==="dʒ"&&vowel==="ə"){
+    if(coda[0]==="n")return "真"+libCodaExtra(coda.slice(1),"en",vowel,"zh").extra;
+    if(coda.length===1&&coda[0]==="r")return "舉";
+    return "這"+codaExtra("e");
+  }
+  if(onset.length===1&&(onset[0]==="z"||onset[0]==="ð")&&(vowel==="ə"||vowel==="ɪ")&&coda[0]==="n")
+    return "真"+libCodaExtra(coda.slice(1),"en",vowel,"zh").extra;
+  if(onset.length===1&&onset[0]==="z"&&vowel==="e")
+    return "這"+codaExtra("e");
+  if(onset.length===1&&onset[0]==="z"&&(vowel==="i"||vowel==="ɪ")&&!coda.length)
+    return "西";
+  if(onset.length===1&&(onset[0]==="t"||onset[0]==="d")&&(vowel==="ə"||vowel==="ɪ")&&coda[0]==="n")
+    return "登"+libCodaExtra(coda.slice(1),"en",vowel,"d").extra;
+  if(onset.length===1&&onset[0]==="l"&&(vowel==="ə"||vowel==="ɪ")&&coda[0]==="n")
+    return "倫"+libCodaExtra(coda.slice(1),"en",vowel,"l").extra;
+  if(onset.length===1&&onset[0]==="v"&&vowel==="ə"&&coda[0]==="n")
+    return "文"+libCodaExtra(coda.slice(1),"en",vowel,"w").extra;
+  if(onset.length===1&&onset[0]==="v"&&vowel==="ə")
+    return "佛"+codaExtra("e");
+  if(onset.length===1&&onset[0]==="f"&&vowel==="əʊ")
+    return "佛"+codaExtra("e");
+  if(onset.length===1&&onset[0]==="b"&&vowel==="e")
+    return "貝"+codaExtra("ei");
+  if(onset.length===1&&onset[0]==="p"&&vowel==="e"&&coda[0]!=="n")
+    return "佩"+codaExtra("ei");
+  if(onset.length===1&&onset[0]==="n"&&vowel==="ə"&&coda[0]==="l")
+    return "呢爾"+libCodaExtra(coda.slice(1),"e",vowel,"n").extra;
+  if(onset.length===1&&onset[0]==="r"&&vowel==="ə"&&coda[0]==="l")
+    return "熱爾"+libCodaExtra(coda.slice(1),"e",vowel,"r").extra;
+  if(onset.length===2&&onset[1]==="j"&&vowel==="ə"&&(onset[0]==="n"||onset[0]==="l"||onset[0]==="v")){
+    const head={n:"尼",l:"利",v:"維"}[onset[0]];
+    if(coda[0]==="r")return head+"爾"+libCodaExtra(coda.slice(1),"e",vowel,"").extra;
+    return head+"恩"+codaExtra("en");
   }
   /* 子音叢：C+j+u 變 iao/iu；C+w 變 ui/uai/ua */
   if(onset.length===2&&onset[1]==="j"&&(vowel==="uː"||vowel==="ʊ"||vowel==="u")){
@@ -7727,7 +7792,7 @@ function libCodaExtra(coda,final,vowel,onsetKey){
     if(first==="n"){
       if(vowel==="e")final="en";
       else if(vowel==="æ")final="an";
-      else if(vowel==="ʌ")final=(["s","z","c","r","g","k","h"].indexOf(onsetKey)>=0)?"un":(onsetKey==="f"?"en":"an");
+      else if(vowel==="ʌ")final=(onsetKey==="s")?"ang":(onsetKey==="r"?"un":"an");
       else if(final==="a")final="an";else if(final==="e")final="en";
       else if(final==="i")final="in";else if(final==="u")final="un";
       else if(final==="ui")final="un";else if(final==="uai")final="uan";
@@ -7866,7 +7931,7 @@ const LIB_SIMPLE_WHOLE={
  "neɪm":"name","geɪm":"game","seɪm":"same","leɪt":"late","greɪt":"great","weɪt":"wait",
  "həʊm":"home","wɜːk":"work","bʊk":"book","lʊk":"look","gʊd":"good","fuːd":"food","skuːl":"school","ruːm":"room",
  "klɑːs":"class","bɜːθ":"birth","wiːk":"week","end":"end","sʌm":"some","θɪŋ":"thing","mæn":"man",
- "sʌn":"sun","muːn":"moon","stɑːr":"star","reɪn":"rain","haʊs":"house","maʊs":"mouse","wʌn":"one","tuː":"to",
+ "muːn":"moon","stɑːr":"star","reɪn":"rain","haʊs":"house","maʊs":"mouse","wʌn":"one","tuː":"to",
  "ɪt":"it","ɪn":"in","ɒn":"on","ʌp":"up","æt":"at","fɔːr":"for","ɔːr":"or","eɪ":"A","aɪ":"I"
 };
 const LIB_SIMPLE_SET=new Set(Object.values(LIB_SIMPLE_WHOLE).map(x=>x.toLowerCase()));
@@ -7892,9 +7957,19 @@ function libSimpleHomoSyl(syl){
    part 是該音節的英文拼法，用來確認尾字真的是尾音（data 的特不動、ter 的特不動）。 */
 function homoTailFix(part,homo){
   homo=String(homo||"");
-  if(!homo||/^[a-z]/i.test(homo))return homo;
-  var p=String(part||"").toLowerCase().replace(/[^a-z]/g,"");
+  if(!homo||/^[a-z]+$/i.test(homo))return homo;
+  homo=homo.replace(/^啊/,"阿");
+  var p=String(part||"").toLowerCase().replace(/[^a-z']/g,"");
+  if(p==="ing")return "林";
   if(/ing$/.test(p)&&homo.slice(-1)==="英")return homo.slice(0,-1)+"林";
+  /* 雙尾音：特斯→ㄊㄙ、德茲→ㄉZ、克斯→Kㄙ、斯特→ㄙㄊ（students、ghost、trust） */
+  var multi=[["特斯","ㄊㄙ"],["德茲","ㄉZ"],["特茲","ㄊZ"],["克斯","Kㄙ"],["格茲","ㄍZ"],
+    ["夫茲","ㄈZ"],["普斯","ㄆㄙ"],["布茲","ㄅZ"],["斯特","ㄙㄊ"],["克特","Kㄊ"]];
+  for(var mi=0;mi<multi.length;mi++){
+    if(homo.length>multi[mi][0].length&&homo.slice(-multi[mi][0].length)===multi[mi][0])
+      return homo.slice(0,-multi[mi][0].length)+multi[mi][1];
+  }
+  if(/n't$/.test(p)&&homo.slice(-1)==="特")return homo.slice(0,-1)+"ㄊ";
   if(/ly$/.test(p)&&homo.slice(-1)==="里")return homo.slice(0,-1)+"利";
   if(homo.length<2)return homo;
   var map={"特":"ㄊ","德":"ㄉ","克":"K","格":"ㄍ","普":"ㄆ","布":"ㄅ","夫":"ㄈ","斯":"ㄙ","茲":"Z","許":"ㄒ","取":"ㄑ","舉":"ㄐ"};
@@ -7911,6 +7986,11 @@ function homoTailFix(part,homo){
 function homoApproxIpa(word){
   var w=String(word||"").toLowerCase().replace(/[^a-z]/g,"");
   if(!w)return "";
+  /* 先把拼字規則換成暫存符號，避免後面的單母音規則把 aɪ/uː 再改壞
+     （moonlight 以前變慢-拉-it，就是 oo→uː 又被 u→ʌ 改掉） */
+  var hold=[];
+  function H(ipa){hold.push(ipa);return "\uE000"+String.fromCharCode(0xE100+hold.length-1);}
+  var s=w;
   var rules=[
     [/tions?/g,"ʃən"],[/sions?/g,"ʒən"],[/cious|tious/g,"ʃəs"],[/ture/g,"tʃər"],
     [/sure/g,"ʒər"],[/ough/g,"ʌf"],[/augh/g,"ɔː"],[/eigh/g,"eɪ"],[/igh/g,"aɪ"],
@@ -7922,21 +8002,30 @@ function homoApproxIpa(word){
     [/ei|ey/g,"eɪ"],[/ue|ui/g,"uː"],[/eu|ew/g,"juː"],
     [/er|ir|ur/g,"ɜːr"],[/ar/g,"ɑːr"],[/or/g,"ɔːr"]
   ];
-  var s=w;
-  rules.forEach(function(r){s=s.replace(r[0],r[1]);});
-  s=s.replace(/a([^aeiou])e$/,"eɪ$1").replace(/i([^aeiou])e$/,"aɪ$1")
-     .replace(/o([^aeiou])e$/,"əʊ$1").replace(/u([^aeiou])e$/,"juː$1")
+  rules.forEach(function(r){s=s.replace(r[0],function(){return H(r[1]);});});
+  s=s.replace(/a([^aeiou])e$/,function(m,c){return H("eɪ")+c;})
+     .replace(/i([^aeiou])e$/,function(m,c){return H("aɪ")+c;})
+     .replace(/o([^aeiou])e$/,function(m,c){return H("əʊ")+c;})
+     .replace(/u([^aeiou])e$/,function(m,c){return H("juː")+c;})
      .replace(/([^aeiou])e$/,"$1");
   s=s.replace(/c(?=[eiy])/g,"s").replace(/g(?=[eiy])/g,"dʒ")
-     .replace(/x/g,"ks").replace(/j/g,"dʒ").replace(/y$/g,"i")
+     .replace(/c/g,"k").replace(/x/g,"ks").replace(/j/g,"dʒ").replace(/y$/g,"i")
      .replace(/a/g,"æ").replace(/e/g,"e").replace(/i/g,"ɪ")
      .replace(/o/g,"ɒ").replace(/u/g,"ʌ").replace(/y/g,"ɪ");
   s=s.replace(/(.)\1+/g,"$1");
+  s=s.replace(/\uE000([\uE100-\uE1FF])/g,function(m,c){return hold[c.charCodeAt(0)-0xE100]||"";});
   return "/"+s+"/";
 }
 function homoAutoSplit(word,ipa){
   var key=String(word||"").toLowerCase().replace(/[^a-z]/g,"");
   if(!key)return {parts:[String(word||"")],homos:[""],stress:0};
+  if(typeof LIB_WORD_HOMO!=="undefined"&&LIB_WORD_HOMO[key])
+    return {parts:LIB_WORD_HOMO[key].parts.slice(),homos:LIB_WORD_HOMO[key].homos.slice(),
+      stress:LIB_WORD_HOMO[key].stress||0};
+  if(typeof compoundInfo==="function"){
+    var comp=compoundInfo(key);
+    if(comp)return {parts:comp.parts,homos:comp.homos,stress:comp.stress,compound:comp};
+  }
   var syl=libSyllabifyIpa(ipa||"");
   if(!syl.syls.length)syl=libSyllabifyIpa(homoApproxIpa(key));
   if(!syl.syls.length)return {parts:[key],homos:[key],stress:0};
@@ -7960,13 +8049,20 @@ function homoSplitText(w){
     }
     if(typeof libSplitInfo==="function"){
       var info=libSplitInfo(obj);
-      if(info&&info.homos&&info.homos.join(""))return info.homos.join("－");
+      if(info&&info.homos&&info.homos.join(""))
+        return info.homos.map(function(h,i){
+          return (info.parts.length>1&&i===info.stress)?"ˈ"+h:h;}).join("－");
     }
     if(obj.homo)return homoTailFix(obj.en,obj.homo);
     return homoAutoSplit(obj.en,obj.ipa||"").homos.join("－");
   }catch(e){return (w&&w.homo)||"";}
 }
 const LIB_WORD_HOMO={
+ feather:{parts:["fea","ther"],homos:["飛","得"],stress:0},
+ jumbo:{parts:["ju","m","bo"],homos:["炸","姆","巴ㄡ"],stress:0},
+ jewellery:{parts:["jew","el","ry"],homos:["啾","額","里"],stress:0},
+ jewelry:{parts:["jew","el","ry"],homos:["啾","額","里"],stress:0},
+ jewel:{parts:["jew","el"],homos:["啾","額"],stress:0},
  squat:{parts:["squat"],homos:["死貴ㄊ"]},
  opening:{parts:["o","pen","ing"],homos:["歐","噴","林"]},
  queue:{parts:["queue"],homos:["邱"]},
@@ -7987,7 +8083,7 @@ const LIB_WORD_HOMO={
  conversation:{parts:["con","ver","sa","tion"],homos:["康","佛","誰","神"]},
  schedule:{parts:["sche","dule"],homos:["史給","就"]},
  appointment:{parts:["ap","point","ment"],homos:["額","剖因特","門特"]},
- available:{parts:["a","vai","la","ble"],homos:["額","尾","勒","波"]},
+ available:{parts:["a","vai","la","ble"],homos:["額","尾","勒","波"],stress:1},
  confirm:{parts:["con","firm"],homos:["肯","佛姆"]},
  department:{parts:["de","part","ment"],homos:["迪","帕特","門特"]},
  deadline:{parts:["dead","line"],homos:["戴德","來恩"]},
@@ -8015,7 +8111,7 @@ const LIB_WORD_HOMO={
  evening:{parts:["eve","ning"],homos:["伊夫","寧"]},
  afternoon:{parts:["af","ter","noon"],homos:["阿夫","特","努恩"]},
  yesterday:{parts:["yes","ter","day"],homos:["耶斯","特","day"]},
- tomorrow:{parts:["to","mor","row"],homos:["特","摩","柔"]},
+ tomorrow:{parts:["to","mor","row"],homos:["特","摩","柔"],stress:1},
  birthday:{parts:["birth","day"],homos:["birth","day"]},
  chocolate:{parts:["choc","o","late"],homos:["巧","科","里特"]},
  sandwich:{parts:["sand","wich"],homos:["散","威取"]},
@@ -8028,13 +8124,13 @@ const LIB_WORD_HOMO={
  passport:{parts:["pass","port"],homos:["帕斯","跑特"]},
  computer:{parts:["com","pu","ter"],homos:["科姆","皮尤","特"]},
  problem:{parts:["prob","lem"],homos:["普拉","布勒姆"]},
- important:{parts:["im","por","tant"],homos:["一姆","跑","騰特"]},
+ important:{parts:["im","por","tant"],homos:["一姆","跑","騰特"],stress:1},
  different:{parts:["dif","fer","ent"],homos:["迪","佛","任特"]},
  hungry:{parts:["hun","gry"],homos:["漢","格里"]},
  thirsty:{parts:["thir","sty"],homos:["瑟","斯提"]},
  difficult:{parts:["dif","fi","cult"],homos:["迪","菲","克特"]},
  minute:{parts:["mi","nute"],homos:["米","尼特"]},
- today:{parts:["to","day"],homos:["特","day"]},
+ today:{parts:["to","day"],homos:["特","day"],stress:1},
  hour:{parts:["hour"],homos:["奧爾"]},
  thousand:{parts:["thou","sand"],homos:["掃","贊德"]},
  usually:{parts:["u","su","al","ly"],homos:["優","祝","額","里"]},
@@ -8043,11 +8139,408 @@ const LIB_WORD_HOMO={
  garden:{parts:["gar","den"],homos:["加","登"]},
  dinosaur:{parts:["di","no","saur"],homos:["帶","了","搜"]},
  congratulations:{parts:["con","gra","tu","la","tions"],homos:["肯","抓","就","雷","神"]},
- document:{parts:["do","cu","ment"],homos:["大","侑","門特"]},
  date:{parts:["date"],homos:["day特"]},
  daylight:{parts:["day","light"],homos:["day","light"]},
- weekend:{parts:["week","end"],homos:["week","end"]}
+ weekend:{parts:["week","end"],homos:["week","end"]},
+ sunswept:{parts:["sun","swept"],homos:["桑","死為ㄆㄊ"]},
+ bedsit:{parts:["bed","sit"],homos:["貝ㄉ","西ㄊ"]},
+ poolside:{parts:["pool","side"],homos:["鋪","賽ㄉ"]},
+ riches:{parts:["ri","ches"],homos:["蕊","取ㄙ"]},
+ sun:{parts:["sun"],homos:["桑"]},
+ son:{parts:["son"],homos:["桑"]},
+ swept:{parts:["swept"],homos:["死為ㄆㄊ"]},
+ bed:{parts:["bed"],homos:["貝ㄉ"]},
+ sit:{parts:["sit"],homos:["西ㄊ"]},
+ sweet:{parts:["sweet"],homos:["死維ㄊ"]},
+ swim:{parts:["swim"],homos:["死維姆"]},
+ student:{parts:["stu","dent"],homos:["斯丟","登ㄊ"]},
+ duty:{parts:["du","ty"],homos:["丟","踢"]},
+ music:{parts:["mu","sic"],homos:["謬","子K"]},
+ human:{parts:["hu","man"],homos:["休","門"]},
+ sunny:{parts:["sun","ny"],homos:["桑","你"]},
+ funny:{parts:["fun","ny"],homos:["放","你"]},
+ document:{parts:["do","cu","ment"],homos:["大","俏","門ㄊ"]},
+ paradise:{parts:["pa","ra","dise"],homos:["派","熱","代ㄙ"]},
+ wicked:{parts:["wi","cked"],homos:["維","克ㄉ"]},
+ rush:{parts:["rush"],homos:["拉ㄒ"]},
+ grip:{parts:["grip"],homos:["格里ㄆ"]},
+ numb:{parts:["numb"],homos:["拿姆"]},
+ blame:{parts:["blame"],homos:["布雷姆"]},
+ crazy:{parts:["cra","zy"],homos:["克瑞","西"]},
+ should:{parts:["should"],homos:["許ㄉ"]},
+ better:{parts:["bet","ter"],homos:["貝","特"]},
+ sorry:{parts:["sor","ry"],homos:["索","里"]},
+ chance:{parts:["chance"],homos:["欠ㄙ"]},
+ mean:{parts:["mean"],homos:["民"]},
+ confused:{parts:["con","fused"],homos:["肯","飛優Zㄉ"]},
+ mind:{parts:["mind"],homos:["買恩ㄉ"]},
+ decide:{parts:["de","cide"],homos:["迪","賽ㄉ"]},
+ count:{parts:["count"],homos:["康ㄊ"]},
+ trust:{parts:["trust"],homos:["特拉ㄙㄊ"]},
+ need:{parts:["need"],homos:["尼ㄉ"]},
+ perfect:{parts:["per","fect"],homos:["潑","飛Kㄊ"]},
+ found:{parts:["found"],homos:["方ㄉ"]},
+ heart:{parts:["heart"],homos:["哈ㄊ"]},
+ dance:{parts:["dance"],homos:["但ㄙ"]},
+ cucumber:{parts:["cu","cum","ber"],homos:["克尤","卡姆","伯"]},
+ area:{parts:["a","re","a"],homos:["欸","里","額"]},
+ radio:{parts:["ra","di","o"],homos:["瑞","低","歐"]},
+ video:{parts:["vi","de","o"],homos:["維","低","歐"]},
+ studio:{parts:["stu","di","o"],homos:["斯丟","低","歐"]},
+ idea:{parts:["i","de","a"],homos:["I","低","額"]},
+ abuse:{parts:["a","buse"],homos:["額","標ㄙ"]},
+ master:{parts:["mas","ter"],homos:["媽","斯特"]},
+ prayer:{parts:["pray","er"],homos:["普瑞","爾"]},
+ august:{parts:["au","gust"],homos:["奧","嘎ㄙㄊ"]},
+ ally:{parts:["al","ly"],homos:["愛","來"]},
+ row:{parts:["row"],homos:["肉"]},
+ via:{parts:["vi","a"],homos:["外","額"]},
+ ok:{parts:["o","k"],homos:["歐","凱"]},
+ tv:{parts:["t","v"],homos:["踢","維"]},
+ "mr.":{parts:["mis","ter"],homos:["米","斯特"]},
+ "mrs.":{parts:["mis","ses"],homos:["米","西Z"]},
+ "dr.":{parts:["doc","tor"],homos:["大K","特"]},
+ die:{parts:["die"],homos:["代"]},
+ cry:{parts:["cry"],homos:["克來"]},
+ any:{parts:["a","ny"],homos:["欸","你"]},
+ our:{parts:["our"],homos:["奧爾"]},
+ ago:{parts:["a","go"],homos:["額","狗"]},
+ air:{parts:["air"],homos:["欸爾"]},
+ fire:{parts:["fire"],homos:["法爾"]},
+ wire:{parts:["wire"],homos:["外爾"]},
+ tire:{parts:["tire"],homos:["泰爾"]},
+ hire:{parts:["hire"],homos:["海爾"]},
+ with:{parts:["with"],homos:["維ㄉ"]},
+ they:{parts:["they"],homos:["贊"]},
+ that:{parts:["that"],homos:["贊ㄊ"]},
+ than:{parts:["than"],homos:["贊恩"]},
+ tooth:{parts:["tooth"],homos:["圖ㄙ"]},
+ paste:{parts:["paste"],homos:["佩ㄙㄊ"]},
+ water:{parts:["wa","ter"],homos:["哇","特"]},
+ word:{parts:["word"],homos:["我爾ㄉ"]},
+ berry:{parts:["ber","ry"],homos:["貝","里"]},
+ castle:{parts:["cas","tle"],homos:["卡","搜"]},
+ desert:{parts:["de","sert"],homos:["得","則ㄊ"]},
+ essay:{parts:["es","say"],homos:["欸","賽"]},
+ garage:{parts:["ga","rage"],homos:["哥","拉ㄖ"]},
+ patent:{parts:["pa","tent"],homos:["佩","登ㄊ"]},
+ ego:{parts:["e","go"],homos:["欸","狗"]},
+ convoy:{parts:["con","voy"],homos:["寬","哇以"]},
+ insulation:{parts:["in","su","la","tion"],homos:["因","搜","雷","神"]},
+ vacuum:{parts:["va","cu","um"],homos:["哇","克尤","姆"]},
+ thirteen:{parts:["thir","teen"],homos:["色","登"],stress:1},
+ fourteen:{parts:["four","teen"],homos:["夫奧","登"],stress:1},
+ fifteen:{parts:["fif","teen"],homos:["菲ㄈ","登"],stress:1},
+ sixteen:{parts:["six","teen"],homos:["西K","斯登"],stress:1},
+ seventeen:{parts:["se","ven","teen"],homos:["色","文","登"],stress:2},
+ eighteen:{parts:["eigh","teen"],homos:["A","登"],stress:1},
+ nineteen:{parts:["nine","teen"],homos:["奶恩","登"],stress:1},
+ twenty:{parts:["twen","ty"],homos:["吞","踢"]},
+ your:{parts:["your"],homos:["魚爾"]},
+ suit:{parts:["suit"],homos:["搜ㄊ"]},
+ hair:{parts:["hair"],homos:["黑爾"]},
+ met:{parts:["met"],homos:["美ㄊ"]},
+ children:{parts:["chil","dren"],homos:["七爾","德人"]},
+ women:{parts:["wi","men"],homos:["維","門"]},
+ feet:{parts:["feet"],homos:["菲ㄊ"]},
+ teeth:{parts:["teeth"],homos:["提ㄙ"]},
+ people:{parts:["peo","ple"],homos:["皮","剖"]},
+ wives:{parts:["wives"],homos:["外夫Z"]},
+ knives:{parts:["knives"],homos:["耐夫Z"]},
+ lives:{parts:["lives"],homos:["里夫Z"]},
+ leaves:{parts:["leaves"],homos:["里夫Z"]},
+ horses:{parts:["hors","es"],homos:["霍","西Z"]},
+ died:{parts:["died"],homos:["代ㄉ"]},
+ lying:{parts:["ly","ing"],homos:["來","林"]},
+ tying:{parts:["ty","ing"],homos:["泰","林"]},
+ dying:{parts:["dy","ing"],homos:["代","林"]},
+ being:{parts:["be","ing"],homos:["比","林"]},
+ gone:{parts:["gone"],homos:["剛"]},
+ seen:{parts:["seen"],homos:["西恩"]},
+ taken:{parts:["ta","ken"],homos:["泰","肯"]},
+ given:{parts:["gi","ven"],homos:["給","文"]},
+ known:{parts:["known"],homos:["諾恩"]},
+ fallen:{parts:["fal","len"],homos:["法","倫"]},
+ broken:{parts:["bro","ken"],homos:["布肉","肯"]},
+ written:{parts:["writ","ten"],homos:["瑞","登"]},
+ spoken:{parts:["spo","ken"],homos:["斯坡","肯"]},
+ driven:{parts:["dri","ven"],homos:["德里","文"]},
+ forgotten:{parts:["for","got","ten"],homos:["佛","嘎","登"]},
+ gotten:{parts:["got","ten"],homos:["嘎","登"]},
+ done:{parts:["done"],homos:["當"]},
+ been:{parts:["been"],homos:["賓"]},
+ eaten:{parts:["ea","ten"],homos:["一","登"]},
+ grown:{parts:["grown"],homos:["格肉恩"]},
+ worn:{parts:["worn"],homos:["我恩"]},
+ chosen:{parts:["cho","sen"],homos:["抽","真"]},
+ sung:{parts:["sung"],homos:["桑"]},
+ disease:{parts:["di","sease"],homos:["低","西Z"]},
+ easy:{parts:["ea","sy"],homos:["一","西"]},
+ busy:{parts:["bu","sy"],homos:["比","西"]},
 };
+
+/* ===== 複合字：拆組成字＋為什麼這樣記 =====
+   bedsit = bed（床）+ sit（坐）→ 只能放床、坐在床邊的小套房。
+   sunswept = sun（太陽）+ swept（掃過）→ 被陽光掃過、灑滿陽光。
+   已知字用下面這張表（避免 carpet=car+pet 這種假拆）；歌詞裡查不到的字，
+   才自動拆成兩個站內查得到的字。 */
+const COMPOUND_EXTRA={
+ swept:{zh:"掃過",ipa:"/swept/",parts:["swept"],homos:["死為ㄆㄊ"]},
+ selves:{zh:"自己（複數）",ipa:"/selvz/",parts:["selves"],homos:["色爾ㄈZ"]},
+ shelf:{zh:"架子",ipa:"/ʃelf/",parts:["shelf"],homos:["許爾ㄈ"]},
+ melon:{zh:"瓜",ipa:"/ˈmelən/",parts:["me","lon"],homos:["美","倫"]},
+ berry:{zh:"莓果",ipa:"/ˈberi/",parts:["ber","ry"],homos:["貝","里"]},
+ straw:{zh:"稻草",ipa:"/strɔː/",parts:["straw"],homos:["斯特饒"]},
+ pine:{zh:"松樹",ipa:"/paɪn/",parts:["pine"],homos:["派恩"]},
+ mare:{zh:"母馬",ipa:"/meər/",parts:["mare"],homos:["美而"]},
+ bow:{zh:"弓",ipa:"/bəʊ/",parts:["bow"],homos:["波"]},
+ super:{zh:"超級",ipa:"/ˈsuːpər/",parts:["su","per"],homos:["搜","潑"]},
+ grand:{zh:"大；祖輩的",ipa:"/ɡrænd/",parts:["grand"],homos:["格蘭ㄉ"]},
+ jewel:{zh:"寶石",ipa:"/ˈdʒuːəl/",parts:["jew","el"],homos:["啾","額"]},
+ ry:{zh:"集合字尾",ipa:"/ri/",parts:["ry"],homos:["里"]}
+};
+/* [組成字, 中文, 為什麼這樣記, 重音在第幾塊(組成字編號,省略=第一個)] */
+const COMPOUND_WHY={
+ sunswept:[["sun","swept"],"灑滿陽光的","sun 是太陽，swept 是掃過：被陽光掃過的地方，就是灑滿陽光"],
+ poolside:[["pool","side"],"泳池邊","pool 是泳池，side 是邊：泳池的邊邊，就是 poolside",0,["鋪","賽ㄉ"]],
+ jewellery:[["jewel","ry"],"珠寶；首飾","jewel 是寶石，後面加 ry 把它變成一整類：所有珠寶首飾，就是 jewellery",0,["啾","額","里"]],
+ jewelry:[["jewel","ry"],"珠寶；首飾","jewel 是寶石，後面加 ry 把它變成一整類：所有珠寶首飾，就是 jewelry",0,["啾","額","里"]],
+ bedsit:[["bed","sit"],"小套房；單人房","bed 是床，sit 是坐：房間小到只能放一張床、坐在床邊，所以是小套房"],
+ sunlight:[["sun","light"],"日光","sun 太陽＋light 光＝太陽的光"],
+ sunshine:[["sun","shine"],"陽光","sun 太陽＋shine 照耀＝太陽照下來的陽光"],
+ sunset:[["sun","set"],"日落","sun 太陽＋set 落下＝太陽落下"],
+ sunrise:[["sun","rise"],"日出","sun 太陽＋rise 升起＝太陽升起"],
+ sunflower:[["sun","flower"],"向日葵","sun 太陽＋flower 花＝跟著太陽轉的花"],
+ moonlight:[["moon","light"],"月光","moon 月亮＋light 光＝月亮的光"],
+ starlight:[["star","light"],"星光","star 星星＋light 光＝星星的光"],
+ daylight:[["day","light"],"白晝；日光","day 白天＋light 光＝白天的光"],
+ midnight:[["mid","night"],"午夜","mid 中間＋night 夜晚＝夜晚正中間"],
+ rainbow:[["rain","bow"],"彩虹","rain 雨＋bow 弓＝雨後天上像弓一樣的弧"],
+ butterfly:[["butter","fly"],"蝴蝶","butter 奶油＋fly 飛：想成一片奶油在花間飛，就是蝴蝶"],
+ firefly:[["fire","fly"],"螢火蟲","fire 火＋fly 飛＝會飛、尾巴有火光的小蟲"],
+ waterfall:[["water","fall"],"瀑布","water 水＋fall 落下＝水從高處落下"],
+ snowfall:[["snow","fall"],"降雪","snow 雪＋fall 落下＝雪落下來"],
+ heartbeat:[["heart","beat"],"心跳","heart 心＋beat 跳動＝心臟在跳"],
+ hometown:[["home","town"],"故鄉；家鄉","home 家＋town 城鎮＝家所在的城鎮"],
+ downtown:[["down","town"],"市中心","down 下方＋town 城鎮＝城鎮下方最熱鬧的地方"],
+ daydream:[["day","dream"],"白日夢","day 白天＋dream 夢＝白天做的夢"],
+ nightmare:[["night","mare"],"惡夢","night 夜晚＋mare 母馬：古人覺得夜裡有馬壓在胸口，就是惡夢"],
+ lighthouse:[["light","house"],"燈塔","light 光＋house 房子＝會發光、指引船的房子"],
+ bookshelf:[["book","shelf"],"書架","book 書＋shelf 架子＝放書的架子"],
+ notebook:[["note","book"],"筆記本","note 筆記＋book 本子＝寫筆記的本子"],
+ textbook:[["text","book"],"教科書","text 課文＋book 書＝上課用的書"],
+ workbook:[["work","book"],"練習本","work 練習＋book 本子＝做練習的本子"],
+ handbag:[["hand","bag"],"手提包","hand 手＋bag 包＝拿在手上的包"],
+ suitcase:[["suit","case"],"行李箱","suit 衣服＋case 箱子＝裝衣服的箱子"],
+ toothbrush:[["tooth","brush"],"牙刷","tooth 牙齒＋brush 刷子＝刷牙的刷子"],
+ toothpaste:[["tooth","paste"],"牙膏","tooth 牙齒＋paste 膏＝刷牙用的膏"],
+ haircut:[["hair","cut"],"理髮","hair 頭髮＋cut 剪＝剪頭髮"],
+ strawberry:[["straw","berry"],"草莓","straw 稻草＋berry 莓果：以前農夫用稻草墊著這種莓果"],
+ blueberry:[["blue","berry"],"藍莓","blue 藍色＋berry 莓果＝藍色的莓果"],
+ blackberry:[["black","berry"],"黑莓","black 黑色＋berry 莓果＝黑色的莓果"],
+ pineapple:[["pine","apple"],"鳳梨","pine 松樹＋apple 蘋果：長得像松果、吃起來像蘋果"],
+ watermelon:[["water","melon"],"西瓜","water 水＋melon 瓜＝水分很多的瓜"],
+ doorbell:[["door","bell"],"門鈴","door 門＋bell 鈴＝門邊的鈴"],
+ keyboard:[["key","board"],"鍵盤","key 按鍵＋board 板子＝一排按鍵的板子"],
+ password:[["pass","word"],"密碼","pass 通過＋word 字＝說對才能通過的字"],
+ username:[["user","name"],"使用者名稱","user 使用者＋name 名字＝使用者的名字"],
+ website:[["web","site"],"網站","web 網路＋site 站點＝網路上的站點"],
+ online:[["on","line"],"線上的","on 在上面＋line 線＝連在線上",1],
+ offline:[["off","line"],"離線的","off 離開＋line 線＝離開連線"],
+ download:[["down","load"],"下載","down 下來＋load 載入＝把東西載下來",1],
+ upload:[["up","load"],"上傳","up 上去＋load 載入＝把東西載上去",1],
+ background:[["back","ground"],"背景","back 後面＋ground 地面＝後面的那一層"],
+ underground:[["under","ground"],"地下；地鐵","under 在下面＋ground 地面＝地面下面"],
+ overnight:[["over","night"],"一夜之間；過夜","over 越過＋night 夜晚＝越過一個夜晚"],
+ overcome:[["over","come"],"克服","over 越過＋come 來＝越過困難走過來",1],
+ outcome:[["out","come"],"結果","out 出來＋come 來＝最後走出來的結果"],
+ income:[["in","come"],"收入","in 進來＋come 來＝進來的錢"],
+ become:[["be","come"],"變成","be 是＋come 來＝來到變成那個樣子",1],
+ welcome:[["well","come"],"歡迎","well 好＋come 來＝你來得好，所以歡迎"],
+ goodbye:[["good","bye"],"再見","good 好＋bye 再見：以前是 God be with ye（願上帝與你同在）縮短來的",1],
+ breakfast:[["break","fast"],"早餐","break 打破＋fast 禁食：睡了一夜沒吃，早餐是打破禁食的第一餐",0,["布瑞K","佛ㄙㄊ"]],
+ homework:[["home","work"],"家庭作業","home 家＋work 工作＝帶回家做的工作"],
+ classroom:[["class","room"],"教室","class 課＋room 房間＝上課的房間"],
+ bathroom:[["bath","room"],"浴室","bath 洗澡＋room 房間＝洗澡的房間"],
+ bedroom:[["bed","room"],"臥室","bed 床＋room 房間＝放床睡覺的房間"],
+ airport:[["air","port"],"機場","air 空氣；天空＋port 港口＝飛機的港口"],
+ seaside:[["sea","side"],"海邊","sea 海＋side 邊＝海的邊邊"],
+ seashore:[["sea","shore"],"海岸","sea 海＋shore 岸＝海邊的岸"],
+ landscape:[["land","scape"],"風景","land 土地＋scape 景象＝土地的景象"],
+ fireworks:[["fire","works"],"煙火","fire 火＋works 作品；運作＝火在天上做的表演"],
+ snowman:[["snow","man"],"雪人","snow 雪＋man 人＝用雪堆的人"],
+ weekend:[["week","end"],"週末","week 星期＋end 結尾＝一個星期的結尾"],
+ birthday:[["birth","day"],"生日","birth 出生＋day 日子＝出生的日子"],
+ today:[["to","day"],"今天","to 到＋day 日子＝到這一天，就是今天",1],
+ tonight:[["to","night"],"今晚","to 到＋night 夜晚＝到這個夜晚，就是今晚",1,["特","night"]],
+ tomorrow:[["to","morrow"],"明天","to 到＋morrow 早晨（古字）＝到下一個早晨，就是明天",1],
+ yesterday:[["yester","day"],"昨天","yester 前一個（古字）＋day 日子＝前一天",0],
+ someday:[["some","day"],"某一天","some 某個＋day 日子＝某一天"],
+ something:[["some","thing"],"某事；某物","some 某個＋thing 東西＝某個東西"],
+ nothing:[["no","thing"],"沒有東西","no 沒有＋thing 東西＝沒有東西"],
+ everything:[["every","thing"],"每件事物","every 每個＋thing 東西＝每個東西"],
+ anything:[["any","thing"],"任何事；任何東西","any 任何＋thing 東西＝任何東西"],
+ someone:[["some","one"],"某人","some 某個＋one 一個人＝某個人"],
+ anyone:[["any","one"],"任何人","any 任何＋one 一個人＝任何一個人"],
+ everyone:[["every","one"],"每個人","every 每個＋one 一個人＝每一個人"],
+ somebody:[["some","body"],"某人","some 某個＋body 身體＝某一個人"],
+ anybody:[["any","body"],"任何人","any 任何＋body 身體＝任何一個人"],
+ everybody:[["every","body"],"每個人","every 每個＋body 身體＝每一個人"],
+ nobody:[["no","body"],"沒有人","no 沒有＋body 身體＝沒有一個人"],
+ somewhere:[["some","where"],"某處","some 某個＋where 地方＝某個地方"],
+ anywhere:[["any","where"],"任何地方","any 任何＋where 地方＝任何地方"],
+ everywhere:[["every","where"],"到處","every 每個＋where 地方＝每個地方"],
+ yourself:[["your","self"],"你自己","your 你的＋self 自己＝你自己的那個人",1],
+ myself:[["my","self"],"我自己","my 我的＋self 自己＝我自己的那個人",1],
+ himself:[["him","self"],"他自己","him 他＋self 自己＝他自己的那個人",1],
+ herself:[["her","self"],"她自己","her 她＋self 自己＝她自己的那個人",1],
+ itself:[["it","self"],"它自己","it 它＋self 自己＝它自己的那個人",1],
+ ourselves:[["our","selves"],"我們自己","our 我們的＋selves 自己（複數）＝我們自己的那些人",1],
+ themselves:[["them","selves"],"他們自己","them 他們＋selves 自己（複數）＝他們自己的那些人",1],
+ outside:[["out","side"],"外面","out 外＋side 邊＝外面的那一邊",1],
+ inside:[["in","side"],"裡面","in 裡＋side 邊＝裡面的那一邊",1],
+ without:[["with","out"],"沒有","with 有；和＋out 外面：把「有」放到外面，就是沒有",1],
+ within:[["with","in"],"在…之內","with 和＋in 裡面＝在裡面",1],
+ beside:[["be","side"],"在旁邊","be 在＋side 邊＝在旁邊那一邊",1],
+ forever:[["for","ever"],"永遠","for 為了＋ever 永遠；曾經＝一直到永遠",1,["佛","欸","佛"]],
+ whatever:[["what","ever"],"無論什麼","what 什麼＋ever 不管；曾經＝不管是什麼",1],
+ whenever:[["when","ever"],"每當；無論何時","when 何時＋ever 不管＝不管什麼時候",1],
+ wherever:[["where","ever"],"無論何處","where 何處＋ever 不管＝不管在哪裡",1],
+ whoever:[["who","ever"],"無論誰","who 誰＋ever 不管＝不管是誰",1],
+ however:[["how","ever"],"然而","how 如何＋ever 不管＝不管如何，話鋒一轉",1],
+ therefore:[["there","fore"],"因此","there 那裡＋fore 前面＝放在前面說，所以是因此",0,["贊而","夫奧"]],
+ meanwhile:[["mean","while"],"同時","mean 中間（古意）＋while 一段時間＝這段時間中間"],
+ otherwise:[["other","wise"],"否則","other 其他＋wise 方式＝用其他方式的話"],
+ anyway:[["any","way"],"無論如何","any 任何＋way 方法＝任何方法都可以"],
+ somehow:[["some","how"],"不知何故","some 某個＋how 方法＝用某個方法"],
+ somewhat:[["some","what"],"有點；稍微","some 一些＋what 什麼＝有一些"],
+ understand:[["under","stand"],"理解；懂","under 在下面＋stand 站：站在事情下面托住它，就是懂了",1],
+ newspaper:[["news","paper"],"報紙","news 新聞＋paper 紙＝印新聞的紙"],
+ software:[["soft","ware"],"軟體","soft 軟的＋ware 產品＝看不見摸不到的產品"],
+ hardware:[["hard","ware"],"硬體","hard 硬的＋ware 產品＝摸得到的產品"],
+ housewife:[["house","wife"],"家庭主婦","house 房子；家＋wife 妻子＝在家裡的妻子"],
+ housework:[["house","work"],"家事","house 房子；家＋work 工作＝家裡的工作"],
+ grandson:[["grand","son"],"孫子","grand 大；祖輩的＋son 兒子＝兒子的兒子"],
+ grandmother:[["grand","mother"],"祖母；外祖母","grand 大；祖輩的＋mother 媽媽＝媽媽的媽媽"],
+ grandfather:[["grand","father"],"祖父；外祖父","grand 大；祖輩的＋father 爸爸＝爸爸的爸爸"],
+ grandparent:[["grand","parent"],"祖父母","grand 大；祖輩的＋parent 父母＝父母的父母"],
+ superman:[["super","man"],"超人","super 超級＋man 人＝超級的人"],
+ superstar:[["super","star"],"超級巨星","super 超級＋star 明星＝超級的明星"],
+ rockstar:[["rock","star"],"搖滾巨星","rock 搖滾＋star 明星＝搖滾界的明星"],
+ countryside:[["country","side"],"鄉村","country 鄉下；國家＋side 邊＝鄉下的那一邊"],
+ passport:[["pass","port"],"護照","pass 通過＋port 港口＝通過港口、機場要出示的文件"],
+ afternoon:[["after","noon"],"下午","after 之後＋noon 中午＝中午之後",1],
+ downstairs:[["down","stairs"],"樓下","down 下＋stairs 樓梯＝樓梯下面",1],
+ upstairs:[["up","stairs"],"樓上","up 上＋stairs 樓梯＝樓梯上面",1],
+ everyday:[["every","day"],"每天的；日常的","every 每個＋day 日子＝每一天的"],
+ furthermore:[["further","more"],"此外；而且","further 更進一步＋more 更多＝再多說一點",1],
+ overseas:[["over","seas"],"海外","over 越過＋seas 海洋＝越過海洋",1],
+ anymore:[["any","more"],"再也（不）","any 任何＋more 更多＝再多也沒有了",1],
+ worthwhile:[["worth","while"],"值得的","worth 值得＋while 時間＝值得花時間",1],
+ farewell:[["fare","well"],"告別；再見","fare 走；過得＋well 好＝祝你一路走好",1],
+ forthcoming:[["forth","coming"],"即將到來的","forth 向前＋coming 來＝正往前來的",1],
+ halfway:[["half","way"],"半路；中途","half 一半＋way 路＝路的一半",1],
+ headmaster:[["head","master"],"校長","head 頭；首領＋master 主人；老師＝學校的頭"],
+ indoors:[["in","doors"],"在室內","in 裡面＋doors 門＝門裡面",1],
+ outdoors:[["out","doors"],"在戶外","out 外面＋doors 門＝門外面",1],
+ alongside:[["along","side"],"在…旁邊","along 沿著＋side 邊＝沿著邊邊",1],
+ backyard:[["back","yard"],"後院","back 後面＋yard 院子＝房子後面的院子",1],
+ blueprint:[["blue","print"],"藍圖","blue 藍色＋print 印刷＝以前印成藍色的設計圖"],
+ marketplace:[["market","place"],"市場","market 市場＋place 地方＝買賣的地方"],
+ archbishop:[["arch","bishop"],"大主教","arch 主要的＋bishop 主教＝主教的頭"],
+ shortcoming:[["short","coming"],"缺點","short 短；不足＋coming 來＝來得不夠的地方"],
+ overweight:[["over","weight"],"過重的","over 超過＋weight 重量＝超過應有的重量",1],
+ postwar:[["post","war"],"戰後的","post 之後＋war 戰爭＝戰爭之後",1],
+ underway:[["under","way"],"進行中","under 在下面＋way 路：船起錨上路，就是已經開始了",1],
+ grandmother2:null
+};
+delete COMPOUND_WHY.grandmother2;
+const COMPOUND_PART_ZH={
+ sun:"太陽",swept:"掃過",bed:"床",sit:"坐",light:"光",shine:"照耀",set:"落下",rise:"升起",
+ flower:"花",moon:"月亮",star:"星星",day:"白天；日子",mid:"中間",night:"夜晚",rain:"雨",bow:"弓",
+ butter:"奶油",fly:"飛",fire:"火",water:"水",fall:"落下",snow:"雪",heart:"心",beat:"跳動",
+ home:"家",town:"城鎮",down:"下方；下來",dream:"夢",mare:"母馬",house:"房子",book:"書",shelf:"架子",
+ note:"筆記",text:"課文",work:"工作；練習",hand:"手",bag:"包",suit:"衣服",case:"箱子",tooth:"牙齒",
+ brush:"刷子",paste:"膏",hair:"頭髮",cut:"剪",straw:"稻草",berry:"莓果",blue:"藍色",black:"黑色",
+ pine:"松樹",apple:"蘋果",melon:"瓜",door:"門",bell:"鈴",key:"按鍵；鑰匙",board:"板子",pass:"通過",
+ word:"字",user:"使用者",name:"名字",web:"網路",site:"站點",on:"在上面",line:"線",off:"離開",
+ load:"載入",up:"上去",back:"後面",ground:"地面",under:"在下面",over:"越過；在上面",come:"來",
+ out:"外面",in:"裡面",be:"是；在",well:"好",good:"好",bye:"再見",break:"打破",fast:"禁食；快",
+ class:"課；班級",room:"房間",bath:"洗澡",air:"天空；空氣",port:"港口",sea:"海",side:"邊",
+ shore:"岸",land:"土地",scape:"景象",works:"作品；運作",man:"人；男人",week:"星期",end:"結尾",
+ birth:"出生",to:"到",morrow:"早晨（古字）",yester:"前一個（古字）",some:"某個",thing:"東西",
+ no:"沒有",every:"每個",any:"任何",one:"一個人；一",body:"身體",where:"地方",your:"你的",
+ self:"自己",my:"我的",him:"他",her:"她",it:"它",our:"我們的",selves:"自己（複數）",them:"他們",
+ with:"有；和",for:"為了",ever:"永遠；不管",what:"什麼",when:"何時",who:"誰",how:"如何",
+ there:"那裡",fore:"前面",mean:"中間（古意）",while:"一段時間",other:"其他",wise:"方式",
+ way:"方法",stand:"站",news:"新聞",paper:"紙",soft:"軟的",ware:"產品",hard:"硬的",wife:"妻子",
+ grand:"大；祖輩的",son:"兒子",mother:"媽媽",father:"爸爸",parent:"父母",super:"超級",
+ rock:"搖滾",country:"鄉下；國家",pool:"泳池",after:"之後",noon:"中午",stairs:"樓梯",
+ further:"更進一步",more:"更多",seas:"海洋",worth:"值得",fare:"走；過得",forth:"向前",
+ coming:"來",half:"一半",head:"頭；首領",master:"主人；老師",doors:"門",along:"沿著",
+ yard:"院子",print:"印刷",market:"市場",place:"地方",arch:"主要的",bishop:"主教",
+ short:"短；不足",weight:"重量",post:"之後",war:"戰爭"
+};
+function compoundLibWord(key){
+  try{
+    if(typeof LIB_ALL!=="undefined"&&LIB_ALL[key])return LIB_ALL[key];
+    if(typeof wordByKey!=="undefined"&&wordByKey[key])return wordByKey[key];
+  }catch(e){}
+  return null;
+}
+function compoundPartInfo(part){
+  if(COMPOUND_EXTRA[part]){
+    const e=COMPOUND_EXTRA[part];
+    return {en:part,zh:e.zh,ipa:e.ipa,parts:e.parts.slice(),homos:e.homos.slice(),stress:0};
+  }
+  const lib=compoundLibWord(part);
+  if(lib&&typeof libSplitInfo==="function"){
+    const info=libSplitInfo(lib);
+    let parts=info.parts.slice(),homos=info.homos.slice();
+    if(typeof LIB_SIMPLE_SET!=="undefined"&&LIB_SIMPLE_SET.has(part)
+       &&["room","sun","to","for","be"].indexOf(part)<0&&parts.length===1){parts=[part];homos=[part];}
+    return {en:part,zh:COMPOUND_PART_ZH[part]||String(lib.zh||"").split(/[；;]/)[0],
+      ipa:lib.libRawIpa||lib.ipa||"",parts:parts,homos:homos,
+      stress:info.stress||0};
+  }
+  if(COMPOUND_PART_ZH[part]&&typeof homoAutoSplit==="function"){
+    const auto=homoAutoSplit(part);
+    return {en:part,zh:COMPOUND_PART_ZH[part],ipa:"",parts:auto.parts,homos:auto.homos,stress:auto.stress||0};
+  }
+  return null;
+}
+function compoundInfo(key){
+  key=String(key||"").toLowerCase().replace(/[^a-z]/g,"");
+  if(!key||key.length<5)return null;
+  let entry=COMPOUND_WHY[key]||null,auto=false;
+  if(!entry){
+    if(compoundLibWord(key))return null; /* 已知字只用上表，避免假拆 */
+    for(let i=3;i<=key.length-3;i++){
+      const a=key.slice(0,i),b=key.slice(i);
+      if(compoundPartInfo(a)&&compoundPartInfo(b)
+         &&(compoundLibWord(a)||COMPOUND_EXTRA[a])&&(compoundLibWord(b)||COMPOUND_EXTRA[b])){
+        entry=[[a,b],"",""];auto=true;break;
+      }
+    }
+    if(!entry)return null;
+  }
+  const comps=entry[0].map(compoundPartInfo);
+  if(comps.some(c=>!c))return null;
+  const parts=[],homos=[],ranges=[];
+  comps.forEach(c=>{
+    const start=parts.length;
+    c.parts.forEach((p,i)=>{parts.push(p);homos.push(c.homos[i]||"");});
+    ranges.push([start,parts.length]);
+  });
+  if(entry[4]&&entry[4].length===parts.length)homos.splice(0,homos.length,...entry[4]);
+  const stressComp=(entry[3]!=null?entry[3]:0);
+  const stress=ranges[stressComp]?ranges[stressComp][0]+(comps[stressComp].stress||0):0;
+  const why=entry[2]||(comps.map(c=>c.en+"（"+c.zh+"）").join("＋")
+    +"拼起來，就是 "+key+"：先想這個畫面，再唸整個字");
+  return {key:key,comps:comps,parts:parts,homos:homos,ranges:ranges,stress:stress,
+    zh:entry[1]||"",why:why,auto:auto};
+}
+
 function libSplitInfo(w){
   if(w._splitInfo)return w._splitInfo;
   const override=(S.libHomo&&S.libHomo[w.key])||null;
@@ -8057,7 +8550,9 @@ function libSplitInfo(w){
     const homos=override.homo.split("-").filter(Boolean);
     info={parts:parts,homos:parts.map((p,i)=>homos[i]||""),stress:0,custom:true};
   }else if(LIB_WORD_HOMO[w.key]){
-    info={parts:LIB_WORD_HOMO[w.key].parts,homos:LIB_WORD_HOMO[w.key].homos,stress:0,custom:false};
+    info={parts:LIB_WORD_HOMO[w.key].parts,homos:LIB_WORD_HOMO[w.key].homos,
+      stress:LIB_WORD_HOMO[w.key].stress||0,custom:false,exactHomo:true,
+      exactStress:LIB_WORD_HOMO[w.key].stress!=null};
   }else if(w.splitOverride&&w.homoParts){
     info={parts:w.splitOverride,homos:w.homoParts,stress:Math.max(0,w.splitOverride.length-2),custom:false};
   }else{
@@ -8084,7 +8579,7 @@ function libSplitInfo(w){
   }
   /* 簡單英文混搭：音節就是 day/see/go/light 這種已知簡單字時，用那個字當一塊
      （date=day特、daylight=day-light；諧音梗字 seesaw/dinosaur 保留原本中文梗） */
-  if(!info.custom&&w.key!=="seesaw"&&w.key!=="dinosaur"){
+  if(!info.custom&&!info.exactHomo&&w.key!=="seesaw"&&w.key!=="dinosaur"){
     const syls=libSyllabifyIpa(w.libRawIpa||w.ipa||"").syls;
     if(syls.length===info.parts.length){
       info.homos=info.homos.map((h,i)=>{
@@ -8095,6 +8590,51 @@ function libSplitInfo(w){
         return simple;
       });
     }
+  }
+  /* 複合字：組成字邊界跟原本拆法不同時，改用組成字拆（bedroom、without、someone…） */
+  if(!info.custom&&typeof compoundInfo==="function"){
+    const comp=compoundInfo(w.key);
+    if(comp){
+      info.compound=comp;
+      if(!info.exactHomo){
+        info.parts=comp.parts.slice();info.homos=comp.homos.slice();info.stress=comp.stress;
+      }
+    }
+  }
+  /* parts／homos 數量對不上時先重拆拼字，還是不行就合併相鄰塊，不留空白塊 */
+  if(info.homos.length!==info.parts.length){
+    const respell=libSpellSplit(w.en,info.homos.length);
+    if(respell.length===info.homos.length
+       &&respell.join("")===String(w.en).toLowerCase().replace(/[^a-z]/g,"")){
+      info.parts=respell;
+    }else{
+      while(info.homos.length>info.parts.length&&info.homos.length>1){
+        let mi=0,best=1e9;
+        for(let i=0;i<info.homos.length-1;i++){
+          const score=String(info.homos[i]).length+String(info.homos[i+1]).length;
+          if(score<best){best=score;mi=i;}
+        }
+        info.homos.splice(mi,2,String(info.homos[mi])+String(info.homos[mi+1]));
+      }
+      while(info.parts.length>info.homos.length&&info.parts.length>1){
+        let mi=0,best=1e9;
+        for(let i=0;i<info.parts.length-1;i++){
+          const score=String(info.parts[i]).length+String(info.parts[i+1]).length;
+          if(score<best){best=score;mi=i;}
+        }
+        info.parts.splice(mi,2,String(info.parts[mi])+String(info.parts[mi+1]));
+      }
+    }
+  }
+  /* 重音依 IPA ˈ 位置（important、available、today 以前都標錯在第一塊） */
+  if(!info.custom&&info.parts.length>1){
+    const syl=libSyllabifyIpa(w.libRawIpa||w.ipa||"");
+    if(info.compound&&info.compound.parts.length===info.parts.length
+       &&(info.compound.stress>0||!syl.stress))
+      info.stress=info.compound.stress;
+    else if(!info.exactStress&&syl.syls.length)info.stress=Math.min(syl.stress,info.parts.length-1);
+    if(info.stress==null||info.stress<0)info.stress=0;
+    if(info.stress>=info.parts.length)info.stress=info.parts.length-1;
   }
   /* 尾音改單注音／字母；缺諧音的音節自動拆補齊（使用者自訂的不動，除非空白） */
   info.homos=info.homos.map((h,i)=>{
@@ -8211,13 +8751,19 @@ function sylAllBtnHtml(says,whole){
 function libSplitHtml(w){
   const info=libSplitInfo(w);
   const ipa=w.libRawIpa||w.ipa||"";
-  const says=info.parts.map((p,i)=>sylSayText(p,info.homos[i],ipa,i,info.parts.length));
+  const compAligned=info.compound&&info.compound.ranges.every(r=>r[1]-r[0]===1)
+    &&info.compound.parts.length===info.parts.length;
+  const says=info.parts.map((p,i)=>compAligned?info.compound.comps[i].en
+    :sylSayText(p,info.homos[i],ipa,i,info.parts.length));
   return '<div class="lib-split">'
-    +info.parts.map((p,i)=>(i?'<span class="plus" aria-hidden="true">+</span>':"")
-      +'<button type="button" class="lib-syl'+(i===info.stress&&info.parts.length>1?" stress":"")
+    +info.parts.map((p,i)=>{
+      const isStress=info.parts.length>1&&i===info.stress;
+      return (i?'<span class="plus" aria-hidden="true">+</span>':"")
+      +'<button type="button" class="lib-syl'+(info.parts.length>1?(isStress?" stress":" unstress"):"")
       +'" data-syl-say="'+esc(says[i])+'" aria-label="聽音節 '+esc(p)+'，諧音 '+esc(info.homos[i]||"")
-      +'" title="點一下聽這個音節">'
-      +'<span class="s-en en">'+esc(p)+'</span><span class="s-homo">'+esc(info.homos[i]||"·")+'</span></button>').join("")
+      +(isStress?"，重音":"")+'" title="點一下聽這個音節'+(isStress?"（重音）":"")+'">'
+      +'<span class="s-en en">'+esc(p)+'</span><span class="s-homo">'+esc(info.homos[i]||"·")+'</span></button>';
+    }).join("")
     +sylAllBtnHtml(says,w.en)
     +'</div>';
 }
@@ -12532,33 +13078,67 @@ function nativeHomoInfo(token){
   if(!key)return null;
   if(nativeHomoCache[key])return nativeHomoCache[key];
   let out=null;
-  const extra=NATIVE_HOMO_EXTRA[key];
-  if(extra){
-    const seg=extra.split("|");
-    if(seg.length===2){const ps=seg[0].split("-");
-      out={en:key,key:key,parts:ps,homos:seg[1].split("-").map((h,i)=>homoTailFix(ps[i],h)),zh:nativeZhOf(key),pos:""};}
-    else out={en:key,key:key,parts:[key],homos:[homoTailFix(key,extra)],zh:nativeZhOf(key),pos:""};
+  const lib=(typeof LIB_ALL!=="undefined"&&LIB_ALL[key])||(typeof wordByKey!=="undefined"&&wordByKey[key])||null;
+  const exact=(typeof LIB_WORD_HOMO!=="undefined"&&LIB_WORD_HOMO[key])?LIB_WORD_HOMO[key]:null;
+  const comp=(typeof compoundInfo==="function")?compoundInfo(key):null;
+  if(lib){
+    const info=libSplitInfo(lib);
+    out={en:lib.en,key:key,parts:info.parts,homos:info.homos,stress:info.stress||0,
+      compound:info.compound||comp,zh:String(lib.zh||"").split(/[；;]/)[0],pos:lib.pos||"",word:lib};
+  }else if(exact){
+    out={en:key,key:key,parts:exact.parts.slice(),homos:exact.homos.slice(),
+      stress:exact.stress||0,compound:comp,zh:nativeZhOf(key),pos:""};
+  }else if(comp){
+    out={en:key,key:key,parts:comp.parts,homos:comp.homos,stress:comp.stress,
+      compound:comp,zh:comp.zh||nativeZhOf(key),pos:""};
   }else{
-    const lib=(typeof LIB_ALL!=="undefined"&&LIB_ALL[key])||(typeof wordByKey!=="undefined"&&wordByKey[key])||null;
-    if(lib){
-      const info=libSplitInfo(lib);
-      out={en:lib.en,key:key,parts:info.parts,homos:info.homos,zh:String(lib.zh||"").split(/[；;]/)[0],pos:lib.pos||"",word:lib};
-    }else{
-      /* 安全網：剝掉複數/過去式/進行式尾巴，用原形諧音＋尾音 */
+    const extra=NATIVE_HOMO_EXTRA[key];
+    if(extra&&extra.indexOf("|")>=0){
+      const seg=extra.split("|"),ps=seg[0].split("-");
+      out={en:key,key:key,parts:ps,homos:seg[1].split("-").map((h,i)=>homoTailFix(ps[i],h)),
+        stress:0,zh:nativeZhOf(key),pos:""};
+    }
+    if(!out){
+      /* 變化形：剝掉複數/過去式/進行式尾巴，用原型諧音＋尾音（students、walked…） */
       const tries=[[/ies$/,"y","Z"],[/es$/,"","Z"],[/s$/,"","ㄙ"],[/ied$/,"y","ㄉ"],[/ed$/,"","ㄉ"],
                    [/ing$/,"","林"],[/er$/,"","爾"],[/est$/,"","ㄙㄊ"]];
-      for(const t of tries){
-        if(!t[0].test(key)||key.length<4)continue;
-        const base=key.replace(t[0],t[1]);
+      for(const tr of tries){
+        if(!tr[0].test(key)||key.length<4)continue;
+        const base=key.replace(tr[0],tr[1]);
         const b=nativeHomoInfo(base);
-        if(b&&b.homos.join("")){out={en:key,key:key,parts:b.parts.concat([]),homos:b.homos.slice(),zh:b.zh,pos:b.pos};
-          out.homos[out.homos.length-1]+=t[2];break;}
+        if(b&&b.homos.join("")&&b.parts.length>1){
+          out={en:key,key:key,parts:b.parts.concat([]),homos:b.homos.slice(),
+            stress:b.stress||0,zh:b.zh,pos:b.pos,base:base};
+          out.homos[out.homos.length-1]+=tr[2];break;
+        }
       }
-      if(!out){const auto=homoAutoSplit(key);out={en:key,key:key,parts:auto.parts,homos:auto.homos,zh:"",pos:""};}
     }
+    if(!out&&extra){
+      out={en:key,key:key,parts:[key],homos:[homoTailFix(key,extra)],stress:0,
+        zh:nativeZhOf(key),pos:""};
+    }
+    if(!out){
+      const tries=[[/ies$/,"y","Z"],[/es$/,"","Z"],[/s$/,"","ㄙ"],[/ied$/,"y","ㄉ"],[/ed$/,"","ㄉ"],
+                   [/ing$/,"","林"],[/er$/,"","爾"],[/est$/,"","ㄙㄊ"]];
+      for(const tr of tries){
+        if(!tr[0].test(key)||key.length<4)continue;
+        const base=key.replace(tr[0],tr[1]);
+        const b=nativeHomoInfo(base);
+        if(b&&b.homos.join("")){
+          out={en:key,key:key,parts:b.parts.concat([]),homos:b.homos.slice(),
+            stress:b.stress||0,zh:b.zh,pos:b.pos,base:base};
+          out.homos[out.homos.length-1]+=tr[2];break;
+        }
+      }
+    }
+    if(!out){const auto=homoAutoSplit(key);
+      out={en:key,key:key,parts:auto.parts,homos:auto.homos,stress:auto.stress||0,
+        compound:auto.compound||null,zh:"",pos:""};}
   }
+  if(out.stress==null||out.stress<0)out.stress=0;
+  if(out.stress>=out.parts.length)out.stress=Math.max(0,out.parts.length-1);
   out.splitText=out.parts.join("-");
-  out.homoText=out.homos.join("－");
+  out.homoText=out.homos.map((h,i)=>(out.parts.length>1&&i===out.stress)?"ˈ"+h:h).join("－");
   nativeHomoCache[key]=out;
   return out;
 }
@@ -12568,13 +13148,20 @@ function nativeHomoLineHtml(token){
   const info=nativeHomoInfo(token);
   if(!info||!info.homoText)return "";
   const ipa=(info.word&&info.word.ipa)||"";
-  const says=info.parts.map((p,i)=>(typeof sylSayText==="function")
-    ?sylSayText(p,info.homos[i],ipa,i,info.parts.length):p);
+  const aligned=info.compound&&info.compound.ranges.every(r=>r[1]-r[0]===1)
+    &&info.compound.parts.length===info.parts.length;
+  const says=info.parts.map((p,i)=>aligned?info.compound.comps[i].en
+    :((typeof sylSayText==="function")?sylSayText(p,info.homos[i],ipa,i,info.parts.length):p));
   return '<div class="native-homo">'
-    +info.parts.map((p,i)=>(i?'<span class="plus" aria-hidden="true">+</span>':"")
-      +'<button type="button" class="nh-syl-btn" data-syl-say="'+esc(says[i])
-      +'" aria-label="聽音節 '+esc(p)+'，諧音 '+esc(info.homos[i]||"")+'" title="點一下聽這個音節">'
-      +'<b class="en">'+esc(p)+'</b><i>'+esc(info.homos[i]||"")+'</i></button>').join("")
+    +info.parts.map((p,i)=>{
+      const isStress=info.parts.length>1&&i===(info.stress||0);
+      return (i?'<span class="plus" aria-hidden="true">+</span>':"")
+      +'<button type="button" class="nh-syl-btn'+(info.parts.length>1?(isStress?" stress":" unstress"):"")
+      +'" data-syl-say="'+esc(says[i])
+      +'" aria-label="聽音節 '+esc(p)+'，諧音 '+esc(info.homos[i]||"")+(isStress?"，重音":"")
+      +'" title="點一下聽這個音節'+(isStress?"（重音）":"")+'">'
+      +'<b class="en">'+esc(p)+'</b><i>'+esc(info.homos[i]||"")+'</i></button>';
+    }).join("")
     +((typeof sylAllBtnHtml==="function")?sylAllBtnHtml(says,info.en):"")
     +'</div>';
 }
@@ -12609,7 +13196,11 @@ function nativeChipsHtml(text,center){
     if(!info||!info.homoText)return "";
     return '<span class="nh-chip"><b class="en">'+esc(t)+'</b>'
       +(info.parts.length>1?'<small class="en">'+esc(info.splitText)+'</small>':"")
-      +'<i>'+esc(info.homoText)+'</i></span>';
+      +'<i>'+info.homos.map((h,i)=>{
+          const isStress=info.parts.length>1&&i===(info.stress||0);
+          return isStress?'<b class="nh-stress">ˈ'+esc(h)+'</b>'
+            :(info.parts.length>1?'<span class="nh-unstress">'+esc(h)+'</span>':esc(h));
+        }).join("－")+'</i></span>';
   }).join("")+'</div>';
 }
 function nativeHomoToggleHtml(){
@@ -15404,10 +15995,22 @@ function bkRender(){
     +'<button class="bk-word-spk" data-say-text="'+esc(w.en)+'" aria-label="聽單字 '+esc(w.en)+'" title="點一下聽發音"></button></div>'
     +'<div class="bk-meta">'+(w.ipa?'<span class="bk-ipa">'+esc(w.ipa)+'</span>':"")
     +(w.pos?'<span class="bk-dot">·</span><span class="bk-pos-txt">'+esc(w.pos)+'</span>':"")+'</div>'
-    +'<div class="bk-split">'+splitParts.map(function(part,j){
+    +'<div class="bk-split" data-stress-done="1">'+splitParts.map(function(part,j){
         var say=(typeof sylSayText==="function")?sylSayText(part,homoParts[j],w.ipa||"",j,splitParts.length):part;
-        return '<button type="button" class="bk-syl" data-syl-say="'+esc(say)
-          +'" aria-label="聽音節 '+esc(part)+'，諧音 '+esc(homoParts[j]||"")+'" title="點一下聽這個音節">'
+        var bkStress=0;
+        try{
+          var bkSyl=(typeof libSyllabifyIpa==="function")?libSyllabifyIpa(w.ipa||""):null;
+          if(bkSyl&&bkSyl.syls.length===splitParts.length)bkStress=bkSyl.stress;
+          else if(typeof compoundInfo==="function"){
+            var bkComp=compoundInfo(String(w.en||"").toLowerCase());
+            if(bkComp&&bkComp.parts.length===splitParts.length)bkStress=bkComp.stress;
+          }
+        }catch(e){}
+        var isStress=splitParts.length>1&&j===bkStress;
+        return '<button type="button" class="bk-syl'+(splitParts.length>1?(isStress?" stress":" unstress"):"")
+          +'" data-syl-say="'+esc(say)
+          +'" aria-label="聽音節 '+esc(part)+'，諧音 '+esc(homoParts[j]||"")+(isStress?"，重音":"")
+          +'" title="點一下聽這個音節'+(isStress?"（重音）":"")+'">'
           +'<span class="s-en">'+esc(part)+'</span>'
           +'<span class="s-homo">'+esc(homoParts[j]||"·")+'</span></button>';
       }).join("")
@@ -15575,8 +16178,24 @@ function fixHomo(w){
   if(en==="résumé"||en==="resume"&&w.zh==="履歷表"){
     w.homo="瑞-澤-梅";w.ipa="/ˌrezəˈmeɪ/";return w;
   }
-  if(en==="opening"){w.homo="歐-噴-林";return w;}
-  var parts=String(w.split||"").split("-");
+  if(en==="opening"){w.split="o-pen-ing";w.homo="歐-噴-林";return w;}
+  var wordFix={
+    result:["re-sult","里-薩爾ㄊ"],resolve:["re-solve","里-雜爾ㄈ"],
+    persuasive:["per-sua-sive","潑-死為-西ㄈ"],
+    unavailable:["u-na-vai-la-ble","阿-呢-尾-樂-波"]
+  };
+  if(wordFix[en]){w.split=wordFix[en][0];w.homo=wordFix[en][1];return w;}
+  /* 指定諧音／複合字優先，跟歌詞卡、單字庫同一套 */
+  if(typeof LIB_WORD_HOMO!=="undefined"&&LIB_WORD_HOMO[en]){
+    w.split=LIB_WORD_HOMO[en].parts.join("-");
+    w.homo=LIB_WORD_HOMO[en].homos.join("-");
+    return w;
+  }
+  if(typeof compoundInfo==="function"){
+    var comp=compoundInfo(en);
+    if(comp){w.split=comp.parts.join("-");w.homo=comp.homos.join("-");return w;}
+  }
+  var parts=String(w.split||w.en).split("-");
   var homos=String(w.homo||"").split(/[－-]/);
   if(!w.homo||/^[a-z]+$/i.test(String(w.homo).trim())){
     if(typeof homoAutoSplit==="function"){
@@ -15585,9 +16204,29 @@ function fixHomo(w){
     }
     return w;
   }
-  if(homos.length!==parts.length){
-    homos[homos.length-1]=homoTailFix(en,homos[homos.length-1]);
-    w.homo=homos.join("-");return w;
+  /* parts／homos 數量對不上：先重拆拼字，還是不行就合併相鄰塊 */
+  if(homos.length!==parts.length&&typeof libSpellSplit==="function"){
+    var respell=libSpellSplit(en,homos.length);
+    if(respell.length===homos.length&&respell.join("")===en.replace(/[^a-z]/g,"")){
+      parts=respell;
+    }else{
+      while(homos.length>parts.length&&homos.length>1){
+        var mi=0,best=1e9;
+        for(var i=0;i<homos.length-1;i++){
+          var score=String(homos[i]).length+String(homos[i+1]).length;
+          if(score<best){best=score;mi=i;}
+        }
+        homos.splice(mi,2,String(homos[mi])+String(homos[mi+1]));
+      }
+      while(parts.length>homos.length&&parts.length>1){
+        var mj=0,best2=1e9;
+        for(var j=0;j<parts.length-1;j++){
+          var score2=String(parts[j]).length+String(parts[j+1]).length;
+          if(score2<best2){best2=score2;mj=j;}
+        }
+        parts.splice(mj,2,String(parts[mj])+String(parts[mj+1]));
+      }
+    }
   }
   /* 簡單英文混搭：date=day特 這種，Day 課程也一樣 */
   if(en!=="seesaw"&&en!=="dinosaur"&&typeof libSyllabifyIpa==="function"&&typeof libSimpleHomoSyl==="function"){
@@ -15603,13 +16242,17 @@ function fixHomo(w){
   }
   homos=homos.map(function(h,j){
     var p=(parts[j]||"").toLowerCase();
-    if(p==="ing"&&h==="英")return "林";
-    if((p==="tion"||p==="sion"||p==="cian")&&h==="許")return "神";
+    h=String(h).replace(/^啊/,"阿").replace(/^四/,"西").replace(/^杯/,"貝")
+      .replace(/^歲/,"死為").replace(/^西威/,"死維").replace(/^否/,"佛")
+      .replace(/^賊/,"這").replace(/^怎/,"真");
+    if(p==="ing")return "林";
+    if((p==="tion"||p==="sion"||p==="cian")&&(h==="許"||h==="深"||h==="申"))return "神";
     if(p==="ly"&&h==="里")return "利";
     if(p==="er"&&(h==="克"||h==="特"||h==="格"))return h+"爾";
     if(j===parts.length-1&&h==="英")return "林";
     return homoTailFix(p,h);
   });
+  w.split=parts.join("-");
   w.homo=homos.join("-");
   return w;
 }
@@ -18850,6 +19493,10 @@ var LW_CONTRA={
 "baby":["寶貝（親暱稱呼）；嬰兒","名詞","/ˈbeɪbi/","貝比","Bye bye, baby.","再見了，寶貝。","歌裡的 baby 多半是親暱稱呼，不是嬰兒"]
 };
 var LW_IRREG={
+met:["meet","過去式"],swept:["sweep","過去式"],wept:["weep","過去式"],
+crept:["creep","過去式"],leapt:["leap","過去式"],dealt:["deal","過去式"],
+dreamt:["dream","過去式"],learnt:["learn","過去式"],bent:["bend","過去式"],
+lent:["lend","過去式"],spent:["spend","過去式"],
 went:["go","過去式"],gone:["go","過去分詞"],came:["come","過去式"],saw:["see","過去式"],
 seen:["see","過去分詞"],took:["take","過去式"],taken:["take","過去分詞"],gave:["give","過去式"],
 given:["give","過去分詞"],told:["tell","過去式"],said:["say","過去式"],knew:["know","過去式"],
@@ -18937,31 +19584,8 @@ function lwCandidates(key){
   return out;
 }
 function lwApproxIpa(word){
-  var w=String(word||"").toLowerCase().replace(/'/g,"");
-  if(!w)return "";
-  var rules=[
-    [/tions?/g,"ʃən"],[/sions?/g,"ʒən"],[/cious|tious/g,"ʃəs"],[/ture/g,"tʃər"],
-    [/sure/g,"ʒər"],[/ough/g,"ʌf"],[/augh/g,"ɔː"],[/eigh/g,"eɪ"],[/igh/g,"aɪ"],
-    [/ere$/g,"ɪər"],[/are$/g,"eər"],[/ire$/g,"aɪər"],[/ore$/g,"ɔːr"],[/ure$/g,"ʊər"],
-    [/ch/g,"tʃ"],[/sh/g,"ʃ"],[/th/g,"θ"],[/ph/g,"f"],[/wh/g,"w"],[/ck/g,"k"],
-    [/qu/g,"kw"],[/gh/g,"g"],[/ng/g,"ŋ"],[/nk/g,"ŋk"],
-    [/ee|ea/g,"iː"],[/ai|ay/g,"eɪ"],[/oa/g,"əʊ"],[/ow$/g,"əʊ"],[/ou|ow/g,"aʊ"],
-    [/oi|oy/g,"ɔɪ"],[/au|aw/g,"ɔː"],[/oo/g,"uː"],[/ie$/g,"aɪ"],[/ie/g,"iː"],
-    [/ei|ey/g,"eɪ"],[/ue|ui/g,"uː"],[/eu|ew/g,"juː"],
-    [/er|ir|ur/g,"ɜːr"],[/ar/g,"ɑːr"],[/or/g,"ɔːr"]
-  ];
-  var s=w;
-  rules.forEach(function(r){s=s.replace(r[0],r[1]);});
-  /* 子音+e 結尾：母音拉長（make / like 型） */
-  s=s.replace(/a([^aeiou])e$/,"eɪ$1").replace(/i([^aeiou])e$/,"aɪ$1")
-     .replace(/o([^aeiou])e$/,"əʊ$1").replace(/u([^aeiou])e$/,"juː$1")
-     .replace(/([^aeiou])e$/,"$1");
-  s=s.replace(/c(?=[eiy])/g,"s").replace(/g(?=[eiy])/g,"dʒ")
-     .replace(/x/g,"ks").replace(/j/g,"dʒ").replace(/y$/g,"i")
-     .replace(/a/g,"æ").replace(/e/g,"e").replace(/i/g,"ɪ")
-     .replace(/o/g,"ɒ").replace(/u/g,"ʌ").replace(/y/g,"ɪ");
-  s=s.replace(/(.)\1+/g,"$1");
-  return "/"+s+"/";
+  if(typeof homoApproxIpa==="function")return homoApproxIpa(word);
+  return "";
 }
 function lwHomoFromIpa(ipa){
   try{
@@ -19013,14 +19637,154 @@ function lwSuffixSound(note,baseIpa){
   if(note==="副詞形")return "/"+core+"li/";
   return "";
 }
-function lwSuffixHomo(note){
-  if(note.indexOf("複數")>=0||note.indexOf("第三人稱")>=0)return "Z";
-  if(note.indexOf("過去")>=0)return "ㄉ";
+function lwSuffixHomo(note,baseIpa,baseHomo){
+  var core=String(baseIpa||"").replace(/\//g,"").replace(/[ˈˌ']/g,"");
+  var last=core[core.length-1]||"";
+  if(note.indexOf("複數")>=0||note.indexOf("第三人稱")>=0){
+    if(/[sʃʒ]$/.test(core)||/tʃ$|dʒ$/.test(core))return "西Z";
+    if("ptkfθ".indexOf(last)>=0)return "ㄙ";
+    return "Z";
+  }
+  if(note.indexOf("過去")>=0){
+    if(/[td]$/.test(core)){
+      if(/特$/.test(baseHomo||"")||/低$/.test(baseHomo||""))return "ㄉ";
+      return last==="t"?"特ㄉ":"低ㄉ";
+    }
+    if("pkfθʃs".indexOf(last)>=0||/tʃ$/.test(core))return "ㄊ";
+    return "ㄉ";
+  }
   if(note.indexOf("-ing")>=0)return "林";
   if(note.indexOf("比較級")>=0)return "爾";
   if(note.indexOf("最高級")>=0)return "ㄙㄊ";
   if(note==="副詞形")return "利";
   return "";
+}
+var LW_ZH_OVERRIDE={
+ jumbo:"超大的；特大的",jewellery:"珠寶；首飾",jewelry:"珠寶；首飾",jewel:"寶石",
+ riches:"財富；富貴",bedsit:"小套房；單人房",sunswept:"灑滿陽光的",poolside:"泳池邊",
+ swept:"掃過（sweep 的過去式）",met:"遇見；見面（meet 的過去式）",
+ children:"孩子們（child 的複數）",women:"女人們（woman 的複數）",
+ feet:"腳（foot 的複數）",teeth:"牙齒（tooth 的複數）",people:"人們；人",
+ lives:"生命（life 的複數）；住（live 的第三人稱）",leaves:"葉子（leaf 的複數）；離開（leave 的第三人稱）"
+};
+var LW_IPA_OVERRIDE={jumbo:"/ˈdʒʌmbəʊ/",jewellery:"/ˈdʒuːəlri/",jewelry:"/ˈdʒuːəlri/",
+ jewel:"/ˈdʒuːəl/",riches:"/ˈrɪtʃɪz/",met:"/met/",swept:"/swept/"};
+var LW_POS_OVERRIDE={jumbo:"形容詞",jewellery:"名詞",jewelry:"名詞",jewel:"名詞",riches:"名詞（複數）"};
+/* 使用情境：何時用、跟誰說 */
+var LW_USAGE={
+ jumbo:["形容超大尺寸、點餐或買東西加大時用","跟朋友、店員說都可以，如 jumbo size 就是特大號"],
+ jewellery:["講珠寶首飾、逛街買飾品時用","跟朋友、店員說都可以"],
+ jewelry:["講珠寶首飾、逛街買飾品時用","跟朋友、店員說都可以"],
+ jewel:["講一顆寶石、形容很珍貴的東西時用","跟朋友聊天、逛珠寶店時說"],
+ bedsit:["租房子、介紹住處、看房廣告時用","跟房東、朋友說；正式一點也可以說 studio apartment"],
+ sunswept:["形容被陽光灑滿的地方、寫歌詞或描述風景時用","跟朋友分享感受、寫日記或貼文時說"],
+ poolside:["在泳池邊、度假、訂飯店看設施時用","跟朋友、家人、飯店人員說都可以"],
+ riches:["談財富、成功，或歌詞裡講名利時用","跟朋友聊天、寫歌詞或文章時說；日常口語更常說 money"],
+ met:["講已經遇見某人、第一次見面時用（過去式）","跟朋友分享近況、自我介紹時說：Nice to meet you 是現在，met 是已經見過了"],
+ swept:["講已經掃過、被風或陽光掃過時用（過去式）","跟朋友描述畫面、寫歌詞時說"],
+ sweep:["打掃、掃地，或形容風吹過時用","在家裡跟家人說，或描述天氣、風景時說"],
+ meet:["見面、遇見、開會時用","跟朋友約見面、跟同事開會都可以說"],
+ rich:["形容有錢、味道濃、內容豐富時用","跟朋友聊天、形容食物或生活時說"],
+ paradise:["形容像天堂一樣美的地方、歌詞裡用","跟朋友分享旅行、感受時說"],
+ wicked:["形容邪惡、殘酷，或口語說「超厲害」時用","跟朋友聊天、看電影討論劇情時說"],
+ ghost:["講幽靈、鬼，或像影子一樣的人時用","跟朋友講故事、討論歌詞時說"],
+ crazy:["形容瘋狂、很喜歡、受不了時用","跟朋友聊天很常用；正式場合換成 very / amazing"],
+ sorry:["道歉、覺得抱歉時用","跟任何人都可以說；正式一點加 I am very sorry"],
+ alone:["形容一個人、獨自一人時用","跟朋友分享感受、寫日記時說"],
+ forever:["講永遠、一直下去時用","跟朋友、家人說心裡話，或歌詞裡用"],
+ together:["講一起做某事時用","跟朋友、家人、同事都可以說"],
+ welcome:["歡迎別人來、回應謝謝時用","跟客人、朋友、新同學說都可以"],
+ goodbye:["告別、說再見時用","跟朋友、家人、同事都可以；口語常說 bye"],
+ hello:["打招呼時用","跟任何人都可以；朋友之間也常說 hi"],
+ please:["請別人幫忙、點餐、請求時用","跟任何人說都禮貌，放在句尾也可以"],
+ thanks:["謝謝別人時用","跟任何人都可以；正式一點說 thank you"],
+ thank:["謝謝別人時用","跟任何人都可以說 thank you"],
+ love:["講喜歡、愛某人某事時用","跟家人、朋友、喜歡的人說；形容食物、音樂也可以"],
+ happy:["形容開心、快樂時用","跟朋友、家人分享心情時說"],
+ beautiful:["形容美麗的人、風景、音樂時用","跟朋友分享、稱讚別人時說"],
+ perfect:["形容完美、剛剛好時用","跟朋友聊天、稱讚別人做得好時說"],
+ dance:["跳舞、邀請別人跳舞時用","跟朋友、家人一起玩時說"],
+ heart:["講心、心臟，或真心時用","跟朋友說心裡話、歌詞裡很常用"],
+ dream:["講夢、夢想時用","跟朋友分享目標、寫日記時說"],
+ home:["講家、回家時用","跟家人、朋友說都可以"],
+ school:["講學校、上學時用","跟家人、朋友、老師說都可以"],
+ work:["講工作、運作、有效時用","跟同事、朋友說都可以"],
+ money:["講錢、價格、存錢時用","跟朋友、家人、店員說都可以"],
+ time:["講時間、次數、時候時用","跟任何人都可以說"],
+ day:["講日子、白天時用","跟任何人都可以說"],
+ night:["講夜晚、晚上時用","跟朋友、家人說晚安、約晚上見面時用"],
+ friend:["講朋友時用","跟朋友介紹別人、分享生活時說"],
+ family:["講家人、家庭時用","跟朋友介紹家人時說"],
+ water:["講水、喝水時用","跟家人、朋友、店員說都可以"],
+ food:["講食物、吃東西時用","跟朋友、家人、店員說都可以"]
+};
+function lwUsage(info){
+  if(!info)return null;
+  if(LW_USAGE[info.key])return LW_USAGE[info.key];
+  if(info.base&&LW_USAGE[info.base])return LW_USAGE[info.base];
+  var pos=info.pos||"",key=info.key||"";
+  if(/口語|縮寫/.test(pos)||key.indexOf("'")>=0)
+    return ["跟朋友、家人聊天，或歌詞裡這樣唱時用","朋友、家人之間說；正式報告、考試寫完整形"];
+  if(/感嘆/.test(pos))
+    return ["打招呼、表達反應時用","朋友、家人之間說；正式場合少用"];
+  if(/疑問/.test(pos))
+    return ["問問題時放句首用","跟任何人都可以說；想禮貌一點，句尾加 please"];
+  if(info.compound)
+    return ["形容畫面、地方，或把兩個意思拼起來講時用","跟朋友分享感受、描述風景或生活時說"];
+  if(/動詞/.test(pos)){
+    if(/過去/.test(pos)||/過去/.test(info.note||""))
+      return ["講已經發生過的動作時用（過去式）","跟朋友分享近況、寫日記、報告都可以說"];
+    if(/-ing|進行/.test(pos))
+      return ["講正在發生的動作時用","跟朋友聊天、描述現在的畫面時說"];
+    return ["講動作、發生什麼事時用","跟朋友聊天、寫日記、報告都可以說"];
+  }
+  if(/形容詞/.test(pos))
+    return ["形容人、東西或感覺時用","跟朋友分享感受、稱讚或描述時說"];
+  if(/副詞/.test(pos))
+    return ["補充程度、時間或做事的方式時用","跟朋友聊天、寫句子時放在動詞或形容詞旁邊"];
+  if(/名詞/.test(pos))
+    return ["指東西、地方或人，介紹、詢問、描述時用","跟朋友、家人、同事說都可以"];
+  if(/代名詞|冠詞|介系詞|連接詞|助動詞/.test(pos))
+    return ["句子裡連接前後、讓句子完整時用，不用特別背中文","跟任何人說、正式寫作都可以用"];
+  return ["在句子裡看到、想表達這個意思時用","先跟朋友聊天時試著說，正式場合也可以用"];
+}
+function lwPrototypeHtml(info){
+  if(!info||!info.base||info.base===info.key)return "";
+  var baseZh="";
+  try{
+    var lib=lwLib(info.base);
+    if(lib)baseZh=String(lib.zh||"").split(/[；;]/)[0];
+  }catch(e){}
+  var form=(info.note||"").replace(info.key+" 是 "+info.base+" 的","").replace(/。$/,"");
+  return '<div class="lw-label">原型</div><div class="lw-proto">'
+    +'<b class="en">'+lwEsc(info.key)+'</b><span aria-hidden="true">→</span>'
+    +'<button type="button" class="lw-proto-btn en" data-tap-word="'+lwEsc(info.base)
+    +'" aria-label="看原型 '+lwEsc(info.base)+' 的介紹">'+lwEsc(info.base)+'</button>'
+    +(baseZh?'<span class="lw-proto-zh">'+lwEsc(baseZh)+'</span>':"")
+    +(form&&form!==info.note?'<span class="lw-proto-form">'+lwEsc(form)+'</span>':"")
+    +'</div>';
+}
+function lwCompoundHtml(info){
+  if(!info||!info.compound)return "";
+  var c=info.compound;
+  return '<div class="lw-label">組成字 · 為什麼這樣記</div><div class="lw-compound">'
+    +'<div class="lw-comp-row">'
+    +c.comps.map(function(x,i){
+      return (i?'<span class="lw-comp-plus" aria-hidden="true">＋</span>':"")
+        +'<button type="button" class="lw-comp" data-tap-word="'+lwEsc(x.en)
+        +'" aria-label="看組成字 '+lwEsc(x.en)+'（'+lwEsc(x.zh)+'）的介紹">'
+        +'<b class="en">'+lwEsc(x.en)+'</b><small>'+lwEsc(x.zh)+'</small></button>';
+    }).join("")
+    +'<span class="lw-comp-arrow" aria-hidden="true">→</span>'
+    +'<span class="lw-comp-whole"><b class="en">'+lwEsc(info.key)+'</b>'
+    +(c.zh?'<small>'+lwEsc(c.zh)+'</small>':"")+'</span></div>'
+    +'<p class="lw-comp-why">'+lwEsc(c.why)+'</p></div>';
+}
+function lwUsageHtml(info){
+  var u=lwUsage(info);if(!u)return "";
+  return '<div class="lw-label">使用情境</div><div class="lw-usage">'
+    +'<p><b>何時用</b>'+lwEsc(u[0])+'</p>'
+    +'<p><b>跟誰說</b>'+lwEsc(u[1])+'</p></div>';
 }
 var lwCache={};
 function lwResolve(raw){
@@ -19038,7 +19802,7 @@ function lwResolve(raw){
         pos:"詞組",ipa:"/"+parts.map(function(p){return p.ipa.replace(/\//g,"");}).join(" ")+"/",
         parts:parts.map(function(p){return p.key;}),
         homos:parts.map(function(p){return p.homos.join("");}),
-        ex:"",exZh:"",note:"連字號把幾個字綁成一個詞組，一起唸。"};
+        ex:"",exZh:"",note:"連字號把幾個字綁成一個詞組，一起唸。",stress:0};
       info.homo=info.homos.join("－");
       lwCache[key]=info;return info;
     }
@@ -19047,7 +19811,7 @@ function lwResolve(raw){
     var c=LW_CONTRA[key];
     var contraHomo=(typeof homoTailFix==="function")?homoTailFix(key,c[3]):c[3];
     info={display:display,key:key,base:key,zh:c[0],pos:c[1],ipa:c[2],
-      parts:[key],homos:[contraHomo],homo:contraHomo,ex:c[4],exZh:c[5],note:c[6]||""};
+      parts:[key],homos:[contraHomo],homo:contraHomo,ex:c[4],exZh:c[5],note:c[6]||"",stress:0};
     lwCache[key]=info;return info;
   }
   /* 一般縮寫：'ve / 'll / 're / 'd / 'm / n't / 's */
@@ -19065,7 +19829,7 @@ function lwResolve(raw){
         ipa:"/"+bInfo.ipa.replace(/\//g,"")+"…/",
         parts:[key],homos:[bInfo.homos.join("")+suf[2]],
         homo:bInfo.homos.join("")+suf[2],ex:bInfo.ex,exZh:bInfo.exZh,
-        note:key+" 是 "+sm[1]+" + "+suf[1]+" 的縮寫，歌裡常這樣唱。"};
+        note:key+" 是 "+sm[1]+" + "+suf[1]+" 的縮寫，歌裡常這樣唱。",stress:0};
       lwCache[key]=info;return info;
     }
   }
@@ -19078,7 +19842,9 @@ function lwResolve(raw){
     if(lib||song||common){hit={base:ck,note:note,lib:lib,song:song,common:common};break;}
   }
   var zh="",pos="",ipa="",parts=[key],homos=[],ex="",exZh="",note="";
-  var base=key;
+  var base=key,stress=0,compound=null;
+  try{if(typeof compoundInfo==="function")compound=compoundInfo(key);}catch(e){}
+  var exact=(typeof LIB_WORD_HOMO!=="undefined"&&LIB_WORD_HOMO[key])?LIB_WORD_HOMO[key]:null;
   if(hit){
     base=hit.base;note=hit.note;
     var lib2=hit.lib,song2=hit.song;
@@ -19102,28 +19868,47 @@ function lwResolve(raw){
       }catch(e){}
       if(!ex){ex=lib2.ex||"";exZh=lib2.exZh||"";}
     }
-    /* 諧音：先用站內逐字諧音，再用歌詞單字表，再用原形＋尾音 */
-    if(song2&&song2.homo&&!/^[a-z\- ]+$/i.test(song2.homo)){
+    /* 諧音優先：指定諧音（riches 蕊-取ㄙ）＞複合字（sunswept 桑-死為ㄆㄊ）
+       ＞單字庫（依 IPA）＞母語教學表＞歌詞單字表 */
+    if(exact){
+      parts=exact.parts.slice();homos=exact.homos.slice();
+      stress=(exact.stress!=null)?exact.stress:(compound?compound.stress:0);
+      if(exact.stress==null&&!compound&&ipa&&typeof libSyllabifyIpa==="function"){
+        try{stress=Math.min(libSyllabifyIpa(ipa).stress||0,parts.length-1);}catch(e){}
+      }
+    }else if(compound){
+      parts=compound.parts.slice();homos=compound.homos.slice();stress=compound.stress;
+    }else if(lib2){
+      try{
+        if(typeof libSplitInfo==="function"){
+          var si=libSplitInfo(lib2);parts=si.parts;homos=si.homos.slice();stress=si.stress||0;
+          if(si.compound)compound=si.compound;
+          if(note&&base!==key){
+            var sufH=lwSuffixHomo(note,lib2.libRawIpa||lib2.ipa||"",homos[homos.length-1]);
+            if(sufH==="特ㄉ"||sufH==="低ㄉ"||sufH==="西Z"){
+              /* wanted=汪-特ㄉ、watches=哇ㄑ-西Z：尾巴自己一塊，不疊兩個尾音 */
+              homos[homos.length-1]=String(homos[homos.length-1]).replace(/[ㄊㄉ]$/,"");
+              parts=parts.concat([sufH==="西Z"?"es":"ed"]);
+              homos=homos.concat([sufH]);
+            }else if(sufH)homos[homos.length-1]+=sufH;
+          }
+        }
+      }catch(e){}
+    }
+    if(!homos.length)try{
+      if(typeof nativeHomoInfo==="function"){
+        var nh=nativeHomoInfo(key);
+        if(nh&&nh.homoText){parts=nh.parts;homos=nh.homos;stress=nh.stress||0;
+          if(nh.compound)compound=nh.compound;}
+      }
+    }catch(e){}
+    if(!homos.length&&song2&&song2.homo&&!/^[a-z\- ]+$/i.test(song2.homo)){
       homos=lwSplitHomoText(song2.homo);
       try{
         if(typeof libSpellSplit==="function"&&homos.length>1)
           parts=libSpellSplit(key,homos.length);
         else parts=[key];
       }catch(e){parts=[key];}
-    }
-    if(!homos.length)try{
-      if(typeof nativeHomoInfo==="function"){
-        var nh=nativeHomoInfo(key);
-        if(nh&&nh.homoText){parts=nh.parts;homos=nh.homos;}
-      }
-    }catch(e){}
-    if(!homos.length&&lib2){
-      try{
-        if(typeof libSplitInfo==="function"){
-          var si=libSplitInfo(lib2);parts=si.parts;homos=si.homos.slice();
-          if(note&&base!==key&&lwSuffixHomo(note))homos[homos.length-1]+=lwSuffixHomo(note);
-        }
-      }catch(e){}
     }
     if(note&&base!==key&&!note.match(/（|。/))
       note=key+" 是 "+base+" 的"+note+"。";
@@ -19140,18 +19925,32 @@ function lwResolve(raw){
   if(!zh){
     try{if(typeof S!=="undefined"&&S.lyricWordZh&&S.lyricWordZh[key])zh=S.lyricWordZh[key];}catch(e){}
   }
+  if(LW_ZH_OVERRIDE[key])zh=LW_ZH_OVERRIDE[key];
+  else if(!zh&&compound&&compound.zh)zh=compound.zh;
+  if(LW_IPA_OVERRIDE[key])ipa=LW_IPA_OVERRIDE[key];
+  if(LW_POS_OVERRIDE[key])pos=LW_POS_OVERRIDE[key];
+  /* children、women 這種單字庫直接有字，也要顯示原型 child、woman */
+  if(base===key&&typeof LW_IRREG!=="undefined"&&LW_IRREG[key]){
+    base=LW_IRREG[key][0];
+    if(!note)note=key+" 是 "+base+" 的"+LW_IRREG[key][1]+"。";
+    if(pos&&pos.indexOf(LW_IRREG[key][1])<0&&!/過去|複數/.test(pos))
+      pos=pos+"（"+LW_IRREG[key][1]+"）";
+  }
+  if(note&&/過去/.test(note)&&/^名詞/.test(pos))pos=pos.replace(/^名詞/,"動詞");
+  if(note&&/過去/.test(note)&&!/動詞/.test(pos))pos="動詞（過去式）";
   if(!pos)pos=lwInferPos(key,"","");
   if(!ipa)ipa=lwApproxIpa(key);
   if(!homos.length||!homos.join("")){
-    homos=lwHomoFromIpa(ipa);
-    if(homos.length>1){
-      try{
-        if(typeof libSpellSplit==="function")parts=libSpellSplit(key,homos.length);
-      }catch(e){}
-    }
-    if(!homos.length&&typeof homoAutoSplit==="function"){
+    if(exact){parts=exact.parts.slice();homos=exact.homos.slice();
+      stress=(exact.stress!=null)?exact.stress:(compound?compound.stress:0);
+      if(exact.stress==null&&!compound&&ipa&&typeof libSyllabifyIpa==="function"){
+        try{stress=Math.min(libSyllabifyIpa(ipa).stress||0,parts.length-1);}catch(e){}
+      }}
+    else if(compound){parts=compound.parts.slice();homos=compound.homos.slice();stress=compound.stress;}
+    else if(typeof homoAutoSplit==="function"){
       var auto=homoAutoSplit(key,ipa);
-      parts=auto.parts;homos=auto.homos;
+      parts=auto.parts;homos=auto.homos;stress=auto.stress||0;
+      if(auto.compound)compound=auto.compound;
     }
     if(!homos.length)homos=[key];
   }
@@ -19173,8 +19972,10 @@ function lwResolve(raw){
     }
     return (typeof homoTailFix==="function")?homoTailFix(parts[i],h):h;
   });
+  if(stress==null||stress<0)stress=0;
+  if(stress>=parts.length)stress=Math.max(0,parts.length-1);
   info={display:display,key:key,base:base,zh:zh,pos:pos,ipa:ipa,parts:parts,homos:homos,
-    homo:homos.join("－"),ex:ex,exZh:exZh,note:note};
+    homo:homos.join("－"),ex:ex,exZh:exZh,note:note,stress:stress,compound:compound};
   lwCache[key]=info;
   return info;
 }
@@ -19231,7 +20032,10 @@ function lwEnsureTools(){
   lwSyncHomo();
 }
 function lwSylSays(info){
+  var aligned=info.compound&&info.compound.ranges.every(function(r){return r[1]-r[0]===1;})
+    &&info.compound.parts.length===info.parts.length;
   return info.parts.map(function(p,i){
+    if(aligned)return info.compound.comps[i].en;
     return (typeof sylSayText==="function")
       ?sylSayText(p,info.homos[i],info.ipa||"",i,info.parts.length):p;
   });
@@ -19240,10 +20044,12 @@ function lwHomoChunksHtml(info){
   if(!info||!info.parts||!info.parts.length)return "";
   var says=lwSylSays(info);
   var h=info.parts.map(function(p,i){
+    var isStress=info.parts.length>1&&i===(info.stress||0);
     return (i?'<span class="lyric-syl-sep" aria-hidden="true">－</span>':"")
-      +'<button type="button" class="lyric-syl" data-syl-say="'+lwEsc(says[i])
-      +'" aria-label="聽音節 '+lwEsc(p)+'，諧音 '+lwEsc(info.homos[i]||"")
-      +'" title="點一下聽這個音節">'+lwEsc(info.homos[i]||p)+'</button>';
+      +'<button type="button" class="lyric-syl'+(info.parts.length>1?(isStress?" stress":" unstress"):"")
+      +'" data-syl-say="'+lwEsc(says[i])
+      +'" aria-label="聽音節 '+lwEsc(p)+'，諧音 '+lwEsc(info.homos[i]||"")+(isStress?"，重音":"")
+      +'" title="點一下聽這個音節'+(isStress?"（重音）":"")+'">'+lwEsc(info.homos[i]||p)+'</button>';
   }).join("");
   if(says.length>1)
     h+='<button type="button" class="lyric-syl-all" data-syl-all="'+lwEsc(says.join("|"))
@@ -19324,9 +20130,12 @@ function lwOpenWord(raw,context,focusEl){
   }catch(e){usage="";}
   var sylSays=lwSylSays(info);
   var splitHtml=info.parts.map(function(p,i){
+    var isStress=info.parts.length>1&&i===(info.stress||0);
     return (i?'<span class="lw-plus" aria-hidden="true">+</span>':"")
-      +'<button type="button" class="lw-syl" data-syl-say="'+lwEsc(sylSays[i])
-      +'" aria-label="聽音節 '+lwEsc(p)+'，諧音 '+lwEsc(info.homos[i]||"")+'" title="點一下聽這個音節">'
+      +'<button type="button" class="lw-syl'+(info.parts.length>1?(isStress?" stress":" unstress"):"")
+      +'" data-syl-say="'+lwEsc(sylSays[i])
+      +'" aria-label="聽音節 '+lwEsc(p)+'，諧音 '+lwEsc(info.homos[i]||"")+(isStress?"，重音":"")
+      +'" title="點一下聽這個音節'+(isStress?"（重音）":"")+'">'
       +'<b class="en">'+lwEsc(p)+'</b><small>'+lwEsc(info.homos[i]||"")+'</small></button>';
   }).join("")
     +'<div class="lw-syl-actions" style="flex-basis:100%">'
@@ -19350,8 +20159,14 @@ function lwOpenWord(raw,context,focusEl){
     +'<span class="lw-chip en">'+lwEsc(info.ipa)+'</span></div>'
     +'<div class="lw-zh" data-lw-zh>'+lwEsc(info.zh||"中文查詢中…")+'</div>'
     +(info.note?'<div class="lw-note">'+lwEsc(info.note)+'</div>':"")
-    +'<div class="lw-label lw-split-label">拆音節 · 點一塊聽那個音節</div><div class="lw-split">'+splitHtml+'</div>'
-    +'<div class="lw-homo-line">唸「'+lwEsc(info.homo)+'」</div>'
+    +'<div class="lw-label lw-split-label">拆音節 · 點一塊聽那個音節'
+    +(info.parts.length>1?'（大塊是重音，淡的是輕音）':'')+'</div><div class="lw-split">'+splitHtml+'</div>'
+    +'<div class="lw-homo-line">唸「'+lwEsc(info.parts.length>1
+      ?info.homos.map(function(h,i){return i===(info.stress||0)?"ˈ"+h:h;}).join("－")
+      :info.homo)+'」</div>'
+    +lwPrototypeHtml(info)
+    +lwCompoundHtml(info)
+    +lwUsageHtml(info)
     +lineBlock+exBlock
     +(usage?usage:"")
     +'<button type="button" class="lw-back-btn" data-lw-close>關閉</button>';

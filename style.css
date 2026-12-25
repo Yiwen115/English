@@ -6143,3 +6143,54 @@ button.lib-syl:focus-visible,button.bk-syl:focus-visible,button.lw-syl:focus-vis
 @media (prefers-reduced-motion:reduce){
   button.lib-syl:active,button.bk-syl:active,button.lw-syl:active,.nh-syl-btn:active{transform:none}
 }
+
+
+/* ===== 重音標記：重音塊加粗加大＋「重音」標記，輕音淡 ===== */
+.lib-syl.stress,.bk-syl.stress,.lw-syl.stress,.nh-syl-btn.stress{
+  position:relative;border:2px solid var(--coral,#ff7aa8)!important;
+  background:var(--coral-soft,#ffe0ec)!important;transform:scale(1.06);z-index:1}
+.lib-syl.stress .s-en,.bk-syl.stress .s-en,.lw-syl.stress b,.nh-syl-btn.stress b{
+  font-weight:900;font-size:1.18em}
+.lib-syl.stress .s-homo,.bk-syl.stress .s-homo,.lw-syl.stress small,.nh-syl-btn.stress i{
+  font-weight:900;font-size:1.12em}
+.lib-syl.stress::before,.bk-syl.stress::before,.lw-syl.stress::before,.nh-syl-btn.stress::before{
+  content:"重音";position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+  background:var(--coral,#ff7aa8);color:#fff;font-size:10px;font-weight:900;line-height:1;
+  padding:2.5px 7px;border-radius:999px;white-space:nowrap;z-index:2}
+.lib-split,.bk-split,.lw-split,.native-homo{padding-top:10px}
+.lib-syl.unstress,.bk-syl.unstress,.lw-syl.unstress,.nh-syl-btn.unstress{opacity:.58}
+.lib-syl.unstress .s-en,.bk-syl.unstress .s-en,.lw-syl.unstress b,.nh-syl-btn.unstress b{
+  font-weight:600;font-size:.92em}
+button.lyric-syl.stress{font-weight:900;font-size:15px;padding:6px 11px;
+  border:2px solid var(--coral,#ff7aa8);background:var(--coral-soft,#ffe0ec)}
+button.lyric-syl.unstress{opacity:.58;font-weight:700;font-size:12.5px}
+.nh-stress{font-weight:900;font-size:1.08em}
+.nh-unstress{opacity:.58}
+/* ===== 介紹卡：原型／組成字／使用情境 ===== */
+.lw-proto{display:flex;flex-wrap:wrap;align-items:center;gap:9px;font-size:17px;font-weight:800}
+.lw-proto-btn{min-height:44px;padding:8px 16px;border:1px solid var(--card-border,#e2eaf6);
+  border-radius:999px!important;background:var(--sky-soft,#ddf4ff);color:var(--blue-ink,#1b4f72);
+  font-weight:900;font-size:17px;cursor:pointer;font-family:inherit}
+.lw-proto-zh{color:var(--muted,#5b6b82);font-weight:800}
+.lw-proto-form{background:var(--pink-soft,#ffe0ec);color:var(--teal-dark,#b03a63);
+  border-radius:999px;padding:4px 11px;font-size:13.5px;font-weight:900}
+.lw-compound,.lw-usage{background:var(--surface2,#f2f8ff);border:1px solid var(--card-border,#e2eaf6);
+  border-radius:18px!important;padding:15px 17px}
+.lw-comp-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+button.lw-comp{display:inline-flex;flex-direction:column;align-items:center;gap:0;
+  min-height:52px;padding:8px 16px;border:1px solid var(--card-border,#e2eaf6);
+  border-radius:14px!important;background:var(--surface,#fff);color:var(--ink,#1b2340);
+  cursor:pointer;font-family:inherit}
+button.lw-comp b{font-size:20px;line-height:1.2}
+button.lw-comp small{font-size:13.5px;font-weight:800;color:var(--teal-dark,#b03a63)}
+.lw-comp-plus,.lw-comp-arrow{font-weight:900;color:var(--muted,#5b6b82);font-size:18px}
+.lw-comp-whole{display:inline-flex;flex-direction:column;align-items:center}
+.lw-comp-whole b{font-size:20px;line-height:1.2}
+.lw-comp-whole small{font-size:13.5px;font-weight:800;color:var(--muted,#5b6b82)}
+.lw-comp-why{margin:11px 0 0;font-size:15.5px;font-weight:700;line-height:1.7}
+.lw-usage p{margin:0;font-size:15.5px;font-weight:700;line-height:1.7}
+.lw-usage p+p{margin-top:7px}
+.lw-usage b{display:inline-block;min-width:62px;color:var(--teal-dark,#b03a63);font-weight:900}
+@media (prefers-reduced-motion:reduce){
+  .lib-syl.stress,.bk-syl.stress,.lw-syl.stress,.nh-syl-btn.stress{transform:none}
+}
