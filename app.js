@@ -2,7 +2,7 @@
 
 "use strict";
 /* ================= 資料：10 主題 × 10 字 =================
-   [英文, 中文, 詞性, 音標, 諧音, 聯想記憶, 例句, 例句中文] */
+   [英文, 中文, 詞性, 音標, 諧音, 說明（跟意思走，不放諧音梗句）, 例句, 例句中文] */
 const THEMES=[
  {id:"greet",name:"溝通表達",en:"Communication",icon:"◆"},
  {id:"people",name:"人際與社會",en:"People & Society",icon:"◆"},
@@ -20,9 +20,9 @@ greet:[
 ["explain","解釋；說明","動詞","/ɪkˈspleɪn/","伊克斯－普雷恩","ex（向外）＋ plain（清楚），把想法攤開講清楚就是 explain。","Can you explain this idea in simple words?","你能用簡單的話解釋這個想法嗎？"],
 ["describe","描述","動詞","/dɪˈskraɪb/","迪斯克萊布","de ＋ scribe（寫），把畫面寫出來就是 describe 描述。","Please describe your hometown.","請描述你的家鄉。"],
 ["share","分享","動詞","/ʃer/","謝爾","好東西分給別人、一起「謝爾」，share 就是分享。","I want to share my experience with you.","我想和你分享我的經驗。"],
-["agree","同意","動詞","/əˈɡriː/","阿格里","點頭說「阿格里」，agree 就是同意（agree with 人／意見）。","I agree with your opinion.","我同意你的意見。"],
+["agree","同意","動詞","/əˈɡriː/","阿格里","agree with 人／意見，就是同意某人／某意見。","I agree with your opinion.","我同意你的意見。"],
 ["disagree","不同意","動詞","/ˌdɪsəˈɡriː/","迪斯阿格里","dis（不）＋ agree（同意），disagree 就是不同意。","We disagree about the best method.","我們對最好的方法看法不同。"],
-["opinion","意見；看法","名詞","/əˈpɪnjən/","歐皮尼恩","心裡的「歐皮尼恩」就是看法；in my opinion = 我認為。","In my opinion, English is useful for my future.","我認為英文對我的未來有用。"],
+["opinion","意見；看法","名詞","/əˈpɪnjən/","歐皮尼恩","in my opinion = 我認為。","In my opinion, English is useful for my future.","我認為英文對我的未來有用。"],
 ["reason","原因；理由","名詞","/ˈriːzən/","瑞森","問 why 之後的那個答案，就是 reason 原因。","The main reason is that I want to study abroad.","主要原因是我想出國讀書。"],
 ["suggest","建議","動詞","/səˈdʒest/","瑟傑斯特","提出一個想法給別人參考，就是 suggest 建議。","I suggest that we practice speaking every day.","我建議我們每天練習口說。"],
 ["introduce","介紹","動詞","/ˌɪntrəˈduːs/","因特羅丟斯","intro（進入）＋ duce（帶），把人帶進來認識就是 introduce。","Let me introduce myself first.","先讓我自我介紹。"],
@@ -158,7 +158,7 @@ Object.assign(RAW,{
 ["file","檔案；資料夾","名詞","/faɪl/","法爾","電腦裡的「法爾」就是檔案 file。","Save the file, please.","請儲存這個檔案。"],
 ["printer","印表機","名詞","/ˈprɪntər/","普林特","「普林特」吐出紙來，printer 是印表機；print 是列印。","The printer is in the office.","印表機在辦公室裡。"],
 ["copy","副本；影印","名詞／動詞","/ˈkɑːpi/","卡比","「卡比」一份一模一樣的，copy 是副本、影印。","Please make a copy.","請影印一份。"],
-["equipment","設備","名詞","/ɪˈkwɪpmənt/","伊快普門特","辦公室的「伊快普門特」都是設備 equipment（不可數）。","We need new equipment.","我們需要新設備。"],
+["equipment","設備","名詞","/ɪˈkwɪpmənt/","伊快普門特","equipment 是不可數名詞，不加 s。","We need new equipment.","我們需要新設備。"],
 ["supply","用品；供應","名詞／動詞","/səˈplaɪ/","瑟普萊","文具「瑟普萊」補給站，supply 是用品、供應。","Office supplies are here.","辦公用品在這裡。"],
 ["folder","資料夾","名詞","/ˈfoʊldər/","佛爾德","把文件折進「佛爾德」，folder 是資料夾。","Put it in the folder.","把它放進資料夾。"],
 ["report","報告","名詞／動詞","/rɪˈpɔːrt/","瑞波特","向主管「瑞波特」進度，report 是報告。","I write a report every week.","我每週寫一份報告。"],
@@ -181,7 +181,7 @@ Object.assign(RAW,{
 ["email","電子郵件","名詞","/ˈiːmeɪl/","伊妹兒","「伊妹兒」就是 email，幾乎同音。","I sent an email to you.","我寄了一封電子郵件給你。"],
 ["message","訊息","名詞","/ˈmesɪdʒ/","梅西舉","手機跳出「梅西舉」，message 是訊息。","I got your message.","我收到你的訊息了。"],
 ["reply","回覆","動詞／名詞","/rɪˈplaɪ/","瑞普萊","收到信要「瑞普萊」，reply 是回覆。","Please reply by Friday.","請在星期五前回覆。"],
-["send","寄送；傳送","動詞","/send/","森德","把信「森德」出去，send 是寄送（過去式 sent）。","Please send the file.","請傳送這個檔案。"],
+["send","寄送；傳送","動詞","/send/","森德","send 的過去式是 sent。","Please send the file.","請傳送這個檔案。"],
 ["receive","收到","動詞","/rɪˈsiːv/","瑞西夫","「瑞西夫」包裹，receive 是收到。","Did you receive my email?","你收到我的郵件了嗎？"],
 ["attach","附上；夾帶","動詞","/əˈtætʃ/","阿泰取","把檔案「阿泰取」在信上，attach 是附上。","I attach the report.","我附上報告。"],
 ["contact","聯絡；聯絡人","動詞／名詞","/ˈkɑːntækt/","康泰克特","有事「康泰克特」我，contact 是聯絡。","Please contact me.","請聯絡我。"],
@@ -190,7 +190,7 @@ Object.assign(RAW,{
 ["available","有空的；可取得的","形容詞","/əˈveɪləbl/","阿維勒伯","「阿維勒伯」就是有空、買得到，available 多益常考。","Are you available tomorrow?","你明天有空嗎？"]
 ],
 "t-hr":[
-["apply","申請","動詞","/əˈplaɪ/","阿普萊","投履歷「阿普萊」工作，apply 是申請（apply for）。","I apply for this job.","我申請這份工作。"],
+["apply","申請","動詞","/əˈplaɪ/","阿普萊","apply for = 申請（工作、學校等）。","I apply for this job.","我申請這份工作。"],
 ["interview","面試","名詞／動詞","/ˈɪntərvjuː/","因特維優","面對面「因特維優」，interview 是面試。","I have an interview tomorrow.","我明天有面試。"],
 ["resume","履歷表","名詞","/ˈrezəmeɪ/","瑞澤梅","一頁「瑞澤梅」介紹自己，resume 是履歷。","Please send your resume.","請寄你的履歷。"],
 ["experience","經驗","名詞","/ɪkˈspɪriəns/","伊克斯批瑞恩斯","做過才有的「伊克斯批瑞恩斯」，experience 是經驗。","She has a lot of experience.","她經驗很豐富。"],
@@ -205,10 +205,10 @@ Object.assign(RAW,{
 ["customer","顧客","名詞","/ˈkʌstəmər/","卡斯特默","上門的「卡斯特默」，customer 是顧客。","The customer is happy.","顧客很滿意。"],
 ["product","產品","名詞","/ˈprɑːdʌkt/","普拉達克特","公司賣的「普拉達克特」，product 是產品。","This product is popular.","這個產品很受歡迎。"],
 ["market","市場","名詞","/ˈmɑːrkɪt/","馬克特","賣東西的「馬克特」，market 是市場。","The market is growing.","市場正在成長。"],
-["advertisement","廣告","名詞","/ˌædvərˈtaɪzmənt/","艾德佛泰斯門特","電視裡的「艾德佛泰斯門特」，advertisement 是廣告（簡稱 ad）。","I saw the advertisement.","我看到那則廣告了。"],
+["advertisement","廣告","名詞","/ˌædvərˈtaɪzmənt/","艾德佛泰斯門特","advertisement 簡稱 ad。","I saw the advertisement.","我看到那則廣告了。"],
 ["discount","折扣","名詞","/ˈdɪskaʊnt/","迪斯康特","打折的「迪斯康特」，discount 是折扣。","There is a 20% discount.","有八折優惠。"],
 ["offer","提供；優惠","動詞／名詞","/ˈɔːfər/","奧佛","店家「奧佛」好康，offer 是提供、優惠。","We offer free delivery.","我們提供免費配送。"],
-["sell","販售；賣","動詞","/sel/","塞爾","把東西「塞爾」出去，sell 是賣（過去式 sold）。","We sell books online.","我們在網路上賣書。"],
+["sell","販售；賣","動詞","/sel/","塞爾","sell 的過去式是 sold。","We sell books online.","我們在網路上賣書。"],
 ["purchase","購買","動詞／名詞","/ˈpɜːrtʃəs/","波切斯","正式版的買就是 purchase，「波切斯」。","You can purchase tickets online.","你可以在線上買票。"],
 ["brand","品牌","名詞","/brænd/","布蘭德","有名的「布蘭德」，brand 是品牌。","This brand is famous.","這個品牌很有名。"],
 ["survey","調查；問卷","名詞","/ˈsɜːrveɪ/","瑟維","填「瑟維」問卷，survey 是調查。","Please fill out the survey.","請填寫這份問卷。"]
@@ -229,7 +229,7 @@ Object.assign(RAW,{
 ["flight","航班；飛行","名詞","/flaɪt/","夫萊特","搭「夫萊特」出國，flight 是航班。","My flight is at nine.","我的航班是九點。"],
 ["ticket","票","名詞","/ˈtɪkɪt/","提克特","入場的「提克特」，ticket 是票。","I bought two tickets.","我買了兩張票。"],
 ["passport","護照","名詞","/ˈpæspɔːrt/","佩斯波特","出國必帶「佩斯波特」，passport 是護照。","Show your passport, please.","請出示你的護照。"],
-["luggage","行李","名詞","/ˈlʌɡɪdʒ/","拉給舉","拖著「拉給舉」走，luggage 是行李（不可數）。","My luggage is heavy.","我的行李很重。"],
+["luggage","行李","名詞","/ˈlʌɡɪdʒ/","拉給舉","luggage 是不可數名詞，不加 s。","My luggage is heavy.","我的行李很重。"],
 ["arrive","抵達","動詞","/əˈraɪv/","阿萊夫","終於「阿萊夫」到了，arrive 是抵達。","We arrive at noon.","我們中午抵達。"],
 ["depart","出發","動詞","/dɪˈpɑːrt/","迪帕特","「迪帕特」啟程，depart 是出發。","The train departs at six.","火車六點出發。"],
 ["delay","延誤；延遲","名詞／動詞","/dɪˈleɪ/","迪雷","班機「迪雷」了，delay 是延誤。","The flight is delayed.","班機延誤了。"],
@@ -258,7 +258,7 @@ Object.assign(RAW,{
 ["quality","品質","名詞","/ˈkwɑːləti/","快樂提","「快樂提」好就是品質好，quality 是品質。","The quality is good.","品質很好。"],
 ["delivery","配送；送達","名詞","/dɪˈlɪvəri/","迪利佛瑞","包裹「迪利佛瑞」到家，delivery 是配送。","Delivery is free.","免運費。"],
 ["package","包裹","名詞","/ˈpækɪdʒ/","佩給舉","收到「佩給舉」，package 是包裹。","The package arrived today.","包裹今天送到了。"],
-["receipt","收據","名詞","/rɪˈsiːt/","瑞西特","買完拿「瑞西特」，receipt 是收據（p 不發音）。","Keep your receipt.","保留你的收據。"],
+["receipt","收據","名詞","/rɪˈsiːt/","瑞西特","receipt 裡的 p 不發音。","Keep your receipt.","保留你的收據。"],
 ["refund","退款","名詞／動詞","/ˈriːfʌnd/","瑞凡德","把錢「瑞凡德」回來，refund 是退款。","I want a refund.","我想要退款。"]
 ],
 "t-tech":[
@@ -277,7 +277,7 @@ Object.assign(RAW,{
 
 const WORDS=[];
 THEMES.forEach(t=>{RAW[t.id].forEach(r=>{
-  WORDS.push({en:r[0],zh:r[1],pos:r[2],ipa:r[3],homo:homoTailFix(r[0],r[4]),mnemo:r[5],ex:r[6],exZh:r[7],
+  WORDS.push({en:r[0],zh:r[1],pos:r[2],ipa:r[3],homo:homoTailFix(r[0],r[4]),mnemo:(r[5]&&r[5].indexOf("「")<0?r[5]:""),ex:r[6],exZh:r[7],
     theme:t.id,track:t.track,no:WORDS.length+1,key:r[0].toLowerCase()});
 });});
 const wordByKey={}; WORDS.forEach(w=>wordByKey[w.key]=w);
@@ -1019,7 +1019,7 @@ function renderCard(){
     $("fcZh").textContent=w.zh;$("fcZh").classList.remove("fc-def");
     $("fcPos").textContent=w.pos+" · "+w.ipa;
     $("fcSyn").innerHTML="";$("fcPeek").innerHTML="";
-    $("fcMnemo").textContent="◆ "+w.mnemo;$("fcMnemo").hidden=false;
+    $("fcMnemo").textContent=w.mnemo?"◆ "+w.mnemo:"";$("fcMnemo").hidden=!w.mnemo;
     $("fcEx").innerHTML=tapWords(w.ex);$("fcExZh").textContent=w.exZh;$("fcExZh").hidden=false;
   }
   $("deckPos").textContent=IMM?"Card "+(deckIdx+1)+" / "+deck.length
@@ -1341,7 +1341,7 @@ function explainHtml(q){
     +' · <b>'+esc(w.zh)+'</b>（'+esc(w.pos)+'）· 諧音：'+esc(homoSplitText(w))
     +(ri?'<div style="margin-top:4px">詞根拆解：<b class="en">'+esc(ri.word.split)+'</b>（'+esc(ri.word.splitZh)+'）</div>':"")
     +' <button class="audio-btn" data-fb-audio="'+w.key+'" aria-label="播放發音" style="width:38px;height:38px;font-size:15px;min-height:38px;vertical-align:middle">▶</button></div>'
-    +'<div style="margin-top:4px">◆ '+esc(w.mnemo)+'</div>'
+    +(w.mnemo?'<div style="margin-top:4px">◆ '+esc(w.mnemo)+'</div>':"")
     +'<div class="ex"><span class="ex-text"><span class="en">'+tapWords(w.ex)+'</span><br>'+esc(w.exZh)+'</span>'
     +wordSentenceBtn(w,"聽例句",true)+"</div>";
 }
@@ -2272,7 +2272,7 @@ function renderMistakes(){
         +' <b>'+esc(w.zh)+'</b> <span class="chip">諧音：'+esc(homoSplitText(w))+'</span>'
         +'<div class="small muted">錯了 '+m.count+' 次 · 最近 '+esc(m.last)+' · 來自'+esc(MODE_NAMES[m.mode]||"練習")
         +' · '+esc(themeById[w.theme].name)+'</div>'
-        +'<div class="small">◆ '+esc(w.mnemo)+'</div>'
+        +(w.mnemo?'<div class="small">◆ '+esc(w.mnemo)+'</div>':"")
         +'<div class="ex"><span class="en">'+tapWords(w.ex)+'</span><span class="small muted">'+esc(w.exZh)+'</span>'
         +wordSentenceBtn(w,"聽例句",true)+'</div></div>'
         +'<button class="btn small" data-m-remove="'+k+'">我記住了，移除</button></div>';
@@ -7315,12 +7315,11 @@ LIB_EXTRA.forEach(r=>{
     if(r[4]&&!w.ex){w.ex=r[4];w.exZh=r[5];}
     if(r[6])w.splitOverride=r[6];
     if(r[7])w.homoParts=r[7];
-    if(r[8]&&!w.mnemo)w.mnemo=r[8];
     if(!w.libTracks||w.libTracks.indexOf("basic")<0)libRegister(w,"basic");
     return;
   }
   libRegister({en:r[0],zh:r[1],pos:r[2],ipa:"/"+r[3]+"/",key:r[0],libRawIpa:r[3],
-    ex:r[4],exZh:r[5],splitOverride:r[6]||null,homoParts:r[7]||null,mnemo:r[8]||null},"basic");
+    ex:r[4],exZh:r[5],splitOverride:r[6]||null,homoParts:r[7]||null,mnemo:null},"basic");
 });
 /* 全民英檢 GEPT：初級／中級／中高級各 15 個情境單元、每單元 20 字（共 300 字／級）。
    字表依英檢各級程度自行整理；已在字庫的字直接共用其諧音／例句／相關用法，
@@ -9489,19 +9488,14 @@ const LIB_MNEMO_OVERRIDE={
  taiwan:"「台灣」珍奶發源地——taiwan 就是台灣。",japan:"「傑潘」日本壽司，好吃——japan 就是日本。",
  canada:"「開呢達」加拿大楓葉——canada 就是加拿大。"
 };
-/* 諧音梗記憶句：逐字手寫，諧音詞必須是有意義的中文、場景直接連到字義
-   （seesaw 玩完翹翹板要洗手、dinosaur 呆腦獸帶了搜那種）。
-   湊不出這種梗的字不放梗句，只給拆音節諧音，不硬編無關場景。 */
+/* 文案不放諧音梗句：拆音節的諧音跟音走，講話的說明文案跟內容意思走，不硬湊。
+   （原型、組成字、詞根、使用情境這類意思說明照常顯示。） */
 function libPunSentence(w,optZh){
-  return LIB_MNEMO_OVERRIDE[w.key]||"";
+  return "";
 }
-/* 梗句顯示：英文先出現，諧音跟在後面小字，再接場景，中文意思最後才揭曉 */
+/* 諧音梗句已全刪，這裡永遠不顯示，避免任何舊資料再冒出來 */
 function punDisplayHtml(en,sentence){
-  if(!sentence)return "";
-  const m=sentence.match(/^「([^」]+)」\s*(.*)$/);
-  if(m)return '<b class="en pun-en">'+esc(en)+'</b> <span class="homo-arrow">→</span> '
-    +'<span class="pun-homo">'+esc(m[1])+'</span> · '+esc(m[2]);
-  return '<b class="en pun-en">'+esc(en)+'</b> <span class="homo-arrow">→</span> '+esc(sentence);
+  return "";
 }
 function libMnemo(w,optZh){return libPunSentence(w,optZh);}
 function libIsFav(w){return !!(S.libFav&&S.libFav[w.key]);}
@@ -15536,10 +15530,10 @@ var DAY_PUN={
 function dayWords(d){
   var ws;
   if(d===1)ws=DAY1.map(function(a){return{en:a[0],stars:a[1],pos:a[2],zh:a[3],ipa:a[4],
-    split:a[5],homo:a[6],pun:a[7],rel:a[8],ex:a[9],exZh:a[10]};});
+    split:a[5],homo:a[6],pun:"",rel:a[8],ex:a[9],exZh:a[10]};});
   else ws=DAY_WORDS[d].split(" ").map(function(en,i){
     if(DAY_EXTRA[en]){var a=DAY_EXTRA[en];return{en:a[0],stars:a[1],pos:a[2],zh:a[3],ipa:a[4],
-      split:a[5],homo:a[6],pun:a[7],rel:a[8],ex:a[9],exZh:a[10]};}
+      split:a[5],homo:a[6],pun:"",rel:a[8],ex:a[9],exZh:a[10]};}
     var w=(typeof LIB_ALL!=="undefined"&&LIB_ALL[en])||{en:en,key:en,zh:"",pos:"",ipa:""};
     if(DAY_IPA[en]){w=Object.assign({},w,{ipa:DAY_IPA[en],libRawIpa:DAY_IPA[en].replace(/\//g,"")});delete w._splitInfo;}
     var info=(typeof libSplitInfo==="function")?libSplitInfo(w):{splitText:en,homos:[]};
@@ -15552,9 +15546,8 @@ function dayWords(d){
     var fix=DAY_FIX[en];
     return{en:en.replace(/_/g," "),stars:(DAY_STARS[d]&&DAY_STARS[d][en])||(i<10?3:(i<25?2:1)),pos:(fix&&fix[1])||posNorm(w.pos),zh:fix?fix[0]:String(w.zh||""),
       ipa:w.ipa||"",split:info.splitText,homo:info.homos.join("－"),
-      pun:(typeof libPunSentence==="function")?libPunSentence(w):"",rel:rel,ex:ex.ex,exZh:ex.exZh};
+      pun:"",rel:rel,ex:ex.ex,exZh:ex.exZh};
   });
-  if(d<=10)ws.forEach(function(w){w.pun=DAY_PUN[w.en]||"";});
   return ws;
 }
 function renderMap(root){
@@ -20000,12 +19993,6 @@ function lwResolve(raw){
     }
     if(note&&base!==key&&!note.match(/（|。/))
       note=key+" 是 "+base+" 的"+note+"。";
-    try{
-      if(lib2&&typeof libMnemo==="function"){
-        var mn=libMnemo(lib2);
-        if(mn)note=(note?note+" ":"")+"記憶法："+mn;
-      }
-    }catch(e){}
   }
   if(!zh){
     try{if(typeof lyricWordZh==="function")zh=lyricWordZh(key)||"";}catch(e){}
