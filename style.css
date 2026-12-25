@@ -6043,11 +6043,20 @@ html[data-theme="dark"] .gram-card{box-shadow:none}
 .lyric-homo-toggle[aria-pressed="true"] .lt-track{background:#ff7aa8}
 .lyric-homo-toggle[aria-pressed="true"] .lt-knob{transform:translateX(20px)}
 .ktv-bar .lyric-homo-toggle{margin-left:auto}
-.lyric-word-wrap{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 1px}
+.lyric-word-wrap{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 2px 4px}
 .lyric-word-wrap .tap-word{line-height:1.25}
-.lyric-homo{display:block;margin-top:1px;font-size:12px;line-height:1.25;font-weight:800;
-  color:var(--teal-dark,#b03a63);white-space:nowrap;letter-spacing:.01em}
+.lyric-homo{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px;
+  margin-top:2px;max-width:190px}
 #view-songs.lyric-homo-off .lyric-homo{display:none}
+button.lyric-syl,button.lyric-syl-all{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  min-height:34px;padding:5px 9px;border-radius:999px!important;font-size:13.5px;font-weight:900;line-height:1.2;
+  border:1px solid var(--card-border,#f3c6d8);background:var(--pink-soft,#ffe0ec);
+  color:var(--teal-dark,#b03a63);white-space:nowrap}
+button.lyric-syl-all{background:var(--sky-soft,#ddf4ff);color:var(--blue-ink,#1b4f72);
+  border-color:var(--card-border,#c9e2f5)}
+button.lyric-syl:active,button.lyric-syl-all:active{transform:scale(.96)}
+button.lyric-syl:focus-visible,button.lyric-syl-all:focus-visible{outline:3px solid #ff7aa8;outline-offset:2px}
+.lyric-syl-sep{font-size:12px;font-weight:900;color:var(--muted,#5b6b82)}
 .lyric-line .line-text .en{line-height:1.35}
 .sx-hook-en .lyric-homo{font-size:12.5px}
 .lyric-word-back{position:fixed;inset:0;z-index:220;display:flex;align-items:flex-end;justify-content:center;
@@ -6076,11 +6085,19 @@ html[data-theme="dark"] .gram-card{box-shadow:none}
 .lw-zh{margin-top:14px;font-size:22px;font-weight:900;line-height:1.5;overflow-wrap:break-word}
 .lw-note{margin-top:6px;color:var(--muted,#5b6b82);font-weight:700;font-size:14px;line-height:1.7}
 .lw-label{margin:20px 0 8px;font-size:13px;font-weight:900;color:var(--muted,#5b6b82);letter-spacing:.06em}
-.lw-split{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px}
-.lw-syl{display:inline-flex;flex-direction:column;align-items:center;background:var(--surface2,#f2f8ff);
-  border:1px solid var(--card-border,#e2eaf6);border-radius:14px!important;padding:8px 12px;min-width:52px}
-.lw-syl b{font-size:19px;line-height:1.25}
-.lw-syl small{font-size:14px;font-weight:900;color:var(--teal-dark,#b03a63);line-height:1.35}
+.lw-label.lw-split-label{font-size:16px;color:var(--ink,#1b2340);letter-spacing:0}
+.lw-split{display:flex;flex-wrap:wrap;align-items:stretch;gap:7px}
+.lw-syl{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--surface2,#f2f8ff);border:1px solid var(--card-border,#e2eaf6);
+  border-radius:16px!important;padding:10px 15px;min-width:66px;min-height:64px}
+.lw-syl b{font-size:23px;line-height:1.2}
+.lw-syl small{font-size:16px;font-weight:900;color:var(--teal-dark,#b03a63);line-height:1.35}
+.lw-syl-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button.lw-syl-slow{min-height:50px;padding:10px 22px;border:none;border-radius:999px!important;cursor:pointer;
+  background:var(--sky-soft,#ddf4ff);color:var(--blue-ink,#1b4f72);
+  font-weight:900;font-size:16px;font-family:inherit;-webkit-tap-highlight-color:transparent}
+button.lw-syl-slow:active{transform:scale(.97)}
+button.lw-syl-slow:focus-visible{outline:3px solid #ff7aa8;outline-offset:2px}
 .lw-plus{align-self:center;color:var(--muted,#5b6b82);font-weight:900}
 .lw-homo-line{margin-top:8px;font-weight:800;font-size:15.5px}
 .lw-sent{background:var(--surface2,#f2f8ff);border:1px solid var(--card-border,#e2eaf6);
@@ -6097,11 +6114,12 @@ html[data-theme="dark"] .gram-card{box-shadow:none}
   background:#ff7aa8;color:#fff;font-weight:900;font-size:16.5px;cursor:pointer}
 @media (max-width:560px){
   .lyric-word-card{padding:20px 17px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .lyric-homo{font-size:11.5px}
+  button.lyric-syl,button.lyric-syl-all{font-size:13px;padding:5px 8px;min-height:34px}
   .ktv-bar .lyric-homo-toggle{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){
   .lyric-homo-toggle .lt-track,.lyric-homo-toggle .lt-knob{transition:none}
+  button.lyric-syl:active,button.lyric-syl-all:active,button.lw-syl-slow:active{transform:none}
 }
 
 

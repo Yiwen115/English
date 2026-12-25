@@ -8197,7 +8197,7 @@ document.addEventListener("click",e=>{
   const all=e.target.closest&&e.target.closest("[data-syl-all]");
   if(all){
     e.preventDefault();e.stopPropagation();
-    const box=all.closest(".lib-split,.bk-split,.lw-split,.native-homo,.td-detail");
+    const box=all.closest(".lib-split,.bk-split,.lw-split,.native-homo,.td-detail,.lyric-homo,.lyric-word-wrap,.lyric-word-card");
     const els=box?Array.from(box.querySelectorAll("[data-syl-say]")):[];
     speakSylSeq(all.dataset.sylAll.split("|"),all.dataset.sylWhole||"",els);
   }
@@ -19213,12 +19213,12 @@ function lwEnsureTools(){
   var lead=view.querySelector(":scope > .lead");
   if(lead&&!lead.dataset.lwLead){
     lead.dataset.lwLead="1";
-    lead.textContent="點歌詞單字看中文介紹，也會唸給你聽。每句按「整句」聽整句，「慢速」慢慢聽。";
+    lead.textContent="點英文單字看中文介紹；點單字下方的諧音塊，聽那個音節；▶連唸逐塊唸完再唸整字。";
   }
   if(!view.querySelector(":scope > .lyric-tools")){
     var tools=document.createElement("div");
     tools.className="lyric-tools";
-    tools.innerHTML=lwToggleHtml()+'<span class="lt-hint">開：每字下方有諧音唸法；關：只看英文</span>';
+    tools.innerHTML=lwToggleHtml()+'<span class="lt-hint">開：每字下方有可點的諧音音節塊；關：只看英文</span>';
     if(lead&&lead.nextSibling)view.insertBefore(tools,lead.nextSibling);
     else view.insertBefore(tools,view.firstChild);
   }
@@ -19229,6 +19229,28 @@ function lwEnsureTools(){
     }
   });
   lwSyncHomo();
+}
+function lwSylSays(info){
+  return info.parts.map(function(p,i){
+    return (typeof sylSayText==="function")
+      ?sylSayText(p,info.homos[i],info.ipa||"",i,info.parts.length):p;
+  });
+}
+function lwHomoChunksHtml(info){
+  if(!info||!info.parts||!info.parts.length)return "";
+  var says=lwSylSays(info);
+  var h=info.parts.map(function(p,i){
+    return (i?'<span class="lyric-syl-sep" aria-hidden="true">－</span>':"")
+      +'<button type="button" class="lyric-syl" data-syl-say="'+lwEsc(says[i])
+      +'" aria-label="聽音節 '+lwEsc(p)+'，諧音 '+lwEsc(info.homos[i]||"")
+      +'" title="點一下聽這個音節">'+lwEsc(info.homos[i]||p)+'</button>';
+  }).join("");
+  if(says.length>1)
+    h+='<button type="button" class="lyric-syl-all" data-syl-all="'+lwEsc(says.join("|"))
+      +'" data-syl-whole="'+lwEsc(info.display)
+      +'" aria-label="逐音節連唸 '+lwEsc(info.display)
+      +'" title="逐音節慢慢唸，再唸整字">▶連唸</button>';
+  return h;
 }
 var lwDecorating=false;
 function lwDecorate(){
@@ -19242,9 +19264,8 @@ function lwDecorate(){
       var wrap=document.createElement("span");wrap.className="lyric-word-wrap";
       btn.parentNode.insertBefore(wrap,btn);
       wrap.appendChild(btn);
-      var small=document.createElement("small");small.className="lyric-homo";
-      small.textContent=info?info.homo:"";
-      small.setAttribute("aria-hidden","true");
+      var small=document.createElement("span");small.className="lyric-homo";
+      small.innerHTML=lwHomoChunksHtml(info);
       wrap.appendChild(small);
       if(info){
         btn.setAttribute("aria-label","看介紹："+info.display+(info.zh?"，"+info.zh:""));
@@ -19301,21 +19322,17 @@ function lwOpenWord(raw,context,focusEl){
         {ex:info.ex||lwContext.line||""})||"";
     }
   }catch(e){usage="";}
-  var sylSays=info.parts.map(function(p,i){
-    return (typeof sylSayText==="function")
-      ?sylSayText(p,info.homos[i],info.ipa||"",i,info.parts.length):p;
-  });
+  var sylSays=lwSylSays(info);
   var splitHtml=info.parts.map(function(p,i){
     return (i?'<span class="lw-plus" aria-hidden="true">+</span>':"")
       +'<button type="button" class="lw-syl" data-syl-say="'+lwEsc(sylSays[i])
       +'" aria-label="聽音節 '+lwEsc(p)+'，諧音 '+lwEsc(info.homos[i]||"")+'" title="點一下聽這個音節">'
       +'<b class="en">'+lwEsc(p)+'</b><small>'+lwEsc(info.homos[i]||"")+'</small></button>';
   }).join("")
-    +(sylSays.length>1
-      ?'<button type="button" class="syl-all-btn" data-syl-all="'+lwEsc(sylSays.join("|"))
-        +'" data-syl-whole="'+lwEsc(info.display)+'" aria-label="逐音節慢速連唸 '+lwEsc(info.display)
-        +'" title="逐音節慢慢唸，再唸整字">▶ 連唸</button>'
-      :"");
+    +'<div class="lw-syl-actions" style="flex-basis:100%">'
+    +'<button type="button" class="lw-syl-slow" data-syl-all="'+lwEsc(sylSays.join("|"))
+    +'" data-syl-whole="'+lwEsc(info.display)+'" aria-label="拆音節慢速連唸 '+lwEsc(info.display)
+    +'" title="逐音節慢慢唸，再唸整字">拆音節慢唸</button></div>';
   var lineBlock="";
   if(lwContext.line&&lwContext.line.trim()
      &&lwContext.line.trim().toLowerCase()!==(info.ex||"").trim().toLowerCase())
@@ -19333,7 +19350,7 @@ function lwOpenWord(raw,context,focusEl){
     +'<span class="lw-chip en">'+lwEsc(info.ipa)+'</span></div>'
     +'<div class="lw-zh" data-lw-zh>'+lwEsc(info.zh||"中文查詢中…")+'</div>'
     +(info.note?'<div class="lw-note">'+lwEsc(info.note)+'</div>':"")
-    +'<div class="lw-label">諧音唸法 · 點一塊聽那個音節</div><div class="lw-split">'+splitHtml+'</div>'
+    +'<div class="lw-label lw-split-label">拆音節 · 點一塊聽那個音節</div><div class="lw-split">'+splitHtml+'</div>'
     +'<div class="lw-homo-line">唸「'+lwEsc(info.homo)+'」</div>'
     +lineBlock+exBlock
     +(usage?usage:"")
@@ -19477,6 +19494,12 @@ document.addEventListener("keydown",function(e){
   if(e.key==="Escape")lwCloseWord();
 });
 function lwInit(){
+  try{
+    if(localStorage.getItem("pxEnglish.lyricSylV2")!=="1"){
+      localStorage.setItem("pxEnglish.lyricSylV2","1");
+      lwSetHomo(true);
+    }
+  }catch(e){}
   lwEnsureModal();
   lwDecorate();
   var view=document.getElementById("view-songs");
