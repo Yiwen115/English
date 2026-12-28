@@ -9579,7 +9579,7 @@ function libWordBodyHtml(w){
   }
   const pun=libMnemo(w);
   return libSplitHtml(w)
-    +'<div class="word-confirm">確認意思 <b>'+esc(w.zh||"（待填中文）")+'</b>'
+    +'<div class="word-confirm"><b>'+esc(w.zh||"（待填中文）")+'</b>'
     +(ex.exZh?'<span>'+esc(ex.exZh)+'</span>':"")+'</div>'
     +'<div class="word-listen">'
     +'<button class="sentence-btn" data-lib-exsay="'+esc(w.key)+'">▶ 聽整句</button>'
@@ -16079,7 +16079,7 @@ function bkRender(){
       +((typeof sylAllBtnHtml==="function")?sylAllBtnHtml(splitParts.map(function(part,j){
           return sylSayText(part,homoParts[j],w.ipa||"",j,splitParts.length);}),w.en):"")
       +'</div>'
-    +'<div class="word-confirm">確認意思 <b>'+esc(w.zh)+'</b>'
+    +'<div class="word-confirm"><b>'+esc(w.zh)+'</b>'
     +(sent.exZh?'<span>'+esc(sent.exZh)+'</span>':"")+'</div>'
     +(sent.ex?'<div class="word-listen">'+sentenceBtns(sent.ex,"聽整句",true)+'</div>':"")
     +'<details class="word-more"><summary>更多<span aria-hidden="true">›</span></summary><div class="word-more-body">'
@@ -20428,7 +20428,7 @@ function lwOpenWord(raw,context,focusEl){
     +'aria-label="聽發音：'+lwEsc(info.display)+'" title="點一下聽發音">'
     +'<span class="spk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path d="M14.5 9.2a4 4 0 0 1 0 5.6"/><path d="M17 6.8a7.4 7.4 0 0 1 0 10.4"/></svg></span></button></div>'
     +'<div class="lw-split">'+splitHtml+'</div>'
-    +'<div class="word-confirm">確認意思 <b data-lw-zh>'+lwEsc(info.zh||"中文查詢中…")+'</b>'
+    +'<div class="word-confirm"><b data-lw-zh>'+lwEsc(info.zh||"中文查詢中…")+'</b>'
     +(sceneZh?'<span>'+lwEsc(sceneZh)+'</span>':"")+'</div>'
     +listenHtml
     +'<details class="word-more"><summary>更多<span aria-hidden="true">›</span></summary><div class="word-more-body">'
@@ -21161,18 +21161,226 @@ function targetForms(){
     Object.keys(f).forEach(function(k){if(!map[k])map[k]=t;});});
   return map;
 }
+
+/* ===== 詞形：原形／過去式／過去分詞／現在分詞／三單／複數 ===== */
+var IRREG={
+"arise":["arose","arisen"],"awake":["awoke","awoken"],"bear":["bore","borne"],
+"beat":["beat","beaten"],"become":["became","become"],"begin":["began","begun"],
+"bend":["bent","bent"],"bet":["bet","bet"],"bid":["bid","bid"],
+"bind":["bound","bound"],"bite":["bit","bitten"],"blow":["blew","blown"],
+"break":["broke","broken"],"bring":["brought","brought"],"broadcast":["broadcast","broadcast"],
+"build":["built","built"],"buy":["bought","bought"],"catch":["caught","caught"],
+"choose":["chose","chosen"],"come":["came","come"],"cost":["cost","cost"],
+"cut":["cut","cut"],"deal":["dealt","dealt"],"dig":["dug","dug"],
+"do":["did","done"],"draw":["drew","drawn"],"dream":["dreamt","dreamt"],
+"drink":["drank","drunk"],"drive":["drove","driven"],"eat":["ate","eaten"],
+"fall":["fell","fallen"],"feed":["fed","fed"],"feel":["felt","felt"],
+"fight":["fought","fought"],"find":["found","found"],"fly":["flew","flown"],
+"forbid":["forbade","forbidden"],"forecast":["forecast","forecast"],
+"forget":["forgot","forgotten"],"forgive":["forgave","forgiven"],
+"freeze":["froze","frozen"],"get":["got","gotten"],"give":["gave","given"],
+"go":["went","gone"],"grow":["grew","grown"],"hang":["hung","hung"],
+"have":["had","had"],"hear":["heard","heard"],"hide":["hid","hidden"],
+"hit":["hit","hit"],"hold":["held","held"],"hurt":["hurt","hurt"],
+"input":["input","input"],"keep":["kept","kept"],"know":["knew","known"],
+"lay":["laid","laid"],"lead":["led","led"],"learn":["learnt","learnt"],
+"leave":["left","left"],"lend":["lent","lent"],"let":["let","let"],
+"lie":["lay","lain"],"light":["lit","lit"],"lose":["lost","lost"],
+"make":["made","made"],"mean":["meant","meant"],"meet":["met","met"],
+"mislead":["misled","misled"],"overcome":["overcame","overcome"],
+"oversee":["oversaw","overseen"],"pay":["paid","paid"],"put":["put","put"],
+"read":["read","read"],"rebuild":["rebuilt","rebuilt"],"rewrite":["rewrote","rewritten"],
+"ride":["rode","ridden"],"ring":["rang","rung"],"rise":["rose","risen"],
+"run":["ran","run"],"say":["said","said"],"see":["saw","seen"],
+"seek":["sought","sought"],"sell":["sold","sold"],"send":["sent","sent"],
+"set":["set","set"],"shake":["shook","shaken"],"shine":["shone","shone"],
+"shoot":["shot","shot"],"show":["showed","shown"],"shut":["shut","shut"],
+"sing":["sang","sung"],"sink":["sank","sunk"],"sit":["sat","sat"],
+"sleep":["slept","slept"],"speak":["spoke","spoken"],"spend":["spent","spent"],
+"stand":["stood","stood"],"steal":["stole","stolen"],"stick":["stuck","stuck"],
+"strike":["struck","struck"],"swear":["swore","sworn"],"sweep":["swept","swept"],
+"swim":["swam","swum"],"take":["took","taken"],"teach":["taught","taught"],
+"tear":["tore","torn"],"tell":["told","told"],"think":["thought","thought"],
+"throw":["threw","thrown"],"undergo":["underwent","undergone"],
+"understand":["understood","understood"],"undertake":["undertook","undertaken"],
+"wake":["woke","woken"],"wear":["wore","worn"],"win":["won","won"],
+"withdraw":["withdrew","withdrawn"],"write":["wrote","written"]};
+var REG_VERBS={};
+("accept add agree allow answer appear apply arrive ask avoid belong book borrow call cancel carry change charge check claim clean clear climb close collect compare complete confirm consider contain continue cook copy count cover create decide deliver depend describe design develop discover discuss divide earn employ enjoy enter explain fail fill finish fix follow happen help hire hope improve include increase inform introduce invite join jump kick kill laugh listen live look love manage miss move need offer open order pack paint park pass pick plan play prepare present prevent produce provide push rain raise reach realize receive reduce remember remove repair repeat reply report require rest return save search seem serve share shop sign smile snow solve start stay stop study suggest support suppose talk taste thank touch train travel try turn use visit wait walk want wash watch wish work worry wrap interview schedule arrange attend attach avoid book browse calculate charge check choose collect compare complain complete confirm contact deliver depart describe develop discuss download employ enter exchange explain express fill follow forward handle happen improve include increase inform install introduce invite join launch manage measure mention move notice offer operate order organize park perform prepare present prevent print produce provide receive recommend record reduce register release remind remove rent repair replace report require reserve respond review save schedule search select serve share sign solve submit suggest support supply survey switch train transfer update upload use visit wait warn watch wish work").split(" ").forEach(function(v){REG_VERBS[v]=1;});
+var DOUBLE_END={admit:1,permit:1,prefer:1,refer:1,occur:1,control:1,regret:1,submit:1,commit:1,equip:1,program:1};
+function thirdOf(b){
+  if(b==="have")return "has";
+  if(/[^aeiou]y$/.test(b))return b.slice(0,-1)+"ies";
+  if(/(s|x|z|ch|sh|o)$/.test(b))return b+"es";
+  return b+"s";
+}
+function pastOf(b){
+  if(IRREG[b])return IRREG[b][0];
+  if(/e$/.test(b))return b+"d";
+  if(/[^aeiou]y$/.test(b))return b.slice(0,-1)+"ied";
+  if(DOUBLE_END[b]||/^[^aeiou]*[aeiou][^aeiouwxy]$/.test(b))return b+b.slice(-1)+"ed";
+  return b+"ed";
+}
+function ppOf(b){return IRREG[b]?IRREG[b][1]:pastOf(b);}
+function ingOf(b){
+  if(/ie$/.test(b))return b.slice(0,-2)+"ying";
+  if(/[^aeiou]e$/.test(b)&&!/(ee|ye|oe)$/.test(b))return b.slice(0,-1)+"ing";
+  if(DOUBLE_END[b]||/^[^aeiou]*[aeiou][^aeiouwxy]$/.test(b))return b+b.slice(-1)+"ing";
+  return b+"ing";
+}
+function verbForms(b){
+  if(b==="be")return [["原形","be"],["現在式","am / is / are"],["過去式","was / were"],["過去分詞","been"],["現在分詞","being"]];
+  return [["原形",b],["過去式",pastOf(b)],["過去分詞",ppOf(b)],["現在分詞",ingOf(b)],["三單",thirdOf(b)]];
+}
+function knownWord(w){
+  if(!w)return null;
+  var all=dayWordsAll(cur?cur.day:1);
+  for(var i=0;i<all.length;i++)if(String(all[i].en).toLowerCase()===w)return all[i];
+  try{if(typeof LIB_ALL!=="undefined"&&LIB_ALL[w]&&LIB_ALL[w].zh)return LIB_ALL[w];}catch(e){}
+  try{if(typeof wordByKey!=="undefined"&&wordByKey[w])return wordByKey[w];}catch(e){}
+  if(COMMON[w])return {en:w,zh:COMMON[w],pos:""};
+  var NAMES={mia:"人名",ben:"人名",lin:"人名",ken:"人名",amy:"人名",tom:"人名",ann:"人名",sam:"人名",ms:"女士（稱呼）",mr:"先生（稱呼）",mrs:"太太（稱呼）",dr:"博士／醫生（稱呼）",
+    monday:"星期一",tuesday:"星期二",wednesday:"星期三",thursday:"星期四",friday:"星期五",saturday:"星期六",sunday:"星期日",
+    january:"一月",february:"二月",march:"三月",april:"四月",may:"五月",june:"六月",july:"七月",august:"八月",september:"九月",october:"十月",november:"十一月",december:"十二月"};
+  if(NAMES[w])return {en:w,zh:NAMES[w],pos:"n."};
+  var EXTRA={ana:"人名",sara:"人名",france:"法國",italian:"義大利的",japan:"日本",tainan:"台南",taipei:"台北",taiwan:"台灣",
+    germ:"細菌",mosquito:"蚊子",allergic:"過敏的",charger:"充電器",conditioner:"空調（air conditioner）",
+    drastically:"大幅地",populated:"有人居住的",refrigeration:"冷藏",reimburse:"報銷／償還",sushi:"壽司",
+    teammate:"隊友",teamwork:"團隊合作",yen:"日圓",founder:"創辦人","double-check":"再次確認",
+    "car-care":"汽車保養","low-quality":"低品質的","one-year":"一年的","let's":"讓我們",cannot:"不能",
+    today:"今天",everyone:"每個人",company:"公司",manager:"經理",museum:"博物館",year:"年"};
+  if(EXTRA[w])return {en:w,zh:EXTRA[w],pos:""};
+  return null;
+}
+function isVerbBase(b,pos){
+  if(pos&&/^v/.test(pos))return true;
+  if(pos&&/^(n|adj|adv|prep|conj|pron)/.test(pos))return false;
+  if(IRREG[b]||REG_VERBS[b]||b==="be")return true;
+  var k=knownWord(b);
+  return !!(k&&k.pos&&/^v/.test(k.pos));
+}
+/* 回傳 {base,kind,forms}；kind 是這個字形的名字，forms 是要列出的整組 */
+function formInfo(raw,posHint){
+  var w=String(raw||"").toLowerCase().replace(/[’]/g,"'");
+  if(!w||/[\s/]/.test(w))return null;
+  if(/^(am|is|are)$/.test(w))return{base:"be",kind:"現在式（依主詞變）",forms:verbForms("be")};
+  if(/^(was|were)$/.test(w))return{base:"be",kind:"過去式",forms:verbForms("be")};
+  if(w==="been")return{base:"be",kind:"過去分詞",forms:verbForms("be")};
+  if(w==="being")return{base:"be",kind:"現在分詞",forms:verbForms("be")};
+  if(w==="has")return{base:"have",kind:"三單",forms:verbForms("have")};
+  if(w==="does")return{base:"do",kind:"三單",forms:verbForms("do")};
+  if(w==="goes")return{base:"go",kind:"三單",forms:verbForms("go")};
+  var IRREG_PLURAL={children:"child",men:"man",women:"woman",teeth:"tooth",feet:"foot",people:"person",mice:"mouse",geese:"goose"};
+  if(IRREG_PLURAL[w])return{base:IRREG_PLURAL[w],kind:"複數",forms:[["原形",IRREG_PLURAL[w]],["複數",w]]};
+  /* 不規則動詞的變形 */
+  for(var b in IRREG){
+    if(w===b)break;
+    if(w===IRREG[b][0]&&w!==IRREG[b][1])return{base:b,kind:"過去式",forms:verbForms(b)};
+    if(w===IRREG[b][1]&&w!==IRREG[b][0])return{base:b,kind:"過去分詞",forms:verbForms(b)};
+    if(w===IRREG[b][0]&&w===IRREG[b][1])return{base:b,kind:"過去式（也是過去分詞）",forms:verbForms(b)};
+  }
+  /* 本身就是原形動詞 */
+  if((IRREG[w]||REG_VERBS[w])&&isVerbBase(w,posHint))
+    return{base:w,kind:"原形",forms:verbForms(w)};
+  if(/'s$/.test(w)){var bp=w.slice(0,-2);
+    return{base:bp,kind:"所有格（表示「…的」）",forms:[["原形",bp],["所有格",w]]};}
+  if(w==="better"||w==="best")return{base:"good",kind:w==="better"?"比較級":"最高級",
+    forms:[["原形","good"],["比較級","better"],["最高級","best"]]};
+  if(w==="worse"||w==="worst")return{base:"bad",kind:w==="worse"?"比較級":"最高級",
+    forms:[["原形","bad"],["比較級","worse"],["最高級","worst"]]};
+  var NO_SPLIT={news:1,series:1,species:1,means:1,thanks:1,goods:1,clothes:1,headquarters:1,business:1};
+  if(NO_SPLIT[w])return null;
+  var exactW=knownWord(w);
+  if(exactW&&exactW.pos&&/^n/.test(exactW.pos)&&!(posHint&&/^v/.test(posHint)))return null;
+  function pick(cands){
+    for(var i=0;i<cands.length;i++)if(knownWord(cands[i])||IRREG[cands[i]]||REG_VERBS[cands[i]])return cands[i];
+    return cands[0];
+  }
+  var m;
+  if((m=w.match(/^(.+)ied$/))){var b1=m[1]+"y";
+    return{base:b1,kind:"過去式（也是過去分詞）",forms:verbForms(b1)};}
+  if((m=w.match(/^(.+)([^aeiou])\2ed$/))){var b2=m[1]+m[2];
+    if(isVerbBase(b2)||knownWord(b2))return{base:b2,kind:"過去式（也是過去分詞）",forms:verbForms(b2)};}
+  if((m=w.match(/^(.+)ed$/))){
+    var b3=pick([m[1],m[1]+"e",w.slice(0,-1)]);
+    if(b3&&b3.length>1)return{base:b3,kind:"過去式（也是過去分詞）",forms:verbForms(b3)};}
+  if((m=w.match(/^(.+)ying$/))){var b4=m[1]+"ie";
+    if(knownWord(b4))return{base:b4,kind:"現在分詞（-ing 形）",forms:verbForms(b4)};}
+  if((m=w.match(/^(.+)([^aeiou])\2ing$/))){var b5=m[1]+m[2];
+    if(isVerbBase(b5)||knownWord(b5))return{base:b5,kind:"現在分詞（-ing 形）",forms:verbForms(b5)};}
+  if((m=w.match(/^(.+)ing$/))){
+    var b6=pick([m[1],m[1]+"e"]);
+    if(b6&&b6.length>1&&isVerbBase(b6))return{base:b6,kind:"現在分詞（-ing 形）",forms:verbForms(b6)};
+    if(b6&&knownWord(b6)&&!(posHint&&/^n/.test(posHint)))
+      return{base:b6,kind:"現在分詞（-ing 形）",forms:verbForms(b6)};}
+  if((m=w.match(/^(.+)ies$/))){var b7=m[1]+"y";
+    if(isVerbBase(b7))return{base:b7,kind:"三單",forms:verbForms(b7)};
+    return{base:b7,kind:"複數",forms:[["原形",b7],["複數",w]]};}
+  if((m=w.match(/^(.+(?:s|x|z|ch|sh))es$/))){var b8=m[1];
+    if(isVerbBase(b8))return{base:b8,kind:"三單",forms:verbForms(b8)};
+    return{base:b8,kind:"複數",forms:[["原形",b8],["複數",w]]};}
+  if((m=w.match(/^(.+)s$/))&&!/ss$/.test(w)){
+    var b9=pick([m[1],w.slice(0,-1),w.slice(0,-2)]);
+    if(isVerbBase(b9,posHint))return{base:b9,kind:"三單",forms:verbForms(b9)};
+    if(knownWord(b9))return{base:b9,kind:"複數",forms:[["原形",b9],["複數",w]]};}
+  if((m=w.match(/^(.+)([^aeiou])\2er$/))||(m=w.match(/^(.+)ier$/))){
+    var b10=w.slice(-3)==="ier"?m[1]+"y":m[1]+m[2];
+    if(knownWord(b10))return{base:b10,kind:"比較級",forms:[["原形",b10],["比較級",w],["最高級",w.replace(/er$/,"est")]]};}
+  if((m=w.match(/^(.+)([^aeiou])\2est$/))||(m=w.match(/^(.+)iest$/))){
+    var b11=w.slice(-4)==="iest"?m[1]+"y":m[1]+m[2];
+    if(knownWord(b11))return{base:b11,kind:"最高級",forms:[["原形",b11],["比較級",w.replace(/est$/,"er")],["最高級",w]]};}
+  if((m=w.match(/^(.+)er$/))){
+    var bc=pick([m[1],w.slice(0,-1)]),kc=knownWord(bc);
+    var ADJ={small:1,smart:1,fast:1,high:1,safe:1,large:1,nice:1,early:1,easy:1,busy:1,long:1,short:1,young:1,old:1,new:1,cheap:1,clean:1,clear:1,close:1,late:1,soon:1,hard:1,soft:1,strong:1,weak:1,rich:1,poor:1};
+    if(ADJ[bc]||(kc&&kc.pos&&/^adj/.test(kc.pos)))
+      return{base:bc,kind:"比較級",forms:[["原形",bc],["比較級",w],["最高級",w.replace(/er$/,"est")]]};}
+  if((m=w.match(/^(.+)est$/))){
+    var bs=pick([m[1],w.slice(0,-2)]),ks=knownWord(bs);
+    if(ks&&ks.pos&&/^adj/.test(ks.pos))
+      return{base:bs,kind:"最高級",forms:[["原形",bs],["比較級",w.replace(/est$/,"er")],["最高級",w]]};}
+  return null;
+}
+
 function lookupWord(raw){
   var k=String(raw).toLowerCase();
   var tf=targetForms();
-  if(tf[k])return{en:tf[k].en,zh:tf[k].zh,homo:tf[k].homo,split:tf[k].split,target:true};
-  var all=dayWordsAll(cur.day);
-  for(var i=0;i<all.length;i++){
-    if(formsOf(all[i].en)[k])return{en:all[i].en,
-      zh:String(all[i].zh||"").split(/[；;]/)[0],homo:all[i].homo||"",
-      split:all[i].split||all[i].en,target:false};
+  var t=tf[k]||null;
+  var exactTarget=null;
+  cur.targets.forEach(function(x){if(x.en.toLowerCase()===k)exactTarget=x;});
+  var posHint=exactTarget?exactTarget.pos:(t?t.pos:"");
+  var form=formInfo(raw,posHint);
+  /* 今天的字本身是名詞時（如 opening 職缺）不要硬說是 -ing 形 */
+  if(exactTarget&&posHint&&/^n/.test(posHint)&&k===exactTarget.en.toLowerCase())form=null;
+  var base=form?form.base:(t?t.en:k);
+  var entry=null;
+  if(t&&t.en.toLowerCase()===base)entry=t;
+  if(!entry){
+    var all=dayWordsAll(cur.day);
+    for(var i=0;i<all.length;i++)
+      if(String(all[i].en).toLowerCase()===base){
+        entry={en:all[i].en,zh:String(all[i].zh||"").split(/[；;]/)[0],
+          homo:all[i].homo||"",split:all[i].split||all[i].en,pos:all[i].pos||""};break;}
   }
-  if(COMMON[k])return{en:raw,zh:COMMON[k],homo:"",split:"",target:false};
-  return{en:raw,zh:"",homo:"",split:"",target:false};
+  if(!entry){var kw=knownWord(base);
+    if(kw)entry={en:kw.en||base,zh:String(kw.zh||"").split(/[；;]/)[0],
+      homo:kw.homo||"",split:kw.split||kw.en||base,pos:kw.pos||""};}
+  if(entry&&!entry.homo){
+    try{if(typeof libSplitInfo==="function"){
+      var si=libSplitInfo({en:entry.en,key:base,zh:entry.zh,pos:entry.pos||"",ipa:entry.ipa||"",homo:""});
+      if(si&&si.homos&&si.homos.join("")){entry.split=si.parts.join("-");entry.homo=si.homos.join("-");}
+    }}catch(e){}
+  }
+  if(!entry&&t)entry=t;
+  if(!entry){var kw2=knownWord(k);
+    if(kw2)entry={en:kw2.en||raw,zh:String(kw2.zh||"").split(/[；;]/)[0],homo:kw2.homo||"",split:kw2.split||raw,pos:kw2.pos||""};}
+  if(!entry&&/^[0-9][0-9,]*$/.test(k))entry={en:raw,zh:"數字 "+raw,homo:"",split:"",pos:""};
+  if(!entry&&k.indexOf("-")>0){
+    var parts=k.split("-").map(function(x){var e2=knownWord(x);return e2?e2.zh:x;});
+    entry={en:raw,zh:parts.join("＋"),homo:"",split:"",pos:""};
+  }
+  if(!entry)entry={en:raw,zh:"",homo:"",split:"",pos:""};
+  return{raw:raw,en:entry.en,zh:entry.zh,homo:entry.homo,split:entry.split,
+    pos:entry.pos||posHint||"",target:!!t,form:form};
 }
 function tapSentence(text){
   var tf=targetForms();
@@ -21188,37 +21396,67 @@ function tapSentence(text){
   }).join("");
 }
 function stepsHtml(){
-  var names=["1 預讀","2 文章","3 聽句","4 閱讀","5 聽力","6 錯字"];
+  var names=["文章","聽句","閱讀","聽力","錯字"];
   return '<div class="mag-steps">'+names.map(function(n,i){
     var s=i+1,cls=s===cur.step?"on":(s<cur.step?"done":"");
-    return '<span class="'+cls+'">'+n+"</span>";}).join("")+"</div>";
+    return '<span class="'+cls+'">'+n+"</span>";}).join('<i aria-hidden="true">→</i>')+"</div>";
 }
 function headHtml(){
-  var meta=cur.step===1?("Day "+String(cur.day).padStart(2,"0")+" · 第 "+(cur.chunk+1)+" 篇"):unitLabel(cur);
+  var meta=unitLabel(cur);
   return '<div class="mag-top"><button class="back-btn" data-mag-home>‹ 首頁</button>'
     +'<span class="mag-meta">'+esc(meta)+" · "+cur.targets.length+" 個字</span></div>"
     +stepsHtml();
 }
 function root(){return document.getElementById("magFlowRoot");}
-function render(html){var r=root();if(r)r.innerHTML='<div class="mag-wrap">'+html+"</div>";
+function render(html){magRenderedAt=Date.now();if(artPlaying)stopArticle();var r=root();if(r)r.innerHTML='<div class="mag-wrap">'+html+"</div>";
   window.scrollTo({top:0});}
 function panelHtml(){
   return '<div class="mag-panel" id="magPanel" hidden></div>';
 }
-function showPanel(raw){
+var magRenderedAt=0;
+function showPanel(raw,anchor){
+  /* 剛進文章那一下的誤觸不跳卡片；點字才跳 */
+  if(Date.now()-magRenderedAt<180)return;
   var info=lookupWord(raw),p=document.getElementById("magPanel");
   if(!p)return;
-  p.hidden=false;
-  p.innerHTML='<div class="mp-row"><span class="mp-en">'+esc(info.en)+"</span>"
-    +'<button type="button" class="mp-spk" data-mag-say="'+esc(info.en)
-    +'" aria-label="聽發音：'+esc(info.en)+'">🔊</button>'
+  var f=info.form;
+  var formLine="";
+  if(f&&f.kind!=="原形")
+    formLine='<p class="mp-formline"><b>'+esc(raw)+'</b> 是 <b>'+esc(f.base)+'</b> 的'+esc(f.kind)+'</p>';
+  else if(f)
+    formLine='<p class="mp-formline"><b>'+esc(raw)+'</b> 是原形</p>';
+  var chips="";
+  if(f&&f.forms&&f.forms.length>1)
+    chips='<div class="mp-forms" aria-label="詞形">'+f.forms.map(function(x){
+      var cur2=String(x[1]).toLowerCase()===String(raw).toLowerCase();
+      return '<button type="button" class="mp-chip'+(cur2?" on":"")+'" data-mag-say="'+esc(x[1].split(" / ")[0])
+        +'"><small>'+esc(x[0])+'</small>'+esc(x[1])+'</button>';}).join("")+"</div>";
+  var homoLine="";
+  if(info.homo){
+    var sameWord=String(info.en).toLowerCase()===String(raw).toLowerCase();
+    var splitTxt=String(info.split||"");
+    var prefix=(!sameWord&&splitTxt.indexOf("-")<0&&splitTxt.toLowerCase()!==String(info.en).toLowerCase())?esc(info.en)+" ":"";
+    homoLine='<div class="mp-homo">諧音 '+prefix+esc(splitTxt)+" → "+esc(info.homo)+"</div>";
+  }
+  p.innerHTML='<div class="mp-row"><span class="mp-en">'+esc(raw)+"</span>"
+    +'<button type="button" class="mp-spk" data-mag-say="'+esc(raw)
+    +'" aria-label="聽發音：'+esc(raw)+'">🔊</button>'
     +'<button type="button" class="mp-close" data-mag-panel-close aria-label="關閉">✕</button></div>'
-    +(info.homo?'<div class="mp-homo">諧音 '+esc(info.split)+" → "+esc(info.homo)+"</div>":"")
-    +'<div class="mp-zh">確認意思 <b>'+esc(info.zh||"先聽發音，放到句子裡猜猜看")+"</b></div>";
-  if(typeof speakText==="function")speakText(info.en,0.82);
+    +formLine
+    +'<div class="mp-zh"><b>'+esc(info.zh||"先聽發音，放到句子裡猜猜看")+"</b>"
+    +(info.pos?' <span class="mp-pos">'+esc(info.pos)+"</span>":"")+"</div>"
+    +homoLine+chips;
+  /* 筆記卡插在點的那一段下面，不擋文章 */
+  if(anchor){
+    var host=anchor.closest(".mag-para,.mag-sent,.mag-card");
+    if(host&&host.parentNode)host.parentNode.insertBefore(p,host.nextSibling);
+  }
+  p.hidden=false;
+  if(typeof speakText==="function")speakText(raw,0.82);
   document.querySelectorAll(".mag-word.picked").forEach(function(x){x.classList.remove("picked");});
   document.querySelectorAll('[data-mag-word="'+CSS.escape(raw)+'"]').forEach(function(x){
     x.classList.add("picked");});
+  p.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
 function belowHtml(){
@@ -21227,45 +21465,68 @@ function belowHtml(){
     zhParas.push(cur.sents.slice(i,i+5).map(function(x){return x.zh;}).join(""));
   var ph=phrasesOf();
   return '<figure class="mag-fig"><img src="'+imgSrc()+'" alt="'+esc(cur.zhTitle)+'" loading="lazy">'
-    +'<figcaption>情境圖片 · '+esc(cur.title)+'</figcaption></figure>'
-    +'<section class="mag-below"><h2 class="mag-below-h">整篇中文翻譯</h2>'
+    +'<figcaption>'+esc(cur.title)+'</figcaption></figure>'
+    +'<section class="mag-below"><h2 class="mag-below-h">✎ 中文筆記</h2>'
     +zhParas.map(function(t){return '<p class="mag-zhpara">'+esc(t)+"</p>";}).join("")
     +"</section>"
-    +(ph.length?'<section class="mag-below"><h2 class="mag-below-h">片詞</h2>'
-      +'<p class="mag-hint" style="margin:0 0 6px">文章裡的片詞，點一下聽發音。</p>'
+    +(ph.length?'<section class="mag-below"><h2 class="mag-below-h">✎ 片詞筆記</h2>'
       +ph.map(function(x){return '<button type="button" class="mag-phrase" data-mag-say="'+esc(x.en)
         +'"><span class="ph-en">'+esc(x.en)+'</span><span class="ph-zh">'+esc(x.zh)
         +'</span><span class="ph-spk" aria-hidden="true">🔊</span></button>';}).join("")
       +"</section>":"");
 }
-var THEME_EN=["getting a new job","rules and the law","work in the office","working with a team","doing a better job at work","free time and friends","selling a product","ads and customers","money and prices","shopping and buying things","making a new product","making things in a factory","helping customers","travel and the airport","contracts and agreements","business and companies","trade and shipping","hotels and restaurants","money a company earns","counting money and bills","news about a company","meetings at work","good things for workers","people changing jobs","cars, buses and roads","banks and money","investing money","buildings and homes","nature and the environment","health and the body"];
-function renderPre(){
-  cur.step=1;
-  var kw=[0,4,9,14,19].map(function(i){return cur.targets[i];}).filter(Boolean);
-  var correct="It is about "+THEME_EN[cur.day-1]+".";
-  var opts=[correct,
-    "It is about "+THEME_EN[(cur.day+5)%30]+".",
-    "It is about "+THEME_EN[(cur.day+12)%30]+"."];
-  var rot=cur.day%3;opts=opts.slice(rot).concat(opts.slice(0,rot));
-  render(headHtml()
-    +'<div class="mag-card"><p class="mag-kicker">預讀 · 先看標題和圖片</p>'
-    +'<h1 class="mag-title">'+esc(cur.title)+"</h1>"
-    +'<figure class="mag-fig in-card"><img src="'+imgSrc()+'" alt="'+esc(cur.title)+'"></figure>'
-    +'<p class="mag-pre-q">What is this article about?</p>'
-    +'<div class="mag-opts pre-opts">'+opts.map(function(o){
-        return '<button type="button" class="mag-opt" data-mag-guess="'+(o===correct?"1":"0")+'">'+esc(o)+"</button>";}).join("")+"</div>"
-    +'<div id="magGuessFb"></div>'
-    +'<div id="magPreKw" hidden>'
-    +'<p class="mag-pre-q">先認這幾個關鍵字</p>'
-    +kw.map(function(t){return '<button type="button" class="mag-phrase" data-mag-say="'+esc(t.en)
-        +'"><span class="ph-en">'+esc(t.en)+'</span><span class="ph-zh">'
-        +(t.homo?esc(t.split)+" → "+esc(t.homo)+" · ":"")+esc(t.zh)
-        +'</span><span class="ph-spk" aria-hidden="true">🔊</span></button>';}).join("")
-    +'<div class="mag-nav"><button class="btn primary" data-mag-step="2">開始讀文章 →</button></div>'
-    +"</div></div>");
+
+var artToken=0,artPlaying=false;
+function setArtUI(msg){
+  var play=document.querySelector("[data-mag-read='0.82']");
+  var slow=document.querySelector("[data-mag-read='0.55']");
+  var stop=document.querySelector("[data-mag-read-stop]");
+  var st=document.getElementById("magReadStatus");
+  if(play)play.textContent=artPlaying?"🔊 朗讀中…":"▶ 整篇朗讀";
+  if(slow)slow.disabled=artPlaying;
+  if(play)play.disabled=artPlaying;
+  if(stop)stop.disabled=!artPlaying;
+  if(st&&msg!=null)st.textContent=msg;
+}
+function stopArticle(msg){
+  artToken++;artPlaying=false;
+  try{if("speechSynthesis" in window)speechSynthesis.cancel();}catch(e){}
+  setArtUI(msg||"");
+}
+function playArticle(rate){
+  if(!cur||!cur.sents.length)return;
+  if(!("speechSynthesis" in window)){setArtUI("這個瀏覽器無法朗讀");return;}
+  var token=++artToken;
+  artPlaying=true;
+  try{speechSynthesis.cancel();}catch(e){}
+  var items=[cur.title].concat(cur.sents.map(function(x){return x.en;}));
+  var voices=[];try{voices=speechSynthesis.getVoices();}catch(e){}
+  var voice=voices.filter(function(x){return x.lang==="en-US";})[0]
+    ||voices.filter(function(x){return x.lang&&x.lang.indexOf("en")===0;})[0]||null;
+  var i=0;
+  setArtUI("朗讀中…");
+  function next(){
+    if(token!==artToken)return;
+    if(i>=items.length){artPlaying=false;setArtUI("唸完了 ✓ 想再聽按整篇朗讀");return;}
+    var idx=i,text=items[i];i++;
+    setArtUI(idx===0?"朗讀標題…":("朗讀中 · 第 "+idx+" / "+cur.sents.length+" 句"+(rate<0.7?" · 慢速":"")));
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang="en-US";u.rate=rate;if(voice)u.voice=voice;
+    var advanced=false,timer=null;
+    function advance(){
+      if(advanced||token!==artToken)return;advanced=true;
+      if(timer)clearTimeout(timer);
+      setTimeout(next,280);
+    }
+    u.onend=advance;u.onerror=advance;
+    var words=String(text).split(/\s+/).filter(Boolean).length;
+    timer=setTimeout(advance,Math.max(3500,words*780/rate+1800));
+    try{speechSynthesis.speak(u);}catch(e){advance();}
+  }
+  next();
 }
 function renderStep1(){
-  cur.step=2;
+  cur.step=1;
   var paras=[];
   for(var i=0;i<cur.sents.length;i+=5)
     paras.push(cur.sents.slice(i,i+5).map(function(s){return tapSentence(s.en);}).join(" "));
@@ -21275,19 +21536,22 @@ function renderStep1(){
     +'<h1 class="mag-title">'+esc(cur.title)+"</h1>"
     +'<p class="mag-zhtitle">'+esc(cur.zhTitle)+"</p>"
     +'<hr class="mag-rule">'
+    +'<div class="mag-readbar" aria-label="整篇朗讀">'
+    +'<button type="button" class="mag-read-btn primary" data-mag-read="0.82">▶ 整篇朗讀</button>'
+    +'<button type="button" class="mag-read-btn" data-mag-read="0.55">慢速整篇</button>'
+    +'<button type="button" class="mag-read-btn stop" data-mag-read-stop disabled>■ 停止</button>'
+    +'<span class="mag-read-status" id="magReadStatus" aria-live="polite"></span></div>'
     +paras.map(function(p){return '<p class="mag-para">'+p+"</p>";}).join("")
-    +'<p class="mag-hint">藍色的字是今天的字。每一個字都能點：看單字、諧音和意思。先懂意思就好，不用背拼字。</p>'
     +"</article>"
     +belowHtml()
     +panelHtml()
-    +'<div class="mag-nav"><button class="btn primary" data-mag-step="3">讀完了，聽句子 →</button></div>');
+    +'<div class="mag-nav"><button class="btn primary" data-mag-step="2">讀完了，聽句子 →</button></div>');
 }
 function renderStep2(){
-  cur.step=3;
+  cur.step=2;
   render(headHtml()
     +'<div class="mag-card"><p class="mag-kicker">聽句子</p>'
     +'<h1 class="mag-title" style="font-size:26px">一句一句聽</h1>'
-    +'<p class="mag-zhtitle">先按整句，聽不懂再按慢速。中文在下面，確認意思就好。</p>'
     +'<hr class="mag-rule">'
     +cur.sents.map(function(s){
       return '<div class="mag-sent"><div class="ms-txt"><p class="ms-en">'
@@ -21296,8 +21560,8 @@ function renderStep2(){
         +'">▶ 整句</button><button type="button" data-mag-say="'+esc(s.en)
         +'" data-mag-rate="0.55">慢速</button></div></div>';}).join("")
     +panelHtml()
-    +'<div class="mag-nav"><button class="btn" data-mag-step="2">← 回文章</button>'
-    +'<button class="btn primary" data-mag-step="4">聽完了，做閱讀理解 →</button></div>'
+    +'<div class="mag-nav"><button class="btn" data-mag-step="1">← 回文章</button>'
+    +'<button class="btn primary" data-mag-step="3">聽完了，做閱讀理解 →</button></div>'
     +"</div>");
 }
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){
@@ -21378,7 +21642,7 @@ function renderQ(){
       +'" data-mag-rate="0.55">慢速再聽</button></div>'
       +'<p class="mag-hint">'+(q.articleListen?"先聽文章，再聽問題，選答案。":"先聽，抓第一個字：who 誰、what 什麼、where 哪裡、when 什麼時候。")+'</p>'
     :'<p class="mag-q">'+(q.hl?hlSentence(q.q,q.hl):esc(q.q))+"</p>"
-      +(q.hl?'<p class="mag-hint">藍色的字是什麼意思？</p>':"");
+      +"";
   render(headHtml()
     +'<div class="mag-card"><p class="mag-q-kind">'+esc(q.kind)
     +" · 第 "+(cur.qi+1)+" / "+cur.qs.length+" 題</p>"
@@ -21410,14 +21674,14 @@ function answerQ(i){
     +(ok?"答對了 ✓":"答錯了，正確答案是「"+esc(q.opts[q.a])+"」")
     +'<span class="fb-zh">'+(q.audio?esc(q.q)+"　":"")+esc(q.why)+"</span></div>"
     +'<div class="mag-nav"><button class="btn primary" data-mag-nextq>'
-    +(last?(cur.step===4?"下一關：聽力題 →":(cur.wrongQ.length?"錯字重來 →":"完成 →"))
+    +(last?(cur.step===3?"下一關：聽力題 →":(cur.wrongQ.length?"錯字重來 →":"完成 →"))
       :"下一題 →")+"</button></div>";
   fb.scrollIntoView({block:"end"});window.scrollBy(0,170);
 }
-function renderStep3(){cur.step=4;cur.qs=buildReadingQs();cur.qi=0;renderQ();}
-function renderStep4(){cur.step=5;cur.qs=buildWhQs();cur.qi=0;renderQ();}
+function renderStep3(){cur.step=3;cur.qs=buildReadingQs();cur.qi=0;renderQ();}
+function renderStep4(){cur.step=4;cur.qs=buildWhQs();cur.qi=0;renderQ();}
 function renderStep5(){
-  cur.step=6;
+  cur.step=5;
   if(!cur.wrongQ.length){renderDone();return;}
   var t=cur.wrongQ[0];
   var q=meaningQ(t,cur.targets);
@@ -21426,7 +21690,6 @@ function renderStep5(){
     +'<div class="mag-card"><p class="mag-q-kind">錯字重來 · 還剩 '
     +cur.wrongQ.length+" 個字</p>"
     +'<p class="mag-q">'+hlSentence(q.q,q.hl)+"</p>"
-    +'<p class="mag-hint">剛剛答錯的字，再看一次句子，選它的意思。</p>'
     +'<div class="mag-opts">'+q.opts.map(function(o,i){
       return '<button type="button" class="mag-opt" data-mag-retry="'+i+'">'
         +esc(o)+"</button>";}).join("")+"</div>"
@@ -21451,14 +21714,14 @@ function answerRetry(i){
   fb.scrollIntoView({block:"end"});window.scrollBy(0,170);
 }
 function renderDone(){
-  cur.step=6;
+  cur.step=5;
   var s=st();s.done[cur.day+"-"+cur.chunk]=1;save();
   var next=nextUnit();
   render(headHtml()
     +'<div class="mag-card"><p class="mag-kicker">完成</p>'
     +'<p class="mag-done-big">'+esc(unitLabel(cur))+" 學完了</p>"
     +'<p class="mag-zhtitle">答對 '+cur.score.ok+" / "+cur.score.total
-    +" 題。錯的字都重來過了。點下面的字可以再聽一次。</p>"
+    +" 題。</p>"
     +'<div class="mag-wordlist">'+cur.targets.map(function(t){
       return '<button type="button" data-mag-say="'+esc(t.en)+'">'+esc(t.en)
         +"<small>"+esc(t.zh)+"</small></button>";}).join("")+"</div>"
@@ -21474,7 +21737,7 @@ function renderDone(){
 function startUnit(day,chunk){
   cur=buildUnit(day,chunk);
   if(typeof showView==="function")showView("magflow");
-  renderPre();
+  renderStep1();
 }
 function renderDayList(){
   var box=document.getElementById("dayList");if(!box)return;
@@ -21515,6 +21778,10 @@ function ensureView(){
   else document.querySelector("main.wrap").appendChild(sec);
 }
 document.addEventListener("click",function(e){
+  var readBtn=e.target.closest("[data-mag-read]");
+  if(readBtn){playArticle(parseFloat(readBtn.dataset.magRead)||0.82);return;}
+  if(e.target.closest("[data-mag-read-stop]")){stopArticle("已停止");return;}
+  if(artPlaying&&e.target.closest("[data-mag-day],[data-mag-home],[data-mag-word],[data-mag-say],[data-mag-step],#todayStartBtn,#practiceMagBtn,[data-mag-start-next]"))stopArticle();
   var dayBtn=e.target.closest("[data-mag-day]");
   if(dayBtn){var dp=dayBtn.dataset.magDay.split("-");
     startUnit(parseInt(dp[0],10),parseInt(dp[1],10)||0);return;}
@@ -21528,33 +21795,21 @@ document.addEventListener("click",function(e){
     syncHome();return;}
   if(e.target.closest("[data-mag-panel-close]")){
     var mp=document.getElementById("magPanel");if(mp)mp.hidden=true;return;}
-  var guess=e.target.closest("[data-mag-guess]");
-  if(guess){var ok=guess.dataset.magGuess==="1";
-    document.querySelectorAll("[data-mag-guess]").forEach(function(b){
-      b.disabled=true;if(b.dataset.magGuess==="1")b.classList.add("correct");
-      else if(b===guess)b.classList.add("wrong");});
-    var gf=document.getElementById("magGuessFb");
-    if(gf){gf.innerHTML='<div class="mag-fb '+(ok?"ok":"no")+'">'
-      +(ok?"✓ 猜對了。這篇是「"+esc(cur.zhTitle)+"」，帶著這個概念讀下去。"
-          :"這篇是「"+esc(cur.zhTitle)+"」，讀的時候留意看看。")+"</div>";
-      var kwBox=document.getElementById("magPreKw");if(kwBox)kwBox.hidden=false;
-      gf.scrollIntoView({behavior:"smooth",block:"center"});}
-    return;}
   var w=e.target.closest("[data-mag-word]");
-  if(w){showPanel(w.dataset.magWord);return;}
+  if(w){showPanel(w.dataset.magWord,w);return;}
   var say=e.target.closest("[data-mag-say]");
   if(say){if(typeof speakText==="function")
     speakText(say.dataset.magSay,say.dataset.magRate?parseFloat(say.dataset.magRate):0.82);
     return;}
   var step=e.target.closest("[data-mag-step]");
   if(step){var s=parseInt(step.dataset.magStep,10);
-    if(s===1)renderPre();else if(s===2)renderStep1();
-    else if(s===3)renderStep2();else if(s===4)renderStep3();return;}
+    if(s===1)renderStep1();else if(s===2)renderStep2();
+    else if(s===3)renderStep3();return;}
   var opt=e.target.closest("[data-mag-opt]");
   if(opt){answerQ(parseInt(opt.dataset.magOpt,10));return;}
   if(e.target.closest("[data-mag-nextq]")){
     if(cur.qi<cur.qs.length-1){cur.qi++;renderQ();}
-    else if(cur.step===4)renderStep4();
+    else if(cur.step===3)renderStep4();
     else renderStep5();
     return;}
   var retry=e.target.closest("[data-mag-retry]");
@@ -21739,3 +21994,4 @@ ensureView();
   document.addEventListener("click",function(){setTimeout(sync,60);});
   if(window.MutationObserver)new MutationObserver(sync).observe(document.body,{attributes:true,subtree:true,attributeFilter:["class"]});
   sync();})();
+
