@@ -13,9 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Jua&family=Quicksand:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612282200">
 
-</head>
+<link rel="stylesheet" href="style.css"></head>
 <body>
 <header class="topbar">
   <div class="topbar-in">
@@ -45,17 +44,10 @@
     <button class="today-card" id="todayStartBtn" type="button">
       <span class="today-kicker">今天學這個</span>
       <b id="todayTitle">Day 01 雇用 · 雜誌閱讀</b>
-      <small id="todaySub">讀完整文章 → 聽句子 → 閱讀理解 → 聽力題</small>
+      <small id="todaySub">看圖 → 一句一句先聽先猜 → 整篇文章 → 做題</small>
       <span class="today-go">開始 →</span>
     </button>
-    <script>(function(){var b=document.getElementById("todayStartBtn");if(!b)return;var waiting=false;
-    b.addEventListener("click",function(){if(window.__magFlow||waiting)return;waiting=true;
-      var go=b.querySelector(".today-go");if(go)go.textContent="載入中，馬上好…";b.setAttribute("aria-busy","true");
-      var t=setInterval(function(){if(window.__magFlow){clearInterval(t);waiting=false;
-        b.removeAttribute("aria-busy");if(go)go.textContent="開始 →";
-        var u=window.__magFlow.next();window.__magFlow.start(u.day,u.chunk);}},100);
-      setTimeout(function(){clearInterval(t);waiting=false;b.removeAttribute("aria-busy");
-        if(go&&!window.__magFlow)go.textContent="再按一次開始 →";},30000);});})();</script>
+    
     <button class="mock-entry" id="mockStartBtn" type="button">
       <span class="mock-txt"><b>台積電模擬練習</b><small>聽力只播一次＋閱讀理解 · 練習模式不計時</small></span>
       <span class="mock-go" aria-hidden="true">›</span>
@@ -71,7 +63,7 @@
       <div class="sh-entry sh-day">
         <div class="sh-row">
           <span class="sh-ico" aria-hidden="true">D1</span>
-          <span class="sh-txt"><b>Day 課程</b><small>單字＋情境句，先懂意思</small></span>
+          <span class="sh-txt"><b>Day 課程</b><small>先學句子和單字，最後聽力測驗</small></span>
         </div>
         <button class="btn primary home-main-btn" id="homeStartBtn" data-bk-start="1-0">開始學習 · Day 01 雇用 第1課<span aria-hidden="true">→</span></button>
       </div>
@@ -116,7 +108,7 @@
     <button class="card feature-tile" data-go-view="library"><span class="ico">BK</span><h3>分級單字庫</h3><p>7000字、全民英檢、多益等分級字表</p></button>
     <button class="card feature-tile" data-go-view="topics"><span class="ico">TM</span><h3>主題分類</h3><p>季節・時間・天氣・食物…照主題背</p></button>
     <button class="card feature-tile" data-go-view="cards"><span class="ico">CD</span><h3>單字卡</h3><p>翻卡看中文，點卡片聽發音</p></button>
-    <button class="card feature-tile" data-go-view="listen"><span class="ico">LS</span><h3>聽力練習</h3><p>先學 5 個字，再聽短句跟讀</p></button>
+    <button class="card feature-tile" data-go-view="listen"><span class="ico">LS</span><h3>聽力練習</h3><p>先學單字和句子，最後才聽力測驗</p></button>
     <button class="card feature-tile" data-go-view="talk"><span class="ico">Hi</span><h3>日常對話</h3><p>情境句、聽懂問句、文法小卡</p></button>
     <button class="card feature-tile" data-go-view="songs"><span class="ico">SG</span><h3>歌詞單字</h3><p>點字看中文介紹，每句有中文</p></button>
     <button class="card feature-tile" data-go-view="reading"><span class="ico">RD</span><h3>雜誌／小說閱讀</h3><p>雜誌與論文短文，點字看中文</p></button>
@@ -286,7 +278,7 @@
 <!-- ============ LISTEN SPRINT ============ -->
 <section class="view" id="view-listen">
   <h1 style="font-size:clamp(24px,4.5vw,34px)">聽力練習</h1>
-  <p class="lead">先學 5 個字，再聽短句。</p>
+  <p class="lead">順序：先學單字 → 學句子和問答 → 最後聽力測驗（聽問句選回答、聽短對話選答案）。只考這課學過的，不出生字。</p>
 
 
   <div class="lesson-grid" id="lessonGrid"></div>
@@ -411,13 +403,12 @@
   <button class="today-card" id="practiceMagBtn" type="button" style="margin-bottom:18px">
     <span class="today-kicker">雜誌閱讀題</span>
     <b id="practiceMagTitle">Day 單字情境文章＋閱讀題</b>
-    <small>讀文章認意思 → 聽句子 → 閱讀題＋聽問句 → 錯字重來</small>
+    <small>看圖 → 一句一句先聽先猜 → 整篇文章 → 做題，錯字同輪再來</small>
     <span class="today-go">開始 →</span>
   </button>
   <div class="fun-games-head"><h2>小遊戲</h2><p>用你目前 Day 的單字出題，玩完直接接著上課。</p></div>
   <div class="fun-game-grid">
     <button type="button" class="card fun-game-card" id="funGameMatch"><span class="fg-ico" aria-hidden="true">🧩</span><h3>配對消除</h3><p>英文配中文，配對成功就消除，越快越好。</p></button>
-    <button type="button" class="card fun-game-card" id="funGameListen"><span class="fg-ico" aria-hidden="true">⏱</span><h3>聽音搶答</h3><p>8 秒內選出聽到的意思，連對有 combo。</p></button>
     <button type="button" class="card fun-game-card" id="funGameSwipe"><span class="fg-ico" aria-hidden="true">🃏</span><h3>翻卡滑動</h3><p>右滑會了、左滑不熟，快速過一輪單字。</p></button>
   </div>
   <div class="card fun-stage" id="funStage" hidden></div>
@@ -901,7 +892,10 @@
 
 
 
-<script src="app.js?v=202612282200"></script>
-</body>
+
+
+
+
+<script src="app.js"></script></body>
 </html>
 
