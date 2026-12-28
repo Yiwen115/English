@@ -23225,21 +23225,33 @@ var CAT={word:"單字",grammar:"文法",listen:"聽力",read:"閱讀"};
 function record(cat,ok){
   var t=st();if(!t||!t.stats[cat])return;
   t.stats[cat].a++;if(ok)t.stats[cat].c++;else t.wrongCat[cat]=(t.wrongCat[cat]||0)+1;
+  if(t.diag&&t.diag.unknown){
+    if(!t.afterDiag)t.afterDiag={};
+    if(!t.afterDiag[cat])t.afterDiag[cat]={a:0,c:0};
+    t.afterDiag[cat].a++;if(ok)t.afterDiag[cat].c++;
+  }
   saveAll();
 }
-/* 弱項排序：正確率低先練；沒紀錄的用診斷；都沒有就聽力、文法先 */
+function hasDiag(){
+  var t=st();
+  /* 舊版診斷沒有「我不知道」，答對裡面有猜的，不拿來排課 */
+  return !!(t&&t.diag&&t.diag.unknown);
+}
+/* 弱項排序：照「我不知道」和答錯排，不照猜對的排 */
 function weakOrder(){
-  var t=st(),base={listen:.45,grammar:.48,word:.52,read:.55};
-  return ["listen","grammar","word","read"].sort(function(x,y){
-    function acc(k){
-      var s=t?t.stats[k]:null;
-      if(s&&s.a>=5)return s.c/s.a;
-      if(t&&t.diag&&t.diag.scores&&t.diag.scores[k]!=null)
-        return (t.diag.scores[k]+ (s?s.c:0)) / (5+(s?s.a:0));
-      if(s&&s.a>0)return (s.c+1)/(s.a+2);
-      return base[k];
+  var t=st(),base={word:0,grammar:1,listen:2,read:3};
+  function need(k){
+    if(t&&t.diag&&t.diag.unknown){
+      var n=(t.diag.unknown[k]||0)*2+((t.diag.wrong&&t.diag.wrong[k])||0);
+      var after=t.afterDiag&&t.afterDiag[k];
+      if(after)n-=after.c*0.5;
+      return n;
     }
-    return acc(x)-acc(y);
+    return (t&&t.wrongCat&&t.wrongCat[k])||0;
+  }
+  return ["word","grammar","listen","read"].sort(function(x,y){
+    var d=need(y)-need(x);
+    return d!==0?d:base[x]-base[y];
   });
 }
 function hasAnyRecord(){
@@ -23390,6 +23402,39 @@ var PART_INFO={
  7:["Part 7 閱讀理解","讀 email、公告、通知，回答問題，先抓關鍵字"]
 };
 
+/* 診斷／今日補強用真基礎題：先確認最基本的會不會，不用猜難字 */
+var BASIC_WORDS=[
+{en:"book",zh:"書",homo:"布克"},{en:"water",zh:"水",homo:"窩特"},
+{en:"school",zh:"學校",homo:"斯酷"},{en:"friend",zh:"朋友",homo:"佛蘭德"},
+{en:"eat",zh:"吃",homo:"伊特"},{en:"happy",zh:"開心的",homo:"黑皮"},
+{en:"teacher",zh:"老師",homo:"提車"},{en:"morning",zh:"早上",homo:"摸寧"},
+{en:"today",zh:"今天",homo:"特爹"},{en:"office",zh:"辦公室",homo:"奧菲斯"},
+{en:"meeting",zh:"會議",homo:"米停"},{en:"price",zh:"價錢",homo:"普萊斯"}
+];
+var BASIC_GRAMMAR=[
+["I ___ a student.",["am","is","are","be"],0,"I 後面用 am"],
+["She ___ my teacher.",["am","is","are","be"],1,"She 後面用 is"],
+["They ___ happy.",["am","is","are","be"],2,"They 後面用 are"],
+["I eat ___ apple.",["a","an","the book","some"],1,"apple 是母音開頭，前面用 an"],
+["I have ___ pen.",["an","a","pens","the pens"],1,"pen 是子音開頭，前面用 a"],
+["He ___ to school by bus.",["go","goes","going","gone"],1,"he 後面的動詞要加 s，所以是 goes"],
+["Can you ___ me?",["helps","help","helping","helped"],1,"can 後面用原形動詞 help"],
+["There ___ two books on the desk.",["is","are","am","be"],1,"two books 是複數，用 are"],
+["___ you like coffee?",["Does","Do","Is","Are"],1,"主詞 you，問句用 Do 開頭"],
+["The key is ___ my bag.",["on","in","at six","to"],1,"在包包裡面，用 in"],
+["I ___ tired yesterday.",["am","was","are","is"],1,"yesterday 是昨天，I 用 was"],
+["The meeting is ___ Monday.",["in","on","at","to"],1,"星期幾前面用 on"]
+];
+var DIAG_READ=[
+{passage:"Notice\nThe library is open from 9 a.m. to 9 p.m.\nIt is closed on Sunday.",
+ qs:[["When is the library closed?",["On Sunday","On Monday","At 9 p.m."],0,"公告寫星期日休息"],
+     ["What time does the library open?",["9 a.m.","9 p.m.","Sunday"],0,"公告寫早上九點開"]]},
+{passage:"Email from Amy\nHi Tom,\nWe have a meeting at 10 a.m. tomorrow in Room 2.\nPlease bring your book.",
+ qs:[["When is the meeting?",["At 10 a.m. tomorrow","Today at 2 p.m.","On Sunday"],0,"信裡寫明天早上十點"],
+     ["Where is the meeting?",["In Room 2","In the library","At school"],0,"信裡寫在 Room 2"],
+     ["What should Tom bring?",["His book","Coffee","A bag"],0,"信裡寫請帶你的書"]]}
+];
+
 /* ---------- 組題 ---------- */
 function mkQ(cat,part,q,opts,a,why,extra){
   var o=opts.map(function(x,i){return{t:x,ok:i===a};});
@@ -23399,19 +23444,21 @@ function mkQ(cat,part,q,opts,a,why,extra){
   if(extra)for(var k in extra)item[k]=extra[k];
   return item;
 }
-function wordQuestions(n){
-  var pool=[];
-  if(typeof WORDS!=="undefined"){
-    var learned=WORDS.filter(function(w){
+function wordQuestions(n,basicOnly){
+  var learned=[];
+  if(!basicOnly&&typeof WORDS!=="undefined"){
+    learned=WORDS.filter(function(w){
       return (S&&S.mastery&&S.mastery[w.key]>0)||(S&&S.mistakes&&S.mistakes[w.key]);});
     learned.sort(function(x,y){
       var mx=(S.mistakes&&S.mistakes[x.key])?1:0,my=(S.mistakes&&S.mistakes[y.key])?1:0;
       return my-mx;});
-    pool=learned.concat(WORDS.slice(0,80));
   }
+  /* 學過的字夠多就複習學過的；還沒學過就用真基礎字，不丟難字用猜的 */
+  var pool=learned.length>=n?learned:BASIC_WORDS.concat(learned);
   var seen={},uniq=[];
-  pool.forEach(function(w){if(w&&w.en&&w.zh&&!seen[w.key]){seen[w.key]=1;uniq.push(w);}});
-  return pick(uniq.slice(0,Math.max(n*3,18)),n).map(function(w){
+  pool.forEach(function(w){if(w&&w.en&&w.zh&&!seen[w.en.toLowerCase()]){
+    seen[w.en.toLowerCase()]=1;uniq.push(w);}});
+  return pick(uniq,Math.min(n,uniq.length)).map(function(w){
     var wrong=pick(uniq.filter(function(x){return x.zh!==w.zh;}),3)
       .map(function(x){return x.zh;});
     return mkQ("word",0,w.en+" 是什麼意思？",[w.zh].concat(wrong),0,
@@ -23419,7 +23466,22 @@ function wordQuestions(n){
   });
 }
 function grammarQuestions(n){
-  return pick(GRAMMAR,n).map(function(g){return mkQ("grammar",5,g[0],g[1],g[2],g[3]);});
+  return pick(BASIC_GRAMMAR,n).map(function(g){return mkQ("grammar",5,g[0],g[1],g[2],g[3]);});
+}
+function diagListenQuestions(n){
+  return pick(P2,n).map(function(item){
+    return mkQ("listen",2,"聽問句，選最自然的回答",item[1],item[2],item[3],
+      {audio:item[0],keys:item[4]});
+  });
+}
+function diagReadQuestions(){
+  var out=[];
+  DIAG_READ.forEach(function(p){
+    p.qs.forEach(function(q){
+      out.push(mkQ("read",7,q[0],q[1],q[2],q[3],{passage:p.passage}));
+    });
+  });
+  return out;
 }
 function listenQuestions(n,parts){
   var out=[];
@@ -23557,6 +23619,10 @@ function renderItem(){
     +'<div class="tc-opts">'+item.opts.map(function(o,i){
         return '<button class="tc-opt" data-tc-opt="'+i+'">'+esc(o)+'</button>';
       }).join("")+'</div>'
+    +(session.mode==="diag"
+      ?'<button class="tc-unknown" data-tc-unknown>我不知道</button>'
+       +'<p class="tc-diag-hint">不會就按「我不知道」，不用猜。按了不算答對、也不扣分，直接下一題。</p>'
+      :"")
     +'<div id="tcFb"></div></div>');
 }
 function answer(i){
@@ -23565,7 +23631,7 @@ function answer(i){
   item.done=true;
   var ok=i===item.a;
   if(!item.retry){
-    record(item.cat,ok);
+    if(session.mode!=="diag")record(item.cat,ok);
     session.answers.push({item:item,ok:ok,chosen:i});
   }
   var btns=root.querySelectorAll("[data-tc-opt]");
@@ -23586,6 +23652,14 @@ function answer(i){
   if(fb){fb.innerHTML='<div class="tc-why"><p>'+esc(item.why)+'</p></div>'
     +'<button class="tc-next" data-tc-next>下一題 →</button>';
     setTimeout(function(){fb.scrollIntoView({behavior:"smooth",block:"end"});},60);}
+}
+function answerUnknown(){
+  var item=session&&session.queue[session.idx];
+  if(!item||item.done)return;
+  item.done=true;
+  /* 不算答對、不扣分，記為不會，直接下一題 */
+  session.answers.push({item:item,ok:false,chosen:-1,unknown:true});
+  nextItem();
 }
 function nextItem(){
   if(!session)return;
@@ -23611,8 +23685,8 @@ function finishSession(timeUp){
 
 /* ---------- 程度診斷 20 題 ---------- */
 function startDiag(){
-  var queue=[].concat(wordQuestions(5),grammarQuestions(5),
-    listenQuestions(5,[2,2,3,4,2]),readQuestions(5));
+  var queue=[].concat(wordQuestions(5,true),grammarQuestions(5),
+    diagListenQuestions(5),diagReadQuestions());
   /* 交錯出題，不連續同一類 */
   var mixed=[],pools=[queue.slice(0,5),queue.slice(5,10),queue.slice(10,15),queue.slice(15,20)];
   for(var i=0;i<5;i++)pools.forEach(function(p){mixed.push(p[i]);});
@@ -23620,23 +23694,45 @@ function startDiag(){
 }
 function diagResult(s){
   var scores={word:0,grammar:0,listen:0,read:0};
-  s.answers.forEach(function(a){if(a.ok)scores[a.item.cat]++;});
+  var unknown={word:0,grammar:0,listen:0,read:0};
+  var wrong={word:0,grammar:0,listen:0,read:0};
+  s.answers.forEach(function(a){
+    if(a.unknown)unknown[a.item.cat]++;
+    else if(a.ok)scores[a.item.cat]++;
+    else wrong[a.item.cat]++;
+  });
   var total=scores.word+scores.grammar+scores.listen+scores.read;
-  var t=st();t.diag={date:new Date().toISOString().slice(0,10),scores:scores,total:total};
+  var unknownTotal=unknown.word+unknown.grammar+unknown.listen+unknown.read;
+  var t=st();
+  t.diag={date:new Date().toISOString().slice(0,10),scores:scores,
+    unknown:unknown,wrong:wrong,total:total};
+  t.afterDiag={};
   saveAll();
-  var level=total<=6?"剛起步，先補基礎單字和問句，不用急"
-    :total<=11?"有一點基礎，離 450 還有一段，先補最弱的那項"
-    :total<=15?"基礎不錯，正在往 450 靠近，開始練題型"
-    :"基礎滿穩的，可以往 500–550 練速度和題型";
   var order=weakOrder();
+  var headline,sub;
+  if(unknownTotal===0&&total===20){
+    headline="這次都答對，也沒有按不知道";
+    sub="下一步練題型。之後再測一次，確認不是猜的。";
+  }else if(unknownTotal>=8){
+    headline="很多還沒學過，這很正常";
+    sub="猜對的不算會。下一步先學"+CAT[order[0]]
+      +"，今日學習照你按「我不知道」和答錯的排，不照猜對的排。";
+  }else{
+    headline="答對 "+total+" 題，裡面可能有猜對的";
+    sub="猜對的不算真的會。下一步先學"+CAT[order[0]]
+      +"，今日學習照你按「我不知道」和答錯的排，不照猜對的排。";
+  }
+  if(scores.listen>=4){
+    sub+=" 聽力答對 "+scores.listen+" / 5，也可能有猜的成分，先不要當成全會。";
+  }
   go(headHtml("程度診斷",0,0)
     +'<div class="tc-card"><p class="tc-tag">診斷結果</p>'
-    +'<p class="tc-q">'+esc(level)+'</p>'
-    +'<p class="tc-sub">這是大概位置，不是精確分數。下一步先練'+CAT[order[0]]+'。</p>'
+    +'<p class="tc-q">'+esc(headline)+'</p>'
+    +'<p class="tc-sub">'+esc(sub)+'</p>'
     +["word","grammar","listen","read"].map(function(k){
         return '<div class="tc-score-row"><span class="tc-sname">'+CAT[k]+'</span>'
-          +'<span class="tc-sbar"><i style="width:'+(scores[k]*20)+'%"></i></span>'
-          +'<span>'+scores[k]+' / 5</span></div>';
+          +'<span class="tc-scount">答對 '+scores[k]
+          +' · 不知道 '+unknown[k]+' · 答錯 '+wrong[k]+'</span></div>';
       }).join("")
     +'<button class="tc-next" data-tc-today>開始今日學習 →</button>'
     +'<button class="tc-next" style="background:#eef3ff;color:#1746c8" data-tc-home>回首頁</button></div>');
@@ -23644,15 +23740,18 @@ function diagResult(s){
 }
 
 /* ---------- 今日學習：弱項優先自動排 ---------- */
-function startToday(){
-  if(!hasAnyRecord()){
-    go(headHtml("開始今日學習",0,0)
-      +'<div class="tc-card"><p class="tc-tag">第一次先診斷</p>'
-      +'<p class="tc-q">先做 20 題，我才知道你先練什麼</p>'
-      +'<p class="tc-sub">單字、文法、聽力、閱讀各 5 題，答錯會直接告訴你為什麼。</p>'
-      +'<button class="tc-next" data-tc-diag>開始診斷 →</button></div>');
+function startDayFlow(){
+  if(window.__magFlow&&window.__magFlow.next&&window.__magFlow.start){
+    var u=window.__magFlow.next();
+    window.__magFlow.start(u.day,u.chunk);
     return;
   }
+  var b=document.getElementById("todayStartBtn");
+  if(b)b.click();
+}
+function startToday(){
+  /* 沒做診斷也能學：先照 Day 順序，一句一句學，不擋在測驗前面 */
+  if(!hasDiag()){startDayFlow();return;}
   var order=weakOrder(),counts=[5,4,3,2],queue=[];
   order.forEach(function(cat,ci){
     var n=counts[ci],items=[];
@@ -23744,10 +23843,13 @@ function mockResult(s,timeUp){
 
 /* ---------- 首頁入口 ---------- */
 function planText(){
-  if(!hasAnyRecord())return "第一次先做 20 題診斷，我再幫你排每天先練什麼";
+  if(!hasDiag()){
+    var title=document.getElementById("todayTitle");
+    var m=title&&title.textContent.match(/Day\s*\d+/);
+    return "先直接學 "+(m?m[0]:"Day 01")+"，一句一句，不用先測驗";
+  }
   var o=weakOrder();
-  return "今天先練"+CAT[o[0]]+"，再"+CAT[o[1]]+"、"+CAT[o[2]]+"、"+CAT[o[3]]
-    +" · 往多益 450–550 走";
+  return "照你不會的排：先練"+CAT[o[0]]+"，再"+CAT[o[1]]+"、"+CAT[o[2]]+"、"+CAT[o[3]];
 }
 function refreshHomeBtn(){
   var sub=document.getElementById("tcTodaySub");
@@ -23764,7 +23866,7 @@ function injectHome(){
   today.parentNode.insertBefore(btn,today);
   var row=document.createElement("div");
   row.className="tc-row";
-  row.innerHTML='<button type="button" data-tc-diag><b>程度診斷</b><small>20 題看現在在哪</small></button>'
+  row.innerHTML='<button type="button" data-tc-diag><b>想知道程度再測</b><small>程度診斷 · 可選，不用猜</small></button>'
     +'<button type="button" data-tc-parts><b>Part 1–7</b><small>七種題型分開練</small></button>'
     +'<button type="button" data-tc-mock><b>短模擬</b><small>聽力 25＋閱讀 25</small></button>';
   today.parentNode.insertBefore(row,today);
@@ -23786,6 +23888,7 @@ document.addEventListener("click",function(e){
   if(e.target.closest("[data-tc-mock-start]")){startMock();return;}
   if((el=e.target.closest("[data-tc-part]"))){showPartIntro(parseInt(el.dataset.tcPart,10));return;}
   if(e.target.closest("[data-tc-next]")){nextItem();return;}
+  if(e.target.closest("[data-tc-unknown]")){answerUnknown();return;}
   if((el=e.target.closest("[data-tc-opt]"))){answer(parseInt(el.dataset.tcOpt,10));return;}
   if((el=e.target.closest("[data-tc-say]"))){
     if(typeof speakText==="function")speakText(el.dataset.tcSay,0.82);return;}

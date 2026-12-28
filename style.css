@@ -7147,6 +7147,12 @@ h2{text-shadow:none!important;font-weight:900}
 .tc-opt.ok{border-color:#00875a;background:#e9f8f1;color:#005c3d}
 .tc-opt.no{border-color:#d92b2b;background:#fff0ef;color:#8f1414}
 .tc-opt:disabled{cursor:default;opacity:1}
+.tc-unknown{display:block;width:100%;margin-top:12px;background:transparent;
+  border:2px dashed #b9c4d6;border-radius:14px!important;color:#5b6b8c;font-family:inherit;
+  font-size:17px;font-weight:800;padding:14px 18px;min-height:56px;cursor:pointer;box-sizing:border-box}
+.tc-unknown:active{background:#f4f8ff}
+.tc-diag-hint{color:#5b6b8c;font-weight:700;font-size:15px;line-height:1.6;margin:10px 0 0}
+.tc-score-row .tc-scount{margin-left:auto;font-weight:800;color:#39445a;text-align:right}
 .tc-why{background:#fff0ef;border-radius:16px!important;padding:18px 20px;margin-top:20px}
 .tc-why p{margin:0;font-size:17px;font-weight:800;line-height:1.65;color:#5b1a1a}
 .tc-next{display:block;width:100%;min-height:64px;margin-top:18px;border:none;border-radius:14px!important;
