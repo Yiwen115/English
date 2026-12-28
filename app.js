@@ -21995,3 +21995,73 @@ ensureView();
   if(window.MutationObserver)new MutationObserver(sync).observe(document.body,{attributes:true,subtree:true,attributeFilter:["class"]});
   sync();})();
 
+
+(function(){
+  var THEMES=[
+    {qc:"#d92b2b",qw:"#fff0ef",qdark:"#8f1414"},
+    {qc:"#1746c8",qw:"#eef3ff",qdark:"#12307f"},
+    {qc:"#6d28d9",qw:"#f3efff",qdark:"#45158f"},
+    {qc:"#00875a",qw:"#e9f8f1",qdark:"#005c3d"}
+  ];
+  function themeFor(day){return THEMES[((day-1)%4+4)%4];}
+  function paint(el,day){
+    if(!el||!day)return;
+    var t=themeFor(day);
+    el.style.setProperty("--qc",t.qc);
+    el.style.setProperty("--qw",t.qw);
+    el.style.setProperty("--qdark",t.qdark);
+  }
+  function dayOf(text){
+    var m=String(text||"").match(/Day\s*0*(\d{1,2})/i);
+    return m?parseInt(m[1],10):0;
+  }
+  /* 首頁巨字標題＋四色點 */
+  var h1=document.querySelector(".simple-home h1");
+  if(h1&&h1.textContent.trim()==="台積電適性測驗")
+    h1.innerHTML='<span class="mark-y">台積電</span><span class="mark-p">適性測驗</span>';
+  var sub=document.querySelector(".sh-sub");
+  if(sub&&!sub.querySelector(".dot"))
+    sub.innerHTML='<span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="dot d4"></span>'+sub.innerHTML;
+  /* 今天學這個：跟著今天的 Day 換色＋大數字浮水印 */
+  function paintToday(){
+    var card=document.getElementById("todayStartBtn");
+    var title=document.getElementById("todayTitle");
+    if(!card||!title)return;
+    var d=dayOf(title.textContent);
+    if(d){paint(card,d);card.setAttribute("data-mark",String(d).padStart(2,"0"));}
+  }
+  /* Day 卡：只留大數字 */
+  function paintDays(){
+    document.querySelectorAll("#dayList .day-item .dl-day").forEach(function(s){
+      var m=s.textContent.trim().match(/^Day\s*0*(\d{1,2})$/i);
+      if(m)s.textContent=String(parseInt(m[1],10)).padStart(2,"0");
+    });
+  }
+  /* 課程頁：跟著這篇的 Day 換色＋大數字浮水印 */
+  function paintLesson(){
+    var wrap=document.querySelector("#magFlowRoot .mag-wrap");
+    if(!wrap)return;
+    var meta=wrap.querySelector(".mag-meta");
+    var d=meta?dayOf(meta.textContent):0;
+    if(!d)return;
+    paint(wrap,d);
+    var card=wrap.querySelector(".mag-card");
+    if(card)card.setAttribute("data-mark",String(d).padStart(2,"0"));
+  }
+  paintToday();paintDays();paintLesson();
+  var title=document.getElementById("todayTitle");
+  if(title)new MutationObserver(paintToday).observe(title,{childList:true,characterData:true,subtree:true});
+  var list=document.getElementById("dayList");
+  if(list)new MutationObserver(paintDays).observe(list,{childList:true});
+  var root=document.getElementById("magFlowRoot");
+  if(root)new MutationObserver(paintLesson).observe(root,{childList:true});
+  else{
+    var tries=0,t=setInterval(function(){
+      var r=document.getElementById("magFlowRoot");
+      if(r){clearInterval(t);paintLesson();
+        new MutationObserver(paintLesson).observe(r,{childList:true});}
+      else if(++tries>100)clearInterval(t);
+    },100);
+  }
+})();
+
