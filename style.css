@@ -7106,3 +7106,79 @@ h2{text-shadow:none!important;font-weight:900}
 
 /* 聽力測驗選項是整句，要能換行不能截斷 */
 #listenExamArea .listen-opts button,.mag-opts .mag-opt{white-space:normal!important;word-break:break-word;height:auto;min-height:56px;line-height:1.45}
+
+
+/* ===== TOEIC 450–550 個人化層：今日安排／診斷／Part1-7／短模擬 ===== */
+.tc-today{display:block;width:100%;text-align:left;border:none;cursor:pointer;color:#fff;
+  background:#1746c8;border-radius:24px!important;padding:26px 24px 22px;margin:0 0 12px;
+  box-sizing:border-box;font-family:inherit;box-shadow:0 12px 28px rgba(23,70,200,.28)}
+.tc-today:active{transform:scale(.99)}
+.tc-today .tc-k{display:block;font-size:13px;font-weight:900;letter-spacing:.14em;opacity:.85}
+.tc-today b{display:block;font-size:clamp(28px,7vw,36px);line-height:1.2;margin:4px 0 6px}
+.tc-today small{display:block;font-size:15px;font-weight:700;line-height:1.55;opacity:.94}
+.tc-today .tc-go{display:inline-block;margin-top:14px;background:#fff;color:#1746c8;
+  font-weight:900;font-size:16px;padding:10px 20px;border-radius:999px!important}
+.tc-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.tc-row button{background:#fff;border:1px solid #d7e0ef;border-radius:18px!important;
+  padding:14px 6px 12px;font-family:inherit;color:var(--ink);cursor:pointer;min-height:76px}
+.tc-row button b{display:block;font-size:16px;line-height:1.3}
+.tc-row button small{display:block;color:var(--muted);font-weight:700;font-size:12px;margin-top:3px;line-height:1.4}
+.tc-row button:active{border-color:#1746c8}
+#view-toeic{padding-bottom:110px}
+.tc-wrap{max-width:640px;margin:0 auto;padding:22px 18px 30px;box-sizing:border-box}
+.tc-back{border:none;background:transparent;font-family:inherit;font-weight:900;font-size:16px;
+  color:#1746c8;padding:10px 4px;min-height:48px;cursor:pointer}
+.tc-meta{color:var(--muted);font-weight:800;font-size:13.5px;margin-left:8px}
+.tc-bar{height:8px;background:#e3ebf8;border-radius:999px!important;overflow:hidden;margin:8px 0 20px}
+.tc-bar i{display:block;height:100%;background:#1746c8;border-radius:999px!important;transition:width .3s}
+.tc-card{background:#fff;border:1px solid #d7e0ef;border-radius:24px!important;padding:24px 22px;
+  box-shadow:0 8px 24px rgba(96,138,196,.08)}
+.tc-tag{color:#1746c8;font-weight:900;font-size:13.5px;letter-spacing:.06em;margin:0 0 10px}
+.tc-q{font-size:clamp(20px,5.4vw,25px);font-weight:900;line-height:1.55;margin:0 0 6px;color:var(--ink)}
+.tc-passage{font-size:17.5px;line-height:1.85;font-weight:600;color:#2b3350;background:#f4f8ff;
+  border-radius:16px!important;padding:18px;margin:0 0 18px;white-space:pre-line}
+.tc-passage b{color:#1746c8}
+.tc-img{width:100%;border-radius:16px!important;display:block;margin:0 0 16px;aspect-ratio:16/10;object-fit:cover}
+.tc-opts{display:grid;gap:12px;margin-top:20px}
+.tc-opt{text-align:left;background:#fff;border:2px solid #ccd5e2;border-radius:14px!important;
+  color:var(--ink);font-family:inherit;font-size:18px;font-weight:800;line-height:1.5;
+  padding:16px 18px;min-height:60px;cursor:pointer;width:100%;box-sizing:border-box}
+.tc-opt:active{transform:scale(.99)}
+.tc-opt.ok{border-color:#00875a;background:#e9f8f1;color:#005c3d}
+.tc-opt.no{border-color:#d92b2b;background:#fff0ef;color:#8f1414}
+.tc-opt:disabled{cursor:default;opacity:1}
+.tc-why{background:#fff0ef;border-radius:16px!important;padding:18px 20px;margin-top:20px}
+.tc-why p{margin:0;font-size:17px;font-weight:800;line-height:1.65;color:#5b1a1a}
+.tc-next{display:block;width:100%;min-height:64px;margin-top:18px;border:none;border-radius:14px!important;
+  background:#1746c8;color:#fff;font-family:inherit;font-size:20px;font-weight:900;cursor:pointer}
+.tc-play{display:inline-flex;align-items:center;gap:8px;border:none;background:#1746c8;color:#fff;
+  font-family:inherit;font-size:17px;font-weight:900;padding:14px 22px;border-radius:999px!important;
+  cursor:pointer;min-height:54px;margin:6px 8px 4px 0}
+.tc-play.slow{background:#eef3ff;color:#1746c8}
+.tc-play:disabled{background:#c9d4e8;color:#5b6b8c;cursor:default}
+.tc-keys{display:grid;gap:10px;margin:18px 0 6px}
+.tc-key{display:flex;align-items:center;gap:12px;background:#f4f8ff;border-radius:14px!important;
+  padding:12px 16px;border:none;width:100%;text-align:left;font-family:inherit;cursor:pointer;box-sizing:border-box}
+.tc-key b{font-size:19px;color:#1746c8}
+.tc-key span{font-size:15.5px;font-weight:700;color:#39445a}
+.tc-key i{margin-left:auto;font-style:normal;color:#1746c8;font-weight:900}
+.tc-part{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:#fff;
+  border:1px solid #d7e0ef;border-radius:20px!important;padding:18px 20px;margin:0 0 12px;
+  font-family:inherit;color:var(--ink);cursor:pointer;box-sizing:border-box;min-height:84px}
+.tc-part .tc-no{flex:none;width:52px;height:52px;border-radius:16px!important;background:#eef3ff;
+  color:#1746c8;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px}
+.tc-part b{display:block;font-size:19px}
+.tc-part small{display:block;color:var(--muted);font-weight:700;font-size:13.5px;line-height:1.5;margin-top:2px}
+.tc-part .tc-arrow{margin-left:auto;color:var(--muted);font-size:22px;flex:none}
+.tc-h1{font-size:clamp(26px,6.5vw,34px);margin:6px 0 8px;line-height:1.3}
+.tc-sub{color:#39445a;font-weight:700;font-size:16px;line-height:1.7;margin:0 0 20px}
+.tc-score-row{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-weight:900;font-size:16px}
+.tc-score-row .tc-sname{width:44px;flex:none}
+.tc-score-row .tc-sbar{flex:1;height:10px;background:#e3ebf8;border-radius:999px!important;overflow:hidden}
+.tc-score-row .tc-sbar i{display:block;height:100%;background:#1746c8}
+.tc-review{margin:0 0 14px;background:#fff;border:1px solid #d7e0ef;border-radius:16px!important;padding:16px 18px}
+.tc-review p{margin:0 0 6px;font-size:16px;font-weight:800;line-height:1.6}
+.tc-review small{display:block;color:#5b1a1a;font-weight:700;font-size:14.5px;line-height:1.6}
+.tc-timer{font-weight:900;color:#d92b2b;font-size:16px;margin-left:8px}
+@media (max-width:560px){.tc-wrap{padding:16px 14px 26px}.tc-card{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){.tc-bar i{transition:none}}
