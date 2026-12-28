@@ -21194,8 +21194,9 @@ function stepsHtml(){
     return '<span class="'+cls+'">'+n+"</span>";}).join("")+"</div>";
 }
 function headHtml(){
+  var meta=cur.step===1?("Day "+String(cur.day).padStart(2,"0")+" · 第 "+(cur.chunk+1)+" 篇"):unitLabel(cur);
   return '<div class="mag-top"><button class="back-btn" data-mag-home>‹ 首頁</button>'
-    +'<span class="mag-meta">'+esc(unitLabel(cur))+" · "+cur.targets.length+" 個字</span></div>"
+    +'<span class="mag-meta">'+esc(meta)+" · "+cur.targets.length+" 個字</span></div>"
     +stepsHtml();
 }
 function root(){return document.getElementById("magFlowRoot");}
@@ -21237,28 +21238,31 @@ function belowHtml(){
         +'</span><span class="ph-spk" aria-hidden="true">🔊</span></button>';}).join("")
       +"</section>":"");
 }
+var THEME_EN=["getting a new job","rules and the law","work in the office","working with a team","doing a better job at work","free time and friends","selling a product","ads and customers","money and prices","shopping and buying things","making a new product","making things in a factory","helping customers","travel and the airport","contracts and agreements","business and companies","trade and shipping","hotels and restaurants","money a company earns","counting money and bills","news about a company","meetings at work","good things for workers","people changing jobs","cars, buses and roads","banks and money","investing money","buildings and homes","nature and the environment","health and the body"];
 function renderPre(){
   cur.step=1;
   var kw=[0,4,9,14,19].map(function(i){return cur.targets[i];}).filter(Boolean);
-  var others=[themeOf((cur.day+6)%30+1),themeOf((cur.day+13)%30+1)];
-  var opts=[cur.zhTitle,others[0]+"的故事",others[1]+"的故事"];
+  var correct="It is about "+THEME_EN[cur.day-1]+".";
+  var opts=[correct,
+    "It is about "+THEME_EN[(cur.day+5)%30]+".",
+    "It is about "+THEME_EN[(cur.day+12)%30]+"."];
   var rot=cur.day%3;opts=opts.slice(rot).concat(opts.slice(0,rot));
   render(headHtml()
     +'<div class="mag-card"><p class="mag-kicker">預讀 · 先看標題和圖片</p>'
     +'<h1 class="mag-title">'+esc(cur.title)+"</h1>"
-    +'<p class="mag-zhtitle">'+esc(cur.zhTitle)+"</p>"
-    +'<figure class="mag-fig in-card"><img src="'+imgSrc()+'" alt="'+esc(cur.zhTitle)+'"></figure>'
-    +'<p class="mag-pre-q">猜猜看，這篇在講什麼？</p>'
+    +'<figure class="mag-fig in-card"><img src="'+imgSrc()+'" alt="'+esc(cur.title)+'"></figure>'
+    +'<p class="mag-pre-q">What is this article about?</p>'
     +'<div class="mag-opts pre-opts">'+opts.map(function(o){
-        return '<button type="button" class="mag-opt" data-mag-guess="'+(o===cur.zhTitle?"1":"0")+'">'+esc(o)+"</button>";}).join("")+"</div>"
+        return '<button type="button" class="mag-opt" data-mag-guess="'+(o===correct?"1":"0")+'">'+esc(o)+"</button>";}).join("")+"</div>"
     +'<div id="magGuessFb"></div>'
+    +'<div id="magPreKw" hidden>'
     +'<p class="mag-pre-q">先認這幾個關鍵字</p>'
     +kw.map(function(t){return '<button type="button" class="mag-phrase" data-mag-say="'+esc(t.en)
         +'"><span class="ph-en">'+esc(t.en)+'</span><span class="ph-zh">'
         +(t.homo?esc(t.split)+" → "+esc(t.homo)+" · ":"")+esc(t.zh)
         +'</span><span class="ph-spk" aria-hidden="true">🔊</span></button>';}).join("")
     +'<div class="mag-nav"><button class="btn primary" data-mag-step="2">開始讀文章 →</button></div>'
-    +"</div>");
+    +"</div></div>");
 }
 function renderStep1(){
   cur.step=2;
@@ -21531,8 +21535,9 @@ document.addEventListener("click",function(e){
       else if(b===guess)b.classList.add("wrong");});
     var gf=document.getElementById("magGuessFb");
     if(gf){gf.innerHTML='<div class="mag-fb '+(ok?"ok":"no")+'">'
-      +(ok?"✓ 猜對了，帶著這個概念讀下去。":"答案是「"+esc(cur.zhTitle)+"」，讀的時候留意看看。")+"</div>"
-      +'<div class="mag-nav"><button class="btn primary" data-mag-step="2">開始讀文章 →</button></div>';
+      +(ok?"✓ 猜對了。這篇是「"+esc(cur.zhTitle)+"」，帶著這個概念讀下去。"
+          :"這篇是「"+esc(cur.zhTitle)+"」，讀的時候留意看看。")+"</div>";
+      var kwBox=document.getElementById("magPreKw");if(kwBox)kwBox.hidden=false;
       gf.scrollIntoView({behavior:"smooth",block:"center"});}
     return;}
   var w=e.target.closest("[data-mag-word]");

@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Jua&family=Quicksand:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="style.css?v=202612282122">
+<link rel="stylesheet" href="style.css?v=202612282134">
 </head>
 <body>
 <header class="topbar">
@@ -48,6 +48,14 @@
       <small id="todaySub">預讀 → 讀完整文章 → 聽句子 → 閱讀理解 → 聽力題</small>
       <span class="today-go">開始 →</span>
     </button>
+    <script>(function(){var b=document.getElementById("todayStartBtn");if(!b)return;var waiting=false;
+    b.addEventListener("click",function(){if(window.__magFlow||waiting)return;waiting=true;
+      var go=b.querySelector(".today-go");if(go)go.textContent="載入中，馬上好…";b.setAttribute("aria-busy","true");
+      var t=setInterval(function(){if(window.__magFlow){clearInterval(t);waiting=false;
+        b.removeAttribute("aria-busy");if(go)go.textContent="開始 →";
+        var u=window.__magFlow.next();window.__magFlow.start(u.day,u.chunk);}},100);
+      setTimeout(function(){clearInterval(t);waiting=false;b.removeAttribute("aria-busy");
+        if(go&&!window.__magFlow)go.textContent="再按一次開始 →";},30000);});})();</script>
     <button class="mock-entry" id="mockStartBtn" type="button">
       <span class="mock-txt"><b>台積電模擬練習</b><small>聽力只播一次＋閱讀理解 · 練習模式不計時</small></span>
       <span class="mock-go" aria-hidden="true">›</span>
@@ -897,7 +905,7 @@
 
 
 
-<script src="app.js?v=202612282122"></script>
+<script src="app.js?v=202612282134"></script>
 </body>
 </html>
 
