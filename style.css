@@ -6518,3 +6518,17 @@ html[data-theme="dark"] .mock-play{color:#46202F}
 .mock-review p{margin:4px 0;line-height:1.7;font-weight:700}
 .mock-review .mr-zh{color:var(--muted);font-size:14px}
 @media (max-width:560px){.mock-card{padding:22px 18px}.route-list span{font-size:13.5px}}
+
+
+/* 修：預讀圖片高度固定、底部導覽不擋內容、猜選項按壓回饋 */
+html{scroll-padding-bottom:170px}
+.mag-fig img{height:auto;max-height:320px;min-height:180px;background:var(--surface2)}
+.mag-wrap,.mock-wrap{padding-bottom:calc(170px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+.wrap{padding-bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+.mag-opt:active{transform:scale(.98);border-color:var(--teal)}
+.mag-opt.correct{outline:3px solid var(--good);outline-offset:2px}
+.mag-opt.wrong{outline:3px solid var(--bad);outline-offset:2px}
+#magGuessFb{scroll-margin-bottom:170px}
+#magGuessFb .mag-fb{margin-top:14px;font-size:17px}
+
+.bottom-nav.lesson-hide{display:none!important}
