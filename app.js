@@ -1,4 +1,5 @@
 (function(){var t="light";try{t=localStorage.getItem("pxEnglish.theme")==="dark"?"dark":"light";}catch(e){}document.documentElement.setAttribute("data-theme",t);try{document.documentElement.setAttribute("data-lang",localStorage.getItem("pxEnglish.immersion")==="1"?"en":"zh");}catch(e){}var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute("content",t);function sync(){var b=document.getElementById("themeToggle");if(!b)return;var d=document.documentElement.getAttribute("data-theme")==="dark";b.setAttribute("aria-pressed",String(d));b.setAttribute("aria-label",d?"切換淺色模式":"切換夜間模式");b.title=d?"切換淺色模式":"切換夜間模式";}document.addEventListener("DOMContentLoaded",function(){sync();var b=document.getElementById("themeToggle");if(!b)return;b.addEventListener("click",function(){var n=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",n);try{localStorage.setItem("pxEnglish.theme",n);}catch(e){}var mm=document.querySelector('meta[name="color-scheme"]');if(mm)mm.setAttribute("content",n);sync();});});})();
+;
 
 "use strict";
 /* ================= 資料：10 主題 × 10 字 =================
@@ -9577,22 +9578,20 @@ function libWordBodyHtml(w){
       +'</div></details>';
   }
   const pun=libMnemo(w);
-  const splitInfo=libSplitInfo(w);
-  return '<div class="lib-ex"><span class="en">'+tapWords(ex.ex)+'</span>'
-    +'<div class="ex-zh">'+esc(ex.exZh)+'</div></div>'
-    +'<div class="wd-support">'
-    +'<div class="wd-zh">'+esc(w.zh||"（待填中文）")+'</div>'
-    +libSplitHtml(w)
+  return libSplitHtml(w)
+    +'<div class="word-confirm">確認意思 <b>'+esc(w.zh||"（待填中文）")+'</b>'
+    +(ex.exZh?'<span>'+esc(ex.exZh)+'</span>':"")+'</div>'
+    +'<div class="word-listen">'
+    +'<button class="sentence-btn" data-lib-exsay="'+esc(w.key)+'">▶ 聽整句</button>'
+    +'<button class="sentence-btn slow" data-lib-exslow="'+esc(w.key)+'">慢速</button>'
+    +'</div>'
+    +'<details class="word-more"><summary>更多<span aria-hidden="true">›</span></summary><div class="word-more-body">'
     +(pun?'<div class="lib-mnemo">'+punDisplayHtml(w.en,pun)+'</div>':"")
-    +'</div>'
-    +'<div class="lib-word-actions">'
-    +'<button class="sentence-btn big slow" data-lib-syllable="'+esc(w.key)+'">拆音節慢唸</button>'
-    +'<button class="sentence-btn big" data-lib-exsay="'+esc(w.key)+'"><span class="tri">▶</span> 例句</button>'
-    +'<button class="sentence-btn big slow" data-lib-exslow="'+esc(w.key)+'">例句慢速</button>'
-    +'</div>'
     +'<div class="lib-word-actions">'+libFamSegHtml(w)+'</div>'
     +editHtml
-    +'<input class="lib-note" data-lib-note="'+esc(w.key)+'" value="'+esc(note)+'" placeholder="寫下你自己的記法…" aria-label="'+esc(w.en)+' 的筆記">';
+    +'<input class="lib-note" data-lib-note="'+esc(w.key)+'" value="'+esc(note)+'" placeholder="寫下你自己的記法…" aria-label="'+esc(w.en)+' 的筆記">'
+    +'<div class="word-more-slot"></div>'
+    +'</div></details>';
 }
 
 /* ---- 字庫畫面 ---- */
@@ -9848,10 +9847,15 @@ function renderLibWordDetail(){
   const prevW=prevKey?libFindWord(prevKey):null;
   const nextW=nextKey?libFindWord(nextKey):null;
   const dI=IMM?defOf(w):null;
-  box.innerHTML='<div class="card word-detail">'
+  const libEx=IMM?null:libExample(w);
+  const libPhoto=(!IMM&&typeof nativePhotoFor==="function")
+    ?(nativePhotoFor(w)||(typeof nativeScenePhotoFor==="function"?nativeScenePhotoFor(w):null)):null;
+  const libExtra=(libPhoto?'<div class="wd-photo"><img src="'+libPhoto.src+'" alt="'+esc(w.en)+'" loading="lazy"></div>':"")
+    +((!IMM&&(w.ipa||w.pos))?'<div class="bk-meta">'+(w.ipa?'<span class="bk-ipa">'+esc(w.ipa)+'</span>':"")
+      +(w.pos?'<span class="bk-dot">·</span><span class="bk-pos-txt">'+esc(w.pos)+'</span>':"")+'</div>':"")
+    +(window.__usageHtml?window.__usageHtml(w,{lib:true}):relatedHtml(w));
+  box.innerHTML='<div class="card word-detail word-page">'
     +'<div class="wd-top">'
-    +(w.pos?'<span class="chip en">'+esc(posEn(w.pos))+'</span>':"")
-    +libFamDotHtml(w)
     +'<span style="flex:1"></span>'
     +'<button class="lib-icon-btn fav" data-lib-fav="'+esc(w.key)+'" aria-pressed="'+String(fav)+'" aria-label="收藏 '+esc(w.en)+'" title="收藏到我的單字本">'+(fav?"★":"☆")+'</button>'
     +'</div>'
@@ -9862,23 +9866,24 @@ function renderLibWordDetail(){
         +(dI?'<div class="wd-def">'+esc(dI.def)+'</div>'
           :'<div class="wd-def">Look at the picture and the sentence.</div>')
         +'<div class="wd-flow">'+repeatHtml(w)+peekHtml(w.zh)+'</div></div>'
-        +'<div class="wd-label">Syllables</div>'+libSplitHtml(w)
-      :'<div class="wd-word en">'+esc(w.en)+' <button class="bk-word-spk" data-lib-audio="'+esc(w.key)+'" aria-label="聽單字 '+esc(w.en)+'" title="點一下聽發音"></button></div>'
-        +((typeof nativePhotoFor==="function"&&(nativePhotoFor(w)
-            ||(typeof nativeScenePhotoFor==="function"?nativeScenePhotoFor(w):null)))
-          ?'<div class="wd-photo"><img src="'+(nativePhotoFor(w)||nativeScenePhotoFor(w)).src+'" alt="'+esc(w.en)+'"></div>':"")
-        +(w.ipa?'<div class="wd-ipa">'+esc(w.ipa)+'</div>':""))
+        +libSplitHtml(w)
+      :((libEx&&libEx.ex)?'<div class="word-scene"><p class="bk-sent">'+tapWords(libEx.ex)+'</p></div>':"")
+        +'<div class="bk-wordrow"><div class="bk-word-en'+(w.en.length>14?" long":"")+'">'+esc(w.en)+'</div>'
+        +'<button class="bk-word-spk" data-lib-audio="'+esc(w.key)+'" aria-label="聽單字 '+esc(w.en)+'" title="點一下聽發音"></button></div>')
     +libWordBodyHtml(w)
-    +(window.__usageHtml?window.__usageHtml(w,{lib:true}):relatedHtml(w))
     +'<div class="prev-next">'
     +'<button class="btn" data-lib-word-prev '+(prevW?"":"disabled")+'>'+(IMM?"← Prev":"← 上一字")+(prevW?' <span class="en">'+esc(prevW.en)+'</span>':"")+'</button>'
     +'<span class="pos">'+(libWordCtx.idx+1)+' / '+libWordCtx.keys.length+'</span>'
     +'<button class="btn" data-lib-word-next '+(nextW?"":"disabled")+'>'+(IMM?"Next":"下一字")+(nextW?' <span class="en">'+esc(nextW.en)+'</span>':"")+' →</button>'
     +'</div>'
-    +'<div class="cta-row" style="margin-top:12px"><button class="btn sunny" data-lib-back="'+libWordCtx.backLevel+'">'
-    +(IMM?({words:"← Back to list",search:"← Back to results",fav:"← Back to wordbook",topicWords:"← Back to topic",root:"← Back to root family"}[libWordCtx.backLevel]||"← Back")
-      :({words:"← 回單字列表",search:"← 回搜尋結果",fav:"← 回我的單字本",topicWords:"← 回主題單字",root:"← 回詞根家族"}[libWordCtx.backLevel]||"← 返回"))+'</button></div>'
     +'</div>';
+  if(IMM){
+    const pn=box.querySelector(".prev-next");
+    if(pn)pn.insertAdjacentHTML("beforebegin",libExtra);
+  }else{
+    const slot=box.querySelector(".word-more-slot");
+    if(slot)slot.innerHTML=libExtra;
+  }
 }
 function renderLibStats(){
   const all=libAllWords();
@@ -12947,6 +12952,7 @@ document.addEventListener("visibilitychange",()=>{
   }catch(e){}
 })();
 
+;
 
 
 /* ================= 母語教學：直接上實用／多益情境 =================
@@ -13529,6 +13535,7 @@ document.addEventListener("click",e=>{
   }
 });
 
+;
 
 /* 首頁問候＋進度環＋更多選單（只讀既有畫面數據，不動紀錄） */
 (function(){
@@ -13557,6 +13564,7 @@ document.addEventListener("click",e=>{
   document.addEventListener("keydown",function(e){if(e.key==="Escape")setSheet(false);});
 })();
 
+;
 
 /* ===== 多益 Day 課程：照《新制多益單字大全》Day01–30 單字內容與順序同步 =====
    每 Day 字數照書（39–46 字，不砍字、不補湊字；Day07 共 39 字、Day06 共 42 字、Day22 共 46 字）。
@@ -15616,7 +15624,8 @@ function renderDay(root){
           +(w.ex?'<div class="lib-ex"><span class="en">'+tapWords(w.ex)+'</span>'
               +(w.exZh?'<div class="ex-zh">'+esc(w.exZh)+'</div>':"")+'</div>'
               +'<div class="audio-row">'+sentenceBtns(w.ex,"聽整句",true)+'</div>':"")
-          +(window.__usageHtml?window.__usageHtml(w,{ex:w.ex}):"")
+          +(window.__usageHtml?'<details class="word-more"><summary>更多<span aria-hidden="true">›</span></summary><div class="word-more-body">'
+            +window.__usageHtml(w,{ex:w.ex})+'</div></details>':"")
           +'</div>';
       }
       return html+'</div>';
@@ -15645,6 +15654,7 @@ document.addEventListener("click",function(e){
 });
 })();
 
+;
 
 /* ===== 多益 Day 情境課（Day01–30，母語式上法，已與多益 Day 合併成一個入口）=====
    照書 Day 主題與順序，每 Day 拆 2 課（每課約 20 字）。
@@ -16044,19 +16054,13 @@ function bkRender(){
   var sent=bkSentence(w),photo=bkPhoto(w);
   var splitParts=String(w.split||w.en).split("-");
   var homoParts=String(w.homo||"").split(/[－-]/);
-  root.innerHTML='<div class="native-wrap bk-wrap" data-no-i18n><div class="card native-stage bk-stage">'
-    +'<div class="bk-top"><button class="bk-back" data-bk-map>← 課程地圖</button>'
+  root.innerHTML='<div class="native-wrap bk-wrap" data-no-i18n><div class="card native-stage bk-stage word-page">'
+    +'<div class="bk-top"><button class="bk-back" data-bk-map>‹ 課程地圖</button>'
     +'<span class="bk-top-meta">Day '+String(bkDay).padStart(2,"0")+' '+esc(window.__bookDay.themes[bkDay-1])
     +' · 第 '+(bkPart+1)+' 課</span><span class="bk-top-pos">'+(bkIdx+1)+' / '+ws.length+'</span></div>'
-    +'<div class="bar bk-bar"><i style="width:'+((bkIdx+1)/ws.length*100)+'%"></i></div>'
-    +(photo?'<div class="bk-photo"><img src="'+photo+'" alt="'+esc(w.en)+'"></div>':"")
-    +(sent.ex?'<div class="bk-scene bk-scene-first"><div class="bk-scene-label">情境句 · 先看畫面猜</div>'
-      +'<p class="bk-sent">'+bkTapSentence(sent.ex,w.en)+'</p>'
-      +'<div class="audio-row bk-sent-btns">'+sentenceBtns(sent.ex,"聽整句",true)+'</div></div>':"")
+    +(sent.ex?'<div class="word-scene"><p class="bk-sent">'+bkTapSentence(sent.ex,w.en)+'</p></div>':"")
     +'<div class="bk-wordrow"><div class="bk-word-en'+(w.en.length>14?" long":"")+'">'+esc(w.en)+'</div>'
     +'<button class="bk-word-spk" data-say-text="'+esc(w.en)+'" aria-label="聽單字 '+esc(w.en)+'" title="點一下聽發音"></button></div>'
-    +'<div class="bk-meta">'+(w.ipa?'<span class="bk-ipa">'+esc(w.ipa)+'</span>':"")
-    +(w.pos?'<span class="bk-dot">·</span><span class="bk-pos-txt">'+esc(w.pos)+'</span>':"")+'</div>'
     +'<div class="bk-split" data-stress-done="1">'+splitParts.map(function(part,j){
         var say=(typeof sylSayText==="function")?sylSayText(part,homoParts[j],w.ipa||"",j,splitParts.length):part;
         var bkStress=0;
@@ -16079,10 +16083,16 @@ function bkRender(){
       +((typeof sylAllBtnHtml==="function")?sylAllBtnHtml(splitParts.map(function(part,j){
           return sylSayText(part,homoParts[j],w.ipa||"",j,splitParts.length);}),w.en):"")
       +'</div>'
+    +'<div class="word-confirm">確認意思 <b>'+esc(w.zh)+'</b>'
+    +(sent.exZh?'<span>'+esc(sent.exZh)+'</span>':"")+'</div>'
+    +(sent.ex?'<div class="word-listen">'+sentenceBtns(sent.ex,"聽整句",true)+'</div>':"")
+    +'<details class="word-more"><summary>更多<span aria-hidden="true">›</span></summary><div class="word-more-body">'
+    +(photo?'<div class="bk-photo"><img src="'+photo+'" alt="'+esc(w.en)+'" loading="lazy"></div>':"")
+    +((w.ipa||w.pos)?'<div class="bk-meta">'+(w.ipa?'<span class="bk-ipa">'+esc(w.ipa)+'</span>':"")
+      +(w.pos?'<span class="bk-dot">·</span><span class="bk-pos-txt">'+esc(w.pos)+'</span>':"")+'</div>':"")
     +(w.pun?'<p class="bk-pun">'+punDisplayHtml(w.en,w.pun)+'</p>':"")
-    +'<div class="bk-confirm">確認意思：<b>'+esc(w.zh)+'</b>'
-    +(sent.exZh?'<span class="bk-confirm-sent">'+esc(sent.exZh)+'</span>':"")+'</div>'
     +(window.__usageHtml?window.__usageHtml(w,{ex:sent.ex}):"")
+    +'</div></details>'
     +'<div class="bk-nav">'
     +'<button class="btn bk-prev" data-bk-prev '+(bkIdx===0?"disabled":"")+'>← 上一字</button>'
     +'<button class="btn primary bk-next" data-bk-next>'+(bkIdx<ws.length-1?"下一字 →":"完成這一課 ✓")+'</button>'
@@ -16178,6 +16188,7 @@ document.addEventListener("click",function(e){
 });
 })();
 
+;
 
 /* 聽按鈕圖示：SVG 喇叭（不用 emoji）；慢速按鈕只留文字，不加圖示 */
 (function(){
@@ -16226,6 +16237,7 @@ document.addEventListener("click",function(e){
   }).observe(document.body,{childList:true,subtree:true});
 })();
 
+;
 
 /* ===== 精修層：諧音精確化 + 分頁導覽 + 新練習 ===== */
 (function(){
@@ -16353,10 +16365,10 @@ if(tabs){
   var moreBtn=document.getElementById("moreBtn");
   tabs.innerHTML=
     '<button data-view="landing"><span class="bn-ico" aria-hidden="true">⌂</span>首頁</button>'
-    +'<button data-view="toeicday"><span class="bn-ico" aria-hidden="true">▦</span>Day課程</button>'
-    +'<button data-view="practice"><span class="bn-ico" aria-hidden="true">✎</span>練習</button>'
-    +'<button data-view="talk"><span class="bn-ico" aria-hidden="true">Hi</span>日常對話</button>'
-    +'<button data-view="reading"><span class="bn-ico" aria-hidden="true">☰</span>閱讀</button>';
+    +'<button data-view="toeicday"><span class="bn-ico" aria-hidden="true">D1</span>Day課程</button>'
+    +'<button data-view="talk" data-talk-open="listen"><span class="bn-ico" aria-hidden="true">?</span>聽懂問句</button>'
+    +'<button data-view="talk" data-talk-open="sent"><span class="bn-ico" aria-hidden="true">Hi</span>日常對話</button>'
+    +'<button data-view="practice"><span class="bn-ico" aria-hidden="true">✎</span>練習</button>';
   if(moreBtn)tabs.appendChild(moreBtn);
   var lessonBtn=document.getElementById("navLesson");
   if(lessonBtn)lessonBtn.addEventListener("click",function(){
@@ -16629,6 +16641,7 @@ root.addEventListener("click",function(e){
 renderSetup();
 })();
 
+;
 
 /* 長單字自動縮小字級：一行放得下才停，不跳行、不截斷 */
 (function(){
@@ -16678,6 +16691,7 @@ window.addEventListener("resize",function(){
 queue();
 })();
 
+;
 
 /* ===== 有趣版邏輯：今日挑戰 / 配對消除 / 聽音搶答 / 翻卡滑動 / 情境挖空 ===== */
 (function(){
@@ -17194,6 +17208,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 else init();
 })();
 
+;
 
 /* 首頁問候＋洋蔥層返回：每層頂部一顆「‹ 首頁」，點了回上一層首頁 */
 (function(){
@@ -17227,6 +17242,7 @@ document.querySelectorAll(".view").forEach(function(v){
 });
 })();
 
+;
 
 /* 官方首頁：頂欄 CTA 接到主 CTA（繼續上次的課）；洋蔥層返回鈕補上委派點擊 */
 (function(){
@@ -17242,6 +17258,7 @@ document.addEventListener("click",function(e){
 });
 })();
 
+;
 
 /* ===== 相關用法產生器 =====
    每個單字（Day 課程＋分級單字庫）都產生三區，永遠不空：
@@ -18851,6 +18868,7 @@ window.__usageHtml=function(w,opts){
 };
 })();
 
+;
 
 /* ===== 日常對話＋聽懂問句＋文法小卡；全站長頁改摺疊層 ===== */
 (function(){
@@ -19401,6 +19419,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 else init();
 })();
 
+;
 
 /* 精簡：底部導覽 6→5（閱讀在首頁卡）、更多選單去掉重複入口、
    英文歌「換一首」直接顯示不再摺疊 */
@@ -19439,6 +19458,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 else tidy();
 })();
 
+;
 
 /* ===== 歌詞單字介紹卡：點任一歌詞單字 → 中文介紹；諧音小字開關（記住） ===== */
 (function(){
@@ -20395,34 +20415,46 @@ function lwOpenWord(raw,context,focusEl){
     +'<button type="button" class="lw-syl-slow" data-syl-all="'+lwEsc(sylSays.join("|"))
     +'" data-syl-whole="'+lwEsc(info.display)+'" aria-label="拆音節慢速連唸 '+lwEsc(info.display)
     +'" title="逐音節慢慢唸，再唸整字">拆音節慢唸</button></div>';
-  var lineBlock="";
-  if(lwContext.line&&lwContext.line.trim()
-     &&lwContext.line.trim().toLowerCase()!==(info.ex||"").trim().toLowerCase())
-    lineBlock=lwSentHtml("這一句",lwContext.line.trim(),lwContext.lineZh||"",true);
-  var exBlock=info.ex?lwSentHtml("例句",info.ex,info.exZh):"";
-  if(!lineBlock&&!exBlock&&lwContext.line)
-    lineBlock=lwSentHtml("這一句",lwContext.line.trim(),lwContext.lineZh||"",true);
+  var sceneEn="",sceneZh="",sceneLyric=false;
+  if(lwContext.line&&lwContext.line.trim()){
+    sceneEn=lwContext.line.trim();sceneZh=lwContext.lineZh||"";sceneLyric=true;
+  }else if(info.ex){sceneEn=info.ex;sceneZh=info.exZh||"";}
+  var sceneHtml="";
+  if(sceneEn){
+    var sceneEnHtml=sceneEn;
+    try{sceneEnHtml=(typeof tapWords==="function")?tapWords(sceneEn):lwEsc(sceneEn);}catch(e){sceneEnHtml=lwEsc(sceneEn);}
+    sceneHtml='<div class="word-scene"><p class="bk-sent">'+sceneEnHtml+'</p></div>';
+  }
+  var listenHtml=sceneEn
+    ?'<div class="word-listen">'
+      +'<button type="button" class="sentence-btn" data-lw-say="'+lwEsc(sceneEn)+'" aria-label="整句播放">▶ 聽整句</button>'
+      +'<button type="button" class="sentence-btn slow" data-lw-say="'+lwEsc(sceneEn)+'" '
+      +'data-lw-rate="'+(sceneLyric?"0.3":"0.55")+'"'+(sceneLyric?' data-lw-words="1"':"")
+      +' aria-label="慢速播放整句">慢速</button></div>'
+    :"";
+  var exExtra=(info.ex&&info.ex.trim().toLowerCase()!==sceneEn.trim().toLowerCase())
+    ?lwSentHtml("例句",info.ex,info.exZh):"";
   document.getElementById("lyricWordBody").innerHTML=
-    '<button type="button" class="lw-close" data-lw-close aria-label="關閉介紹卡">✕</button>'
-    +'<div class="lw-kicker">單字介紹</div>'
-    +'<div class="lw-word"><h2 class="en" id="lyricWordTitle">'+lwEsc(info.display)+'</h2>'
-    +'<button type="button" class="lw-say" data-lw-say="'+lwEsc(info.display)+'" '
-    +'aria-label="聽發音：'+lwEsc(info.display)+'">▶ 聽單字</button></div>'
-    +'<div class="lw-meta"><span class="lw-chip pos">'+lwEsc(info.pos)+'</span>'
-    +'<span class="lw-chip en">'+lwEsc(info.ipa)+'</span></div>'
-    +'<div class="lw-zh" data-lw-zh>'+lwEsc(info.zh||"中文查詢中…")+'</div>'
+    '<button type="button" class="lw-close" data-lw-close aria-label="關閉">✕</button>'
+    +sceneHtml
+    +'<div class="bk-wordrow lw-wordrow"><h2 class="bk-word-en'+(info.display.length>14?" long":"")+'" id="lyricWordTitle">'+lwEsc(info.display)+'</h2>'
+    +'<button type="button" class="bk-word-spk" data-lw-say="'+lwEsc(info.display)+'" '
+    +'aria-label="聽發音：'+lwEsc(info.display)+'" title="點一下聽發音">'
+    +'<span class="spk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path d="M14.5 9.2a4 4 0 0 1 0 5.6"/><path d="M17 6.8a7.4 7.4 0 0 1 0 10.4"/></svg></span></button></div>'
+    +'<div class="lw-split">'+splitHtml+'</div>'
+    +'<div class="word-confirm">確認意思 <b data-lw-zh>'+lwEsc(info.zh||"中文查詢中…")+'</b>'
+    +(sceneZh?'<span>'+lwEsc(sceneZh)+'</span>':"")+'</div>'
+    +listenHtml
+    +'<details class="word-more"><summary>更多<span aria-hidden="true">›</span></summary><div class="word-more-body">'
+    +((info.pos||info.ipa)?'<div class="bk-meta">'+(info.ipa?'<span class="bk-ipa">'+lwEsc(info.ipa)+'</span>':"")
+      +(info.pos?'<span class="bk-dot">·</span><span class="bk-pos-txt">'+lwEsc(info.pos)+'</span>':"")+'</div>':"")
     +(info.note?'<div class="lw-note">'+lwEsc(info.note)+'</div>':"")
-    +'<div class="lw-label lw-split-label">拆音節 · 點一塊聽那個音節'
-    +(info.parts.length>1?'（大塊是重音，淡的是輕音）':'')+'</div><div class="lw-split">'+splitHtml+'</div>'
-    +'<div class="lw-homo-line">唸「'+lwEsc(info.parts.length>1
-      ?info.homos.map(function(h,i){return i===(info.stress||0)?"ˈ"+h:h;}).join("－")
-      :info.homo)+'」</div>'
     +lwPrototypeHtml(info)
     +lwCompoundHtml(info)
     +lwUsageHtml(info)
-    +lineBlock+exBlock
+    +exExtra
     +(usage?usage:"")
-    +'<button type="button" class="lw-back-btn" data-lw-close>關閉</button>';
+    +'</div></details>';
   back.hidden=false;
   document.body.style.overflow="hidden";
   var card=back.querySelector(".lyric-word-card");if(card)card.scrollTop=0;
@@ -20443,7 +20475,7 @@ function lwOpenWord(raw,context,focusEl){
           }
         }catch(e){}
       }else if(el){
-        el.textContent="先看下面整句中文，這個字多半是專有名詞或口語字。";
+        el.textContent="（專有名詞或口語字）";
       }
     };
     try{
@@ -20583,4 +20615,1126 @@ function lwInit(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",lwInit);
 else lwInit();
+})();
+
+;
+
+/* 主攻入口：聽懂問句／日常對話直接進對應分頁，標題跟著換 */
+(function(){
+"use strict";
+function openTalkTab(tab){
+  var tries=0;
+  (function go(){
+    var b=document.querySelector('[data-talk-tab="'+tab+'"]');
+    if(b){
+      b.click();
+      var h=document.querySelector("#view-talk h1");
+      if(h)h.textContent=tab==="listen"?"聽懂問句":tab==="gram"?"文法小卡":"日常對話";
+      document.querySelectorAll("#tabs button").forEach(function(x){
+        if(x.dataset.talkOpen===tab)x.setAttribute("aria-current","page");
+        else if(x.dataset.view==="talk")x.removeAttribute("aria-current");
+      });
+      window.scrollTo({top:0});
+    }else if(tries++<20)setTimeout(go,50);
+  })();
+}
+document.addEventListener("click",function(e){
+  var entry=e.target.closest("[data-talk-open]");
+  if(entry){openTalkTab(entry.dataset.talkOpen);return;}
+  var tab=e.target.closest("[data-talk-tab]");
+  if(tab){
+    var h=document.querySelector("#view-talk h1");
+    if(h)h.textContent=tab.dataset.talkTab==="listen"?"聽懂問句":tab.dataset.talkTab==="gram"?"文法小卡":"日常對話";
+  }
+});
+})();
+
+;
+
+/* ===== 今天學這個：Day 單字雜誌情境閱讀（多益450最快路線）=====
+   順序固定：1 讀雜誌認意思（每字可點）→ 2 聽整句/慢速 → 3 閱讀題
+   → 4 聽懂問句 → 5 錯字自動重來。先懂意思，不背拼字，不先學文法。
+   每篇 10 個字照 Day 順序；Day01–10 第一篇（＋Day01 第二篇）為手寫短文，
+   其餘篇用該 Day 單字的情境句組文，題目自動出。進度存在瀏覽器。 */
+(function(){
+"use strict";
+var COMMON={a:"一個",an:"一個",the:"這/那個",is:"是",are:"是",was:"是（過去）",were:"是（過去）",
+be:"是",am:"是",i:"我",you:"你",he:"他",she:"她",it:"它",we:"我們",they:"他們",
+my:"我的",his:"他的",her:"她的",their:"他們的",our:"我們的",your:"你的",its:"它的",
+this:"這個",that:"那個",these:"這些",those:"那些",and:"和",or:"或",but:"但是",
+in:"在…裡",on:"在…上",at:"在",to:"到/給",for:"為了/給",with:"和/用",from:"從",
+of:"的",by:"被/靠",as:"作為",than:"比",then:"然後",so:"所以",if:"如果",
+not:"不",no:"不/沒有",yes:"是的",very:"非常",more:"更多",most:"最",many:"很多",
+much:"很多",some:"一些",any:"任何",every:"每個",each:"每個",all:"全部",one:"一",
+two:"二",three:"三",ten:"十",first:"第一",new:"新的",good:"好的",small:"小的",
+big:"大的",old:"舊的/老的",young:"年輕的",happy:"開心的",free:"免費的/自由的",
+can:"可以",will:"將會",must:"必須",should:"應該",do:"做",does:"做",did:"做了",
+have:"有",has:"有",had:"有（過去）",get:"得到",got:"得到（過去）",go:"去",come:"來",
+see:"看見",say:"說",says:"說",said:"說了",know:"知道",want:"想要",like:"喜歡",
+help:"幫助",work:"工作",day:"天/日子",today:"今天",week:"星期",month:"月",year:"年",
+morning:"早上",monday:"星期一",tuesday:"星期二",friday:"星期五",saturday:"星期六",
+company:"公司",team:"團隊",manager:"經理",people:"人們",job:"工作",school:"學校",
+city:"城市",home:"家",time:"時間",way:"方式",thing:"東西",word:"單字",name:"名字",
+email:"電子郵件",online:"線上",app:"應用程式",users:"使用者",user:"使用者",
+report:"報告",sales:"業務/銷售",price:"價格",prices:"價格",car:"車",shop:"商店",
+shops:"商店",museum:"博物館",office:"辦公室",rules:"規則",rule:"規則",safe:"安全的",
+safety:"安全",inside:"裡面",outside:"外面",here:"這裡",there:"那裡",now:"現在",
+again:"再一次",also:"也",just:"只是/剛好",only:"只有",too:"也/太",really:"真的",
+well:"好地",fast:"快",slow:"慢",easy:"容易的",hard:"難的/努力地",long:"長的",
+short:"短的",high:"高的",low:"低的",great:"很棒的",best:"最好的",better:"更好的",
+last:"上一個/最後",next:"下一個",same:"相同的",different:"不同的",other:"其他的",
+another:"另一個",own:"自己的",local:"當地的",early:"早的",late:"晚的",full:"滿的",
+ready:"準備好的",sure:"確定的",true:"真的",clear:"清楚的",simple:"簡單的",
+important:"重要的",strong:"強的",happy2:"開心的",smile:"微笑",smiles:"微笑",
+called:"打電話給/叫做",call:"打電話",sent:"寄出（過去）",send:"寄",sends:"寄",
+wanted:"想要（過去）",knew:"知道（過去）",spoke:"說（過去）",began:"開始（過去）",
+went:"去（過去）",took:"拿/花（過去）",saw:"看見（過去）",gave:"給（過去）",
+made:"做（過去）",kept:"保持（過去）",grow:"成長",grew:"成長（過去）",grows:"成長",
+change:"改變",changes:"改變",learn:"學",read:"讀",reads:"讀",buy:"買",buys:"買",
+pay:"付錢",costs:"花費",cost:"花費",dollars:"美元",money:"錢",gift:"禮物",
+song:"歌",singer:"歌手",art:"藝術",story:"故事",answer:"答案",answers:"回答",
+question:"問題",questions:"問題",idea:"想法",ideas:"想法",project:"專案",
+class:"課/班級",teacher:"老師",student:"學生",students:"學生",customer:"顧客",
+customers:"顧客",design:"設計",changes2:"改變",weekend:"週末",spring:"春天",
+rent:"租金",road:"路",town:"城鎮",ad:"廣告",ads:"廣告",funny:"好笑的",
+share:"分享",come2:"來",plan:"計畫",smart:"聰明的",rise:"上升",effect:"效果",
+numbers:"數字",number:"數字",change2:"改變",users2:"使用者",enough:"足夠的",
+looks:"看起來",look:"看",started:"開始（過去）",starts:"開始",start:"開始",
+decided:"決定（過去）",sits:"坐",sit:"坐",near:"附近",likes:"喜歡",
+helps:"幫助",sending:"寄",sends2:"寄",done:"完成了",together:"一起",
+after:"之後",before:"之前",about:"關於",over:"超過/在上面",under:"在下面",
+into:"進入",out:"出去",up:"向上",down:"向下",off:"離開/關掉",per:"每",
+who:"誰",what:"什麼",where:"哪裡",when:"什麼時候",why:"為什麼",how:"如何/多少",
+because:"因為",please:"請",thank:"謝謝",thanks:"謝謝",hello:"你好",
+answers2:"回答",proud:"驕傲的",carefully:"仔細地",extra:"額外的",word2:"字",
+everyone:"每個人",someone:"某個人",nobody:"沒有人",nothing:"沒有東西",
+something:"某樣東西",everything:"每樣東西",always:"總是",never:"從不",
+often:"常常",sometimes:"有時候",usually:"通常",already:"已經",still:"仍然",
+yet:"還/已經",soon:"很快",later:"之後",once:"一次",twice:"兩次",
+violations:"違規",punished:"被處罰",punishes:"處罰",smoking:"吸菸",
+mistakes:"錯誤",workers:"員工",worker:"員工",dress:"服裝",business:"商業/生意",
+part:"部分",managers:"經理們",answers3:"回答",wrote:"寫（過去）",write:"寫"};
+/* 手寫文章：key = Day-篇(0起)；s=[英文,中文]；zh=目標字在本篇的意思；
+   comp=閱讀理解題[q,選項,答案index,說明]；wh=聽問句[q,選項,答案,說明,連結字] */
+var ARTICLES={
+"1-0":{title:"A New Job in the City",zhTitle:"新工作來了",
+ zh:{opening:"職缺",applicant:"應徵者",requirement:"必要條件","résumé":"履歷表",meet:"符合",
+ qualified:"有資格的",candidate:"候選人",confidence:"自信",highly:"非常",professional:"專業的"},
+ s:[["Mia saw an opening at a small company.","Mia 看到一家小公司有職缺。"],
+ ["She sent her résumé on Monday.","她星期一寄出履歷表。"],
+ ["Many applicants wanted the job.","很多應徵者想要這份工作。"],
+ ["The requirement was simple: two years of work.","必要條件很簡單：兩年工作經驗。"],
+ ["Mia could meet every requirement.","Mia 能符合每一項條件。"],
+ ["She was qualified, and she knew it.","她有資格，她自己也知道。"],
+ ["Mia spoke with confidence.","Mia 有自信地說話。"],
+ ["Her answers were highly professional.","她的回答非常專業。"],
+ ["She was the best candidate for the job.","她是這份工作最好的候選人。"],
+ ["On Friday, Mia got the job.","星期五，Mia 得到這份工作。"]],
+ comp:[["Why did Mia get the job?",["She met every requirement","She was the manager's friend","She sent ten résumés"],0,"她符合每一項條件，回答又專業。"],
+ ["When did Mia send her résumé?",["On Friday","On Monday","On Tuesday"],1,"第二句：She sent her résumé on Monday."]],
+ wh:[["Who sent a résumé?",["Mia","The manager","A teacher"],0,"Who 是問「誰」，寄履歷的是 Mia。","résumé"],
+ ["What did Mia send?",["A résumé","A gift","A photo"],0,"What 是問「什麼」，她寄的是履歷表。","résumé"],
+ ["Where was the opening?",["At a small company","At a school","At a museum"],0,"Where 是問「哪裡」，職缺在一家小公司。","opening"]]},
+"1-1":{title:"Mia's First Week",zhTitle:"Mia 的第一週",
+ zh:{interview:"面試",hire:"雇用",training:"培訓",reference:"推薦人",position:"職位",
+ achievement:"成就",impressed:"印象深刻的",excellent:"優秀的",eligible:"有資格的",identify:"辨認"},
+ s:[["Mia had her interview at ten.","Mia 十點面試。"],
+ ["The manager decided to hire her.","經理決定雇用她。"],
+ ["Her new position was in the sales team.","她的新職位在業務團隊。"],
+ ["Training started on Monday morning.","培訓星期一早上開始。"],
+ ["Her reference was her old teacher.","她的推薦人是她以前的老師。"],
+ ["The teacher said Mia was excellent.","老師說 Mia 很優秀。"],
+ ["The manager was impressed by her work.","經理對她的工作印象深刻。"],
+ ["Mia was eligible for a free bus card.","Mia 有資格拿免費公車卡。"],
+ ["She could identify every customer by name.","她能叫出每位顧客的名字。"],
+ ["Her first achievement was a happy customer.","她的第一個成就，是一位開心的顧客。"]],
+ comp:[["When did training start?",["On Monday morning","At ten on Friday","Last year"],0,"第四句：Training started on Monday morning."],
+ ["What was Mia's first achievement?",["A free bus card","A happy customer","A new position"],1,"最後一句說，第一個成就是一位開心的顧客。"]],
+ wh:[["Who was Mia's reference?",["Her old teacher","Her manager","A customer"],0,"Who 問「誰」，推薦人是以前的老師。","reference"],
+ ["When was the interview?",["At ten","On Monday","At night"],0,"When 問「什麼時候」，面試在十點。","interview"],
+ ["What was her new position?",["In the sales team","In a school","In a museum"],0,"What 問「什麼」，新職位在業務團隊。","position"]]},
+"2-0":{title:"Rules at the New Office",zhTitle:"新辦公室的規則",
+ zh:{attire:"服裝",code:"規範",concern:"關心的事",policy:"政策",comply:"遵守",
+ regulation:"規定",exception:"例外",adhere:"遵守",severely:"嚴厲地",refrain:"避免/不要"},
+ s:[["Business attire is part of the dress code.","商務服裝是服裝規範的一部分。"],
+ ["Safety is the manager's first concern.","安全是經理最關心的事。"],
+ ["A new policy starts this week.","一項新政策這週開始。"],
+ ["Everyone must comply with the policy.","每個人都必須遵守這項政策。"],
+ ["The regulation is simple and clear.","這條規定簡單又清楚。"],
+ ["There is no exception for managers.","經理也沒有例外。"],
+ ["Workers must adhere to the rules.","員工必須遵守規則。"],
+ ["Mistakes are punished severely.","犯錯會被嚴厲處罰。"],
+ ["Please refrain from smoking inside.","請不要在室內吸菸。"],
+ ["Good rules keep everyone safe.","好的規則讓每個人都安全。"]],
+ comp:[["What is the manager's first concern?",["Safety","Money","Attire"],0,"第二句：Safety is the manager's first concern."],
+ ["Who has an exception to the rules?",["Managers","New workers","Nobody"],2,"文章說經理也沒有例外，所以是沒有人。"]],
+ wh:[["What starts this week?",["A new policy","A new school","A party"],0,"What 問「什麼」，這週開始的是新政策。","policy"],
+ ["Who must comply with the policy?",["Everyone","Only managers","Only new workers"],0,"Who 問「誰」，每個人都要遵守。","comply"],
+ ["Where must people refrain from smoking?",["Inside","Outside","At home"],0,"Where 問「哪裡」，室內不要吸菸。","refrain"]]},
+"3-0":{title:"Busy Monday",zhTitle:"忙碌的星期一",
+ zh:{accustomed:"習慣的",corporation:"大公司",demanding:"要求高的",colleague:"同事",
+ division:"部門",request:"請求",efficiently:"有效率地",manage:"管理",submit:"提交",directly:"直接地"},
+ s:[["Ken works for a big corporation.","Ken 在一家大公司上班。"],
+ ["He is accustomed to early mornings.","他習慣早起。"],
+ ["His job is demanding, but he likes it.","他的工作要求很高，但他喜歡。"],
+ ["His colleague Ana sits near him.","他的同事 Ana 坐在他附近。"],
+ ["They work in the sales division.","他們在業務部門工作。"],
+ ["Ana has a request for Ken.","Ana 對 Ken 有一個請求。"],
+ ["Ken can manage his time efficiently.","Ken 能有效率地管理時間。"],
+ ["He must submit a report today.","他今天必須提交一份報告。"],
+ ["He sends it directly to his manager.","他直接把報告寄給經理。"],
+ ["\"Good work,\" his manager says.","經理說：「做得好。」"]],
+ comp:[["Where do Ken and Ana work?",["In the sales division","In a school","In a museum"],0,"第五句：They work in the sales division."],
+ ["What must Ken submit today?",["A résumé","A report","A request"],1,"他今天必須提交一份報告。"]],
+ wh:[["Who sits near Ken?",["Ana","His manager","A customer"],0,"Who 問「誰」，坐在附近的是同事 Ana。","colleague"],
+ ["When must Ken submit the report?",["Today","Tomorrow","Next week"],0,"When 問「什麼時候」，今天就要交。","submit"],
+ ["What can Ken manage efficiently?",["His time","His car","His house"],0,"What 問「什麼」，他有效率地管理時間。","manage"]]},
+"4-0":{title:"The Team Project",zhTitle:"團隊專案",
+ zh:{lax:"鬆懈的",procrastinate:"拖延",combined:"合併的",accomplish:"完成/達成",
+ voluntarily:"自願地",undertake:"承擔",assume:"假設/以為",occasionally:"偶爾",
+ employee:"員工",assist:"協助"},
+ s:[["Tom is not lax about his work.","Tom 對工作不鬆懈。"],
+ ["He never procrastinates.","他從不拖延。"],
+ ["Today, two teams combined their ideas.","今天，兩個團隊合併了想法。"],
+ ["Together, they can accomplish more.","一起合作，他們能完成更多。"],
+ ["Sara voluntarily helps after work.","Sara 下班後自願幫忙。"],
+ ["She will undertake the hard part.","她會承擔困難的部分。"],
+ ["Do not assume the answer is easy.","不要以為答案很簡單。"],
+ ["Occasionally, the work is slow.","偶爾，工作進度會很慢。"],
+ ["Every employee can assist a teammate.","每位員工都能協助隊友。"],
+ ["By Friday, the project is done.","到了星期五，專案完成了。"]],
+ comp:[["Who helps after work?",["Tom","Sara","The manager"],1,"Sara 下班後自願幫忙。"],
+ ["When is the project done?",["By Friday","Today","Next month"],0,"最後一句：By Friday, the project is done."]],
+ wh:[["Who will undertake the hard part?",["Sara","Tom","Nobody"],0,"Who 問「誰」，Sara 承擔困難的部分。","undertake"],
+ ["What did the two teams combine?",["Their ideas","Their money","Their offices"],0,"What 問「什麼」，他們合併了想法。","combined"],
+ ["When does Sara help?",["After work","In the morning","On Saturday"],0,"When 問「什麼時候」，她下班後幫忙。","voluntarily"]]},
+"5-0":{title:"A Better App",zhTitle:"更好的 App",
+ zh:{sophisticated:"先進精緻的",timely:"及時的",realistically:"現實地說",promptly:"迅速地",
+ accessible:"容易使用的",implement:"實施",feedback:"回饋",outstanding:"出色的",
+ inform:"通知",replacement:"替代品"},
+ s:[["The new app looks sophisticated.","這個新 App 看起來先進又精緻。"],
+ ["But it is accessible to everyone.","但每個人都容易使用它。"],
+ ["The team got timely feedback from users.","團隊及時得到使用者的回饋。"],
+ ["They will implement the changes this week.","他們這週會實施這些改變。"],
+ ["Please inform users promptly.","請迅速通知使用者。"],
+ ["Realistically, one week is enough.","現實地說，一週就夠了。"],
+ ["The new design is outstanding.","新設計很出色。"],
+ ["It is a good replacement for the old app.","它是舊 App 的好替代品。"],
+ ["Users can learn it in one day.","使用者一天就能學會。"],
+ ["Good design helps everyone.","好的設計幫助每個人。"]],
+ comp:[["Who gave the team feedback?",["Users","Managers","Teachers"],0,"回饋來自使用者。"],
+ ["How long do users need to learn the app?",["One week","One day","One month"],1,"使用者一天就能學會。"]],
+ wh:[["What looks sophisticated?",["The new app","The old app","The office"],0,"What 問「什麼」，新 App 看起來先進精緻。","sophisticated"],
+ ["When will they implement the changes?",["This week","Next year","Today"],0,"When 問「什麼時候」，這週實施。","implement"],
+ ["Who must they inform promptly?",["Users","Managers","Customers in the shop"],0,"Who 問「誰」，要迅速通知使用者。","inform"]]},
+"6-0":{title:"A Weekend at the Museum",zhTitle:"博物館的週末",
+ zh:{rest:"休息",exhibition:"展覽",celebrity:"名人",live:"現場的",improvise:"即興表演",
+ popular:"受歡迎的",donation:"捐款",alumni:"校友",present:"贈送",admission:"入場"},
+ s:[["Lin took a rest on Saturday.","Lin 星期六休息。"],
+ ["She went to an art exhibition.","她去看一場藝術展覽。"],
+ ["A local celebrity was there.","一位當地名人也在那裡。"],
+ ["The singer sang live at the museum.","歌手在博物館現場唱歌。"],
+ ["He had to improvise one song.","他必須即興唱一首歌。"],
+ ["The song was very popular.","那首歌很受歡迎。"],
+ ["Alumni of the school gave a donation.","學校的校友捐了一筆款。"],
+ ["They presented a gift to the museum.","他們贈送一份禮物給博物館。"],
+ ["Admission was free that day.","那天入場免費。"],
+ ["Lin had a happy weekend.","Lin 過了一個開心的週末。"]],
+ comp:[["Where did Lin go on Saturday?",["To an exhibition","To work","To school"],0,"她去看藝術展覽。"],
+ ["How much was admission that day?",["Free","Ten dollars","One hundred dollars"],0,"那天入場免費。"]],
+ wh:[["Who sang live?",["A singer","Lin","A teacher"],0,"Who 問「誰」，歌手現場唱歌。","live"],
+ ["When did Lin take a rest?",["On Saturday","On Monday","At night"],0,"When 問「什麼時候」，她星期六休息。","rest"],
+ ["What did the alumni give?",["A donation","A song","A car"],0,"What 問「什麼」，校友捐款。","donation"]]},
+"7-0":{title:"What Do Customers Want?",zhTitle:"顧客想要什麼？",
+ zh:{survey:"調查",analysis:"分析",respondent:"受訪者",monopoly:"壟斷",competition:"競爭",
+ consistently:"持續地",demand:"要求","do one's utmost":"盡全力",expand:"擴展",advanced:"先進的"},
+ s:[["A company did a survey last month.","一家公司上個月做了一項調查。"],
+ ["Each respondent answered ten questions.","每位受訪者回答十個問題。"],
+ ["The analysis was clear.","分析結果很清楚。"],
+ ["Customers demand lower prices.","顧客要求更低的價格。"],
+ ["Competition is strong this year.","今年競爭很激烈。"],
+ ["No company has a monopoly here.","這裡沒有公司壟斷市場。"],
+ ["Sales grow consistently every month.","銷售每個月持續成長。"],
+ ["We will do our utmost to help.","我們會盡全力幫忙。"],
+ ["They want to expand to new cities.","他們想擴展到新的城市。"],
+ ["Their advanced app helps them grow.","他們先進的 App 幫助他們成長。"]],
+ comp:[["What do customers demand?",["Lower prices","More ads","A new app"],0,"顧客要求更低的價格。"],
+ ["How many questions did each respondent answer?",["Five","Ten","Twenty"],1,"每位受訪者回答十個問題。"]],
+ wh:[["Who answered ten questions?",["Each respondent","The manager","Customers in a shop"],0,"Who 問「誰」，受訪者回答問題。","respondent"],
+ ["Where do they want to expand?",["To new cities","To a school","To the museum"],0,"Where 問「哪裡」，擴展到新城市。","expand"],
+ ["When did the company do the survey?",["Last month","Today","Next year"],0,"When 問「什麼時候」，上個月做調查。","survey"]]},
+"8-0":{title:"An Ad Everyone Remembers",zhTitle:"大家都記得的廣告",
+ zh:{advertisement:"廣告",marginal:"微小的",customer:"顧客",influence:"影響",
+ instantly:"立刻",creative:"有創意的",aggressively:"強勢地",aim:"目標",
+ strategy:"策略",indicate:"顯示"},
+ s:[["The new advertisement is very creative.","這個新廣告很有創意。"],
+ ["It can influence young customers.","它能影響年輕顧客。"],
+ ["People share it instantly online.","人們立刻在線上分享它。"],
+ ["The company's aim is simple.","公司的目標很簡單。"],
+ ["Its strategy is to be funny.","它的策略是搞笑。"],
+ ["The effect was marginal at first.","一開始效果很微小。"],
+ ["Then the company advertised aggressively.","然後公司強勢地打廣告。"],
+ ["Numbers indicate a big change.","數字顯示一個大改變。"],
+ ["More customers come every day.","每天有更多顧客來。"],
+ ["A good ad tells a short story.","好的廣告說一個短故事。"]],
+ comp:[["What is the company's strategy?",["To be funny","To be expensive","To be quiet"],0,"它的策略是搞笑。"],
+ ["Who shares the ad online?",["People","Managers","Teachers"],0,"人們在線上分享廣告。"]],
+ wh:[["What is very creative?",["The advertisement","The office","The museum"],0,"What 問「什麼」，廣告很有創意。","advertisement"],
+ ["Who can the ad influence?",["Young customers","Old teachers","Managers"],0,"Who 問「誰」，它影響年輕顧客。","influence"],
+ ["When do people share it?",["Instantly","Next week","At night"],0,"When 問「什麼時候」，人們立刻分享。","instantly"]]},
+"9-0":{title:"Prices Go Up and Down",zhTitle:"價格上上下下",
+ zh:{stagnant:"停滯的",dramatically:"大幅地",brisk:"活絡的",unstable:"不穩定的",
+ rapidly:"迅速地",soar:"飆升",assert:"斷言",boost:"提升",analyst:"分析師",potential:"潛力"},
+ s:[["Last year, sales were stagnant.","去年，銷售停滯。"],
+ ["This year, sales grew dramatically.","今年，銷售大幅成長。"],
+ ["Business is brisk in spring.","春天生意活絡。"],
+ ["But prices are unstable.","但價格不穩定。"],
+ ["They can change rapidly.","價格能迅速改變。"],
+ ["Rent began to soar in the city.","城市的租金開始飆升。"],
+ ["Analysts assert that prices will rise.","分析師斷言價格會上升。"],
+ ["A new road can boost local shops.","一條新路能提升當地商店的生意。"],
+ ["The town has great potential.","這個城鎮有很大的潛力。"],
+ ["Smart shops plan for change.","聰明的商店為改變做計畫。"]],
+ comp:[["How were sales last year?",["Stagnant","Brisk","Dramatically high"],0,"去年銷售停滯。"],
+ ["What can boost local shops?",["A new road","Higher rent","A survey"],0,"一條新路能提升當地商店。"]],
+ wh:[["Who asserts that prices will rise?",["Analysts","Customers","Teachers"],0,"Who 問「誰」，分析師斷言價格上升。","analyst"],
+ ["Where did rent begin to soar?",["In the city","In a small town","At school"],0,"Where 問「哪裡」，城市租金飆升。","soar"],
+ ["What has great potential?",["The town","The road","The shop"],0,"What 問「什麼」，城鎮有潛力。","potential"]]},
+"10-0":{title:"Buying a First Car",zhTitle:"買第一台車",
+ zh:{purchase:"購買",price:"價格",affordable:"負擔得起的",sedan:"轎車",exactly:"正好",
+ precisely:"精確地",installment:"分期付款",notice:"告示",catalog:"目錄",charge:"費用"},
+ s:[["Ben wants to purchase a car.","Ben 想買一台車。"],
+ ["The price must be affordable.","價格必須負擔得起。"],
+ ["He likes a small sedan.","他喜歡一台小轎車。"],
+ ["It costs exactly 9,000 dollars.","它正好 9,000 美元。"],
+ ["He will pay in installments.","他會分期付款。"],
+ ["Each charge is precisely 300 dollars.","每期費用精確地是 300 美元。"],
+ ["He saw a notice in the catalog.","他在目錄裡看到一則告示。"],
+ ["The notice says, \"No extra charge.\"","告示寫著：「沒有額外費用。」"],
+ ["Ben reads every word carefully.","Ben 仔細讀每個字。"],
+ ["Then he buys the car with a smile.","然後他笑著買下這台車。"]],
+ comp:[["What kind of car does Ben like?",["A small sedan","A big truck","A bus"],0,"他喜歡小轎車。"],
+ ["How will Ben pay?",["In installments","With a gift","Next year"],0,"他會分期付款。"]],
+ wh:[["Who wants to purchase a car?",["Ben","Mia","A manager"],0,"Who 問「誰」，Ben 想買車。","purchase"],
+ ["How much is each charge?",["300 dollars","9,000 dollars","100 dollars"],0,"How much 問「多少錢」，每期 300 美元。","charge"],
+ ["Where did Ben see the notice?",["In the catalog","Online","At school"],0,"Where 問「哪裡」，他在目錄裡看到告示。","notice"]]}
+};
+
+/* ===== 20 字完整文章：Day01–10 第一課續寫（開頭→發展→結尾）＋片詞＋情境圖 ===== */
+var EXT={
+"1-0":{img:"scene-office",full:1,s:[
+["Mia saw an opening at a small company.","Mia 看到一家小公司有職缺。"],
+["She sent her résumé on Monday.","她星期一寄出履歷表。"],
+["Many applicants wanted the job.","很多應徵者想要這份工作。"],
+["The requirement was simple: two years of work.","必要條件很簡單：兩年工作經驗。"],
+["Mia could meet every requirement.","Mia 能符合每一項條件。"],
+["She was qualified, and she knew it.","她有資格，她自己也知道。"],
+["On Wednesday, Mia had her interview at ten.","星期三，Mia 十點面試。"],
+["She spoke with confidence.","她有自信地說話。"],
+["Her answers were highly professional.","她的回答非常專業。"],
+["She was the best candidate for the job.","她是這份工作最好的候選人。"],
+["Her reference was her old teacher.","她的推薦人是她以前的老師。"],
+["The teacher said Mia was excellent.","老師說 Mia 很優秀。"],
+["The manager was impressed by her work.","經理對她的工作印象深刻。"],
+["On Friday, he decided to hire her.","星期五，他決定雇用她。"],
+["Her new position was in the sales team.","她的新職位在業務團隊。"],
+["Training started the next Monday morning.","培訓下星期一早上開始。"],
+["Mia was eligible for a free bus card.","Mia 有資格拿免費公車卡。"],
+["She could identify every customer by name.","她能叫出每位顧客的名字。"],
+["Her first achievement was a happy customer.","她的第一個成就，是一位開心的顧客。"],
+["Mia smiled. Her new life in the city had begun.","Mia 笑了。她在城市的新生活開始了。"]],
+ zh:{interview:"面試",reference:"推薦人",excellent:"優秀的",impressed:"印象深刻的",hire:"雇用",position:"職位",training:"培訓",eligible:"有資格的",identify:"辨認",achievement:"成就"},
+ ph:[["decide to hire","決定雇用"],["meet every requirement","符合每一項條件"],["speak with confidence","有自信地說話"],["send a résumé","寄出履歷表"],["be impressed by","對…印象深刻"],["be eligible for","有資格獲得"],["by name","叫出名字"],["sales team","業務團隊"]],
+ comp2:[["What is this article mainly about?",["How Mia got a new job","How to write a résumé","Why teachers are excellent"],0,"主旨：整篇都在講 Mia 找工作、面試、被錄取的過程，所以是「Mia 怎麼得到新工作」。"],
+ ["What can we learn about Mia?",["She was ready and confident","She did not like the job","She knew the manager before"],0,"推論：她符合條件、回答專業又有自信，所以可以推論她準備好了、很有自信。"]]},
+"2-0":{img:"scene-office",s:[
+["On Monday, a new worker arrived.","星期一，一位新員工來了。"],
+["He asked for permission to enter the lab.","他請求許可進入實驗室。"],
+["Only managers have access to that room.","只有經理能進入那個房間。"],
+["He read every rule thoroughly.","他徹底讀完每一條規則。"],
+["Then he filled out a form.","然後他填了一張表格。"],
+["His manager gave her approval that day.","他的經理那天就核准了。"],
+["\"You can start immediately,\" she said.","她說：「你可以馬上開始。」"],
+["A safety inspection was coming on Friday.","星期五要來做安全檢查。"],
+["The arrangement was simple, and the approach was fair.","安排很簡單，做法也很公平。"],
+["No one had to revise the rules, and everyone stayed safe.","沒有人需要修改規則，每個人都安全。"]],
+ zh:{permission:"許可",access:"進入的權利",thoroughly:"徹底地",revise:"修訂",approach:"方法/做法",approval:"核准",form:"表格",immediately:"立刻",inspection:"檢查",arrangement:"安排"},
+ ph:[["dress code","服裝規範"],["comply with","遵守"],["adhere to","遵守"],["refrain from","不要/避免"],["fill out a form","填表格"],["have access to","有權進入/使用"],["safety inspection","安全檢查"],["no exception","沒有例外"]],
+ comp2:[["What is this article mainly about?",["Rules that keep a workplace safe","How to hire new workers","A party at the office"],0,"主旨：整篇講辦公室規則和安全，所以是「讓工作場所安全的規則」。"],
+ ["Why did the new worker read every rule?",["He wanted to follow them correctly","He was the manager","He had nothing to do"],0,"推論：他先讀完規則、填表、等核准，表示他想正確遵守規則。"]]},
+"3-0":{img:"scene-office",s:[
+["A new procedure started that week.","那週開始了一套新流程。"],
+["According to the manager, reports go online now.","經理說，現在報告要上傳到線上。"],
+["The change had a good effect.","這個改變有好的效果。"],
+["The new way cut his work time drastically.","新方法大幅減少了他的工作時間。"],
+["A constant flow of email still came.","電子郵件還是不斷進來。"],
+["But Ken did not act in a hurry.","但 Ken 沒有匆忙行事。"],
+["He kept a high standard.","他保持高標準。"],
+["The system could enable everyone to share files.","這個系統能讓每個人分享檔案。"],
+["His manager had nothing negative to say.","他的經理沒有任何負面的話要說。"],
+["The mandate was clear, and Ken went home on time.","指示很清楚，Ken 準時下班回家。"]],
+ zh:{procedure:"流程",negative:"負面的",mandate:"指示/命令",effect:"效果",drastically:"大幅地","according to":"根據",enable:"使能夠",standard:"標準",constant:"持續不斷的",act:"行動"},
+ ph:[["work for","為…工作"],["be accustomed to","習慣於"],["according to","根據…所說"],["submit a report","提交報告"],["manage his time","管理他的時間"],["on time","準時"],["share files","分享檔案"],["high standard","高標準"]],
+ comp2:[["What is this article mainly about?",["Ken's busy but well-managed workday","How to write emails","A new office building"],0,"主旨：整篇講 Ken 忙碌的一天和他怎麼管理時間、適應新流程。"],
+ ["How did the new procedure help Ken?",["It saved him a lot of time","It gave him more email","It let him go home early every day"],0,"細節＋推論：文章說新方法大幅減少他的工作時間，所以是省了很多時間。"]]},
+"4-0":{img:"scene-meeting",s:[
+["Next Monday, a new project began.","下星期一，一個新專案開始了。"],
+["The manager was satisfied with the team.","經理對這個團隊很滿意。"],
+["Sara spoke in a kind manner.","Sara 用親切的態度說話。"],
+["She was responsible for the final report.","她負責最後的報告。"],
+["Her conduct was a good example for everyone.","她的行為是大家的好榜樣。"],
+["Tom had to adjust his plan, and all the personnel agreed.","Tom 必須調整計畫，所有人員都同意。"],
+["Sara would supervise the last part.","Sara 會監督最後的部分。"],
+["Her coworker Ben checked every page.","她的同事 Ben 檢查了每一頁。"],
+["Tom gave everyone a direct answer.","Tom 給每個人一個直接的答案。"],
+["The team smiled. They were ready for anything.","團隊笑了。他們準備好面對任何事。"]],
+ zh:{satisfied:"滿意的",manner:"態度/方式",responsible:"負責的",conduct:"行為",adjust:"調整",personnel:"人員",agree:"同意",supervise:"監督",coworker:"同事",direct:"直接的"},
+ ph:[["combine ideas","合併想法"],["undertake the hard part","承擔困難的部分"],["be responsible for","負責"],["adjust a plan","調整計畫"],["help after work","下班後幫忙"],["a good example","好榜樣"],["check every page","檢查每一頁"]],
+ comp2:[["What is this article mainly about?",["A team that works well together","How to write a report alone","A manager who is never satisfied"],0,"主旨：整篇講 Tom 和 Sara 的團隊怎麼合作完成專案。"],
+ ["Why was the manager satisfied?",["The team finished the work well","The team worked all night","Sara worked alone"],0,"推論：專案完成、大家合作又負責，所以經理滿意。"]]},
+"5-0":{img:"computer",s:[
+["On Friday, the department made an announcement.","星期五，部門發布了一項公告。"],
+["The old app was gone permanently.","舊 App 永久消失了。"],
+["The team had to fulfill its promise.","團隊必須履行承諾。"],
+["The leader wrote an outline first.","負責人先寫了大綱。"],
+["She explained the plan in simple words.","她用簡單的話說明計畫。"],
+["The plan contained three small steps.","計畫包含三個小步驟。"],
+["They compiled the users' ideas in one file.","他們把使用者的想法彙編在一個檔案裡。"],
+["The subsequent week was very busy.","接下來的一週非常忙碌。"],
+["Then they gave an overview to the manager.","然後他們向經理做了一個概覽報告。"],
+["The manager smiled. \"This is the way,\" she said.","經理笑了，說：「就是這樣做。」"]],
+ zh:{announcement:"公告",department:"部門",permanently:"永久地",fulfill:"履行",outline:"大綱",explain:"說明",contain:"包含",compile:"彙編",subsequent:"隨後的",overview:"概覽"},
+ ph:[["feedback from users","使用者的回饋"],["implement the changes","實施改變"],["inform users","通知使用者"],["replacement for","…的替代品"],["make an announcement","發布公告"],["fulfill a promise","履行承諾"],["in simple words","用簡單的話"]],
+ comp2:[["What is this article mainly about?",["A team making a better app","How to buy a phone","A manager who dislikes apps"],0,"主旨：整篇講團隊聽回饋、改 App、做報告的過程。"],
+ ["Why did the team listen to users first?",["To know what to change","To sell more phones","To make the app slower"],0,"推論：先聽回饋才知道要改什麼，這是文章的邏輯。"]]},
+"6-0":{img:"movie",s:[
+["Next month was the museum's anniversary.","下個月是博物館的週年慶。"],
+["A big banquet was planned.","一場大型宴會正在計畫中。"],
+["Many helpers were required.","需要很多幫手。"],
+["Lin wanted the night to succeed.","Lin 希望那一晚成功。"],
+["A fund-raising dinner would help.","一場募款晚宴會有幫助。"],
+["The money was for a new collection.","這筆錢是為了新的收藏品。"],
+["A famous singer would appear again.","一位有名的歌手會再次出現。"],
+["The museum would resume its art classes.","博物館會恢復藝術課程。"],
+["A new issue of its magazine came out.","它的雜誌新的一期出版了。"],
+["Lin bought a subscription, and her mother smiled.","Lin 買了一份訂閱，她媽媽笑了。"]],
+ zh:{banquet:"宴會",anniversary:"週年",required:"需要的",succeed:"成功",collection:"收藏品","fund-raising":"募款的",resume:"恢復",issue:"（雜誌）期",subscription:"訂閱",appear:"出現"},
+ ph:[["take a rest","休息"],["art exhibition","藝術展覽"],["sing live","現場唱歌"],["give a donation","捐款"],["present a gift","贈送禮物"],["admission was free","入場免費"],["fund-raising dinner","募款晚宴"]],
+ comp2:[["What is this article mainly about?",["Lin's happy weekend and the museum's plans","How to sing at a museum","A school anniversary party"],0,"主旨：前半講 Lin 的週末，後半講博物館週年慶的計畫。"],
+ ["Why will the museum hold a fund-raising dinner?",["To get money for a new collection","To sell tickets to Lin","To pay the singer"],0,"細節：文章說這筆錢是為了新的收藏品。"]]},
+"7-0":{img:"scene-presentation",s:[
+["The company did not postpone its plan.","公司沒有延期它的計畫。"],
+["It added additional workers.","它增加了額外的人手。"],
+["Customers appreciate fast answers.","顧客感激快速的回答。"],
+["A demonstration showed the new app.","一場示範展示了新 App。"],
+["People could examine it closely.","人們可以仔細檢視它。"],
+["Many wanted to buy it at once.","很多人想馬上買它。"],
+["The new way was effective.","新方法很有效。"],
+["Young users especially liked it.","年輕使用者特別喜歡它。"],
+["Sales grew again that month.","那個月銷售又成長了。"],
+["Listening to customers really worked.","聽顧客的話真的有用。"]],
+ zh:{postpone:"延期",additional:"額外的",appreciate:"感激/欣賞",demonstration:"示範",buy:"買",examine:"檢視",effective:"有效的",like:"喜歡",especially:"特別地",closely:"仔細地"},
+ ph:[["do a survey","做調查"],["lower prices","更低的價格"],["do our utmost","盡全力"],["expand to new cities","擴展到新城市"],["grow consistently","持續成長"],["at once","馬上"],["listen to customers","聽顧客的話"]],
+ comp2:[["What is this article mainly about?",["How a company learned from its customers","How to make a survey form","Why prices always go up"],0,"主旨：公司做調查、聽顧客、改進，銷售成長。"],
+ ["What will the company probably do next?",["Keep listening to customers","Stop selling the app","Raise prices a lot"],0,"推論：聽顧客有用、銷售成長，公司大概會繼續這樣做。"]]},
+"8-0":{img:"scene-presentation",s:[
+["The ad began to attract new customers.","廣告開始吸引新顧客。"],
+["Their experience was happy and easy.","他們的體驗開心又輕鬆。"],
+["The team analyzed the numbers every week.","團隊每週分析數字。"],
+["They introduced a new song in the ad.","他們在廣告裡推出一首新歌。"],
+["\"Keep it short,\" the manager advised.","經理建議：「保持簡短。」"],
+["More people subscribed to the channel.","更多人訂閱了頻道。"],
+["In the absence of ads, sales fell.","沒有廣告的時候，銷售下降了。"],
+["Humor was their best means to reach people.","幽默是他們接觸人們最好的手段。"],
+["Customers prefer short, funny ads.","顧客偏好短又好笑的廣告。"],
+["That was the company's big advantage.","那是公司的大優勢。"]],
+ zh:{attract:"吸引",experience:"體驗/經驗",analyze:"分析",introduce:"推出/介紹",advise:"建議",subscribe:"訂閱",absence:"沒有/缺席",means:"手段",prefer:"偏好",advantage:"優勢"},
+ ph:[["share online","在線上分享"],["influence young customers","影響年輕顧客"],["tell a short story","說一個短故事"],["in the absence of","在沒有…的時候"],["keep it short","保持簡短"],["subscribe to","訂閱"]],
+ comp2:[["What is this article mainly about?",["A funny ad that brought in customers","How to write a song","A company with no customers"],0,"主旨：整篇講一個好笑廣告怎麼吸引顧客、帶來銷售。"],
+ ["Why did sales fall without ads?",["Fewer people knew about the company","The ads were too funny","Customers disliked the song"],0,"推論：沒廣告就沒人知道公司，銷售自然下降。"]]},
+"9-0":{img:"scene-shopping",s:[
+["Shop owners were pleased.","店主們很高興。"],
+["But rent remained high.","但租金還是很高。"],
+["Their money was limited.","他們的錢有限。"],
+["A new shop was too costly.","開新店太昂貴了。"],
+["One particular street was very busy.","某一條特定的街道非常熱鬧。"],
+["The change there was drastic.","那裡的改變很劇烈。"],
+["Sales were not spread evenly.","銷售分布不平均。"],
+["The evidence was clear in the numbers.","證據在數字裡很清楚。"],
+["The prospect for spring looked good.","春天的展望看起來很好。"],
+["Good planning would lead them forward.","好的計畫會帶他們向前。"]],
+ zh:{pleased:"高興的",remain:"保持",limited:"有限的",costly:"昂貴的",particular:"特定的",drastic:"劇烈的",evenly:"平均地",evidence:"證據",prospect:"展望/前景",lead:"帶領"},
+ ph:[["go up and down","上上下下"],["begin to soar","開始飆升"],["change rapidly","迅速改變"],["boost local shops","提升當地商店生意"],["great potential","很大的潛力"],["plan for change","為改變做計畫"],["spread evenly","平均分布"]],
+ comp2:[["What is this article mainly about?",["Prices and sales changing in a town","How to open a new shop","Why rent is always low"],0,"主旨：整篇講價格、租金、銷售的變化。"],
+ ["How do shop owners probably feel?",["Hopeful but careful","Angry at customers","Ready to close"],0,"推論：銷售成長讓人高興，但租金高、錢有限，所以要小心。"]]},
+"10-0":{img:"car",s:[
+["The seller was experienced and kind.","賣家有經驗又親切。"],
+["He gave Ben clear instructions.","他給 Ben 清楚的說明。"],
+["\"I am no expert,\" Ben said.","Ben 說：「我不是專家。」"],
+["\"But this car is a real bargain.\"","「但這台車真的是便宜貨。」"],
+["The warranty lasted two years.","保固持續兩年。"],
+["\"If a part is defective, we fix it free.\"","「如果零件有缺陷，我們免費修理。」"],
+["\"Or you can ask for a refund.\"","「或者你可以要求退款。」"],
+["Ben became a subscriber to their car-care service.","Ben 成了他們汽車保養服務的訂閱者。"],
+["Delivery of the car was on Saturday.","車子星期六交付。"],
+["Ben kept the receipt and drove home smiling.","Ben 收好收據，笑著開車回家。"]],
+ zh:{experienced:"有經驗的",instruction:"說明",expert:"專家",bargain:"便宜貨",warranty:"保固",defective:"有缺陷的",refund:"退款",subscriber:"訂閱者",delivery:"交付",receipt:"收據"},
+ ph:[["purchase a car","買一台車"],["pay in installments","分期付款"],["extra charge","額外費用"],["ask for a refund","要求退款"],["read carefully","仔細讀"],["with a smile","笑著"]],
+ comp2:[["What is this article mainly about?",["Ben buying his first car","How to fix a defective car","A seller who gives no warranty"],0,"主旨：整篇講 Ben 買第一台車的過程。"],
+ ["Why did Ben feel safe buying the car?",["It had a warranty and a refund promise","It was the most expensive car","The seller was his friend"],0,"推論：有保固、壞了免費修或退款，所以他安心。"]]}
+};
+var DAY_IMG={1:"scene-office",2:"scene-office",3:"scene-office",4:"scene-meeting",5:"computer",
+6:"movie",7:"scene-presentation",8:"scene-presentation",9:"scene-shopping",10:"car",
+11:"scene-presentation",12:"scene-factory",13:"scene-restaurant",14:"scene-airport",15:"scene-email",
+16:"scene-shopping",17:"scene-factory",18:"scene-hotel",19:"scene-bank",20:"scene-bank",
+21:"scene-meeting",22:"scene-meeting",23:"scene-office",24:"scene-office",25:"train",
+26:"scene-bank",27:"scene-bank",28:"house",29:"park",30:"doctor"};
+var PHRASE_DICT=[["according to","根據"],["in advance","事先"],["check in","報到/入住"],["pick up","接/拿起"],
+["depend on","取決於/依靠"],["in common","共同的"],["on behalf of","代表"],["be familiar with","熟悉"],
+["be eligible for","有資格獲得"],["be entitled to","有權利"],["specialize in","專攻"],["associate with","與…有關"],
+["lack of","缺乏"],["comply with","遵守"],["adhere to","遵守"],["refrain from","不要/避免"],
+["impressed by","對…印象深刻"],["accustomed to","習慣於"],["responsible for","負責"],["in charge of","負責管理"],
+["take part in","參加"],["look forward to","期待"],["apply for","申請"],["sign up","報名"],["set up","設立"],
+["carry out","執行"],["deal with","處理"],["make sure","確保"],["as soon as","一…就"],["in order to","為了"],
+["due to","因為"],["instead of","代替"],["a lot of","很多"],["each other","彼此"],["at least","至少"],
+["at first","一開始"],["in fact","事實上"],["of course","當然"],["fill out","填寫"],["go up","上升"],
+["go down","下降"],["on time","準時"],["at once","馬上"],["in the absence of","在沒有…的時候"]];
+function phrasesOf(){
+  var key=cur.day+"-"+cur.chunk,out=[],seen={};
+  function add(en,zh){var k=en.toLowerCase();for(var x in seen){if(x.indexOf(k)>=0||k.indexOf(x)>=0)return;}seen[k]=1;out.push({en:en,zh:zh});}
+  if(EXT[key]&&EXT[key].ph)EXT[key].ph.forEach(function(p){add(p[0],p[1]);});
+  cur.targets.forEach(function(t){if(/\s/.test(t.en))add(t.en,t.zh);});
+  var text=cur.sents.map(function(s){return s.en.toLowerCase();}).join(" ");
+  PHRASE_DICT.forEach(function(p){if(text.indexOf(p[0])>=0)add(p[0],p[1]);});
+  return out.slice(0,10);
+}
+function imgOf(){var key=cur.day+"-"+cur.chunk;
+  return (EXT[key]&&EXT[key].img)||DAY_IMG[cur.day]||"scene-office";}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function st(){if(!S.magFlow||typeof S.magFlow!=="object")S.magFlow={done:{},wrong:{}};
+  if(S.magFlow.v!==2){S.magFlow.done={};S.magFlow.v=2;}
+  if(!S.magFlow.done)S.magFlow.done={};if(!S.magFlow.wrong)S.magFlow.wrong={};return S.magFlow;}
+function dayWordsAll(d){return (window.__bookDay&&window.__bookDay.words)?window.__bookDay.words(d):[];}
+function themeOf(d){return (window.__bookDay&&window.__bookDay.themes)?window.__bookDay.themes[d-1]:"";}
+function chunksOf(d){return dayWordsAll(d).length>20?2:1;}
+function nextUnit(){
+  var done=st().done;
+  for(var d=1;d<=30;d++)for(var c=0;c<chunksOf(d);c++)
+    if(!done[d+"-"+c])return{day:d,chunk:c};
+  return{day:1,chunk:0,allDone:true};
+}
+function unitLabel(u){return "Day "+String(u.day).padStart(2,"0")+" "+themeOf(u.day)
+  +" · 第 "+(u.chunk+1)+" 篇";}
+function formsOf(en){
+  var t=String(en).toLowerCase(),f={};
+  f[t]=1;f[t+"s"]=1;f[t+"es"]=1;f[t+"ed"]=1;f[t+"d"]=1;f[t+"ing"]=1;
+  if(/e$/.test(t))f[t.slice(0,-1)+"ing"]=1;
+  if(/y$/.test(t)){f[t.slice(0,-1)+"ies"]=1;f[t.slice(0,-1)+"ied"]=1;}
+  t.split(/[\s/]+/).forEach(function(p){if(p&&p.length>2)f[p]=1;});
+  if(t==="do one's utmost")f["utmost"]=1;
+  if(t==="résumé"){f["résumé"]=1;f["résumés"]=1;}
+  return f;
+}
+var cur=null; /* {day,chunk,words,targets,article,step,qs,qi,wrongQ,answered} */
+function buildUnit(day,chunk){
+  var all=dayWordsAll(day),words=chunk===0?all.slice(0,20):all.slice(20);
+  var art=ARTICLES[day+"-"+chunk]||null;
+  var ext=EXT[day+"-"+chunk]||null;
+  var zhOver=Object.assign({},art?art.zh:{},ext?ext.zh:{});
+  var targets=words.map(function(w){
+    return{en:w.en,zh:zhOver[w.en]||String(w.zh||"").split(/[；;]/)[0],
+      homo:w.homo||"",split:w.split||w.en,ipa:w.ipa||"",pos:w.pos||"",
+      ex:w.ex||"",exZh:w.exZh||""};
+  });
+  var sents;
+  if(art){sents=art.s.map(function(x){return{en:x[0],zh:x[1]};});
+    if(ext&&ext.full)sents=ext.s.map(function(x){return{en:x[0],zh:x[1]};});
+    else if(ext&&ext.s)sents=sents.concat(ext.s.map(function(x){return{en:x[0],zh:x[1]};}));
+  }
+  else{
+    sents=words.filter(function(w){return w.ex;}).map(function(w){
+      return{en:w.ex,zh:w.exZh||""};});
+    if(!sents.length)sents=words.map(function(w){
+      return{en:"We use the word "+w.en+" at work.",zh:"我們在工作時用這個字。"};});
+    var th=themeOf(day);
+    sents=[{en:"This week, our team talked about "+th+".",zh:"這週，我們團隊談到了「"+th+"」。"},
+      {en:"It was a busy week at the office.",zh:"那是辦公室忙碌的一週。"}]
+      .concat(sents)
+      .concat([{en:"By Friday, everyone understood the plan better.",zh:"到了星期五，每個人都更了解這個計畫了。"},
+      {en:"Small steps every day make a big change.",zh:"每天一小步，會帶來大改變。"}]);
+  }
+  return{day:day,chunk:chunk,words:words,targets:targets,art:art,sents:sents,
+    title:art?art.title:("Day "+String(day).padStart(2,"0")+" Magazine"),
+    zhTitle:art?art.zhTitle:(themeOf(day)+" · 第 "+(chunk+1)+" 篇"),
+    step:1,qi:0,wrongQ:[],wrongSeen:{},score:{ok:0,total:0}};
+}
+function targetForms(){
+  var map={};
+  cur.targets.forEach(function(t){var f=formsOf(t.en);
+    Object.keys(f).forEach(function(k){if(!map[k])map[k]=t;});});
+  return map;
+}
+function lookupWord(raw){
+  var k=String(raw).toLowerCase();
+  var tf=targetForms();
+  if(tf[k])return{en:tf[k].en,zh:tf[k].zh,homo:tf[k].homo,split:tf[k].split,target:true};
+  var all=dayWordsAll(cur.day);
+  for(var i=0;i<all.length;i++){
+    if(formsOf(all[i].en)[k])return{en:all[i].en,
+      zh:String(all[i].zh||"").split(/[；;]/)[0],homo:all[i].homo||"",
+      split:all[i].split||all[i].en,target:false};
+  }
+  if(COMMON[k])return{en:raw,zh:COMMON[k],homo:"",split:"",target:false};
+  return{en:raw,zh:"",homo:"",split:"",target:false};
+}
+function tapSentence(text){
+  var tf=targetForms();
+  return String(text).split(/(\s+)/).map(function(part){
+    if(!part)return"";
+    if(/^\s+$/.test(part))return" ";
+    var m=part.match(/^([^A-Za-zÀ-ÖØ-öø-ÿ0-9]*)([A-Za-zÀ-ÖØ-öø-ÿ]+(?:['’\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*|[0-9,]+)([^A-Za-zÀ-ÖØ-öø-ÿ0-9]*)$/);
+    if(!m)return esc(part);
+    var isT=!!tf[m[2].toLowerCase()];
+    return esc(m[1])+'<button type="button" class="mag-word'+(isT?" target":"")
+      +'" data-mag-word="'+esc(m[2])+'" aria-label="看意思：'+esc(m[2])+'">'
+      +esc(m[2])+"</button>"+esc(m[3]);
+  }).join("");
+}
+function stepsHtml(){
+  var names=["1 預讀","2 文章","3 聽句","4 閱讀","5 聽力","6 錯字"];
+  return '<div class="mag-steps">'+names.map(function(n,i){
+    var s=i+1,cls=s===cur.step?"on":(s<cur.step?"done":"");
+    return '<span class="'+cls+'">'+n+"</span>";}).join("")+"</div>";
+}
+function headHtml(){
+  return '<div class="mag-top"><button class="back-btn" data-mag-home>‹ 首頁</button>'
+    +'<span class="mag-meta">'+esc(unitLabel(cur))+" · "+cur.targets.length+" 個字</span></div>"
+    +stepsHtml();
+}
+function root(){return document.getElementById("magFlowRoot");}
+function render(html){var r=root();if(r)r.innerHTML='<div class="mag-wrap">'+html+"</div>";
+  window.scrollTo({top:0});}
+function panelHtml(){
+  return '<div class="mag-panel" id="magPanel" hidden></div>';
+}
+function showPanel(raw){
+  var info=lookupWord(raw),p=document.getElementById("magPanel");
+  if(!p)return;
+  p.hidden=false;
+  p.innerHTML='<div class="mp-row"><span class="mp-en">'+esc(info.en)+"</span>"
+    +'<button type="button" class="mp-spk" data-mag-say="'+esc(info.en)
+    +'" aria-label="聽發音：'+esc(info.en)+'">🔊</button>'
+    +'<button type="button" class="mp-close" data-mag-panel-close aria-label="關閉">✕</button></div>'
+    +(info.homo?'<div class="mp-homo">諧音 '+esc(info.split)+" → "+esc(info.homo)+"</div>":"")
+    +'<div class="mp-zh">確認意思 <b>'+esc(info.zh||"先聽發音，放到句子裡猜猜看")+"</b></div>";
+  if(typeof speakText==="function")speakText(info.en,0.82);
+  document.querySelectorAll(".mag-word.picked").forEach(function(x){x.classList.remove("picked");});
+  document.querySelectorAll('[data-mag-word="'+CSS.escape(raw)+'"]').forEach(function(x){
+    x.classList.add("picked");});
+}
+
+function belowHtml(){
+  var zhParas=[];
+  for(var i=0;i<cur.sents.length;i+=5)
+    zhParas.push(cur.sents.slice(i,i+5).map(function(x){return x.zh;}).join(""));
+  var ph=phrasesOf();
+  return '<figure class="mag-fig"><img src="assets/native/'+imgOf()+'.jpg" alt="情境圖片：'+esc(cur.zhTitle)+'" loading="lazy">'
+    +'<figcaption>情境圖片 · '+esc(cur.title)+'</figcaption></figure>'
+    +'<section class="mag-below"><h2 class="mag-below-h">整篇中文翻譯</h2>'
+    +zhParas.map(function(t){return '<p class="mag-zhpara">'+esc(t)+"</p>";}).join("")
+    +"</section>"
+    +(ph.length?'<section class="mag-below"><h2 class="mag-below-h">片詞</h2>'
+      +'<p class="mag-hint" style="margin:0 0 6px">文章裡的片詞，點一下聽發音。</p>'
+      +ph.map(function(x){return '<button type="button" class="mag-phrase" data-mag-say="'+esc(x.en)
+        +'"><span class="ph-en">'+esc(x.en)+'</span><span class="ph-zh">'+esc(x.zh)
+        +'</span><span class="ph-spk" aria-hidden="true">🔊</span></button>';}).join("")
+      +"</section>":"");
+}
+function renderPre(){
+  cur.step=1;
+  var kw=[0,4,9,14,19].map(function(i){return cur.targets[i];}).filter(Boolean);
+  var others=[themeOf((cur.day+6)%30+1),themeOf((cur.day+13)%30+1)];
+  var opts=[cur.zhTitle,others[0]+"的故事",others[1]+"的故事"];
+  var rot=cur.day%3;opts=opts.slice(rot).concat(opts.slice(0,rot));
+  render(headHtml()
+    +'<div class="mag-card"><p class="mag-kicker">預讀 · 先看標題和圖片</p>'
+    +'<h1 class="mag-title">'+esc(cur.title)+"</h1>"
+    +'<p class="mag-zhtitle">'+esc(cur.zhTitle)+"</p>"
+    +'<figure class="mag-fig in-card"><img src="assets/native/'+imgOf()+'.jpg" alt="情境圖片：'+esc(cur.zhTitle)+'"></figure>'
+    +'<p class="mag-pre-q">猜猜看，這篇在講什麼？</p>'
+    +'<div class="mag-opts pre-opts">'+opts.map(function(o){
+        return '<button type="button" class="mag-opt" data-mag-guess="'+(o===cur.zhTitle?"1":"0")+'">'+esc(o)+"</button>";}).join("")+"</div>"
+    +'<div id="magGuessFb"></div>'
+    +'<p class="mag-pre-q">先認這幾個關鍵字</p>'
+    +kw.map(function(t){return '<button type="button" class="mag-phrase" data-mag-say="'+esc(t.en)
+        +'"><span class="ph-en">'+esc(t.en)+'</span><span class="ph-zh">'
+        +(t.homo?esc(t.split)+" → "+esc(t.homo)+" · ":"")+esc(t.zh)
+        +'</span><span class="ph-spk" aria-hidden="true">🔊</span></button>';}).join("")
+    +'<div class="mag-nav"><button class="btn primary" data-mag-step="2">開始讀文章 →</button></div>'
+    +"</div>");
+}
+function renderStep1(){
+  cur.step=2;
+  var paras=[];
+  for(var i=0;i<cur.sents.length;i+=5)
+    paras.push(cur.sents.slice(i,i+5).map(function(s){return tapSentence(s.en);}).join(" "));
+  render(headHtml()
+    +'<article class="mag-card"><p class="mag-kicker">雜誌閱讀 · DAY '
+    +String(cur.day).padStart(2,"0")+" "+esc(themeOf(cur.day))+"</p>"
+    +'<h1 class="mag-title">'+esc(cur.title)+"</h1>"
+    +'<p class="mag-zhtitle">'+esc(cur.zhTitle)+"</p>"
+    +'<hr class="mag-rule">'
+    +paras.map(function(p){return '<p class="mag-para">'+p+"</p>";}).join("")
+    +'<p class="mag-hint">藍色的字是今天的字。每一個字都能點：看單字、諧音和意思。先懂意思就好，不用背拼字。</p>'
+    +"</article>"
+    +belowHtml()
+    +panelHtml()
+    +'<div class="mag-nav"><button class="btn primary" data-mag-step="3">讀完了，聽句子 →</button></div>');
+}
+function renderStep2(){
+  cur.step=3;
+  render(headHtml()
+    +'<div class="mag-card"><p class="mag-kicker">聽句子</p>'
+    +'<h1 class="mag-title" style="font-size:26px">一句一句聽</h1>'
+    +'<p class="mag-zhtitle">先按整句，聽不懂再按慢速。中文在下面，確認意思就好。</p>'
+    +'<hr class="mag-rule">'
+    +cur.sents.map(function(s){
+      return '<div class="mag-sent"><div class="ms-txt"><p class="ms-en">'
+        +tapSentence(s.en)+'</p><p class="ms-zh">'+esc(s.zh)+"</p></div>"
+        +'<div class="ms-btns"><button type="button" data-mag-say="'+esc(s.en)
+        +'">▶ 整句</button><button type="button" data-mag-say="'+esc(s.en)
+        +'" data-mag-rate="0.55">慢速</button></div></div>';}).join("")
+    +panelHtml()
+    +'<div class="mag-nav"><button class="btn" data-mag-step="2">← 回文章</button>'
+    +'<button class="btn primary" data-mag-step="4">聽完了，做閱讀理解 →</button></div>'
+    +"</div>");
+}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){
+  var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function meaningQ(t,pool){
+  var sent=null;
+  for(var i=0;i<cur.sents.length;i++){
+    var words=cur.sents[i].en.toLowerCase().split(/[^a-zà-öø-ÿ']+/);
+    var f=formsOf(t.en);
+    if(words.some(function(w){return f[w];})){sent=cur.sents[i];break;}
+  }
+  if(!sent)sent={en:t.ex||("The word is "+t.en+"."),zh:t.exZh||""};
+  var distract=shuffle(pool.filter(function(x){return x.en!==t.en&&x.zh&&x.zh!==t.zh;}))
+    .slice(0,2).map(function(x){return x.zh;});
+  var opts=shuffle([t.zh].concat(distract));
+  return{kind:"閱讀理解 · 單字意思",q:sent.en,hl:t.en,opts:opts,a:opts.indexOf(t.zh),
+    why:t.en+" 是「"+t.zh+"」。"+(sent.zh?"這句是："+sent.zh:""),word:t};
+}
+function buildReadingQs(){
+  var qs=[];
+  var picks=shuffle(cur.targets).slice(0,3);
+  picks.forEach(function(t){qs.push(meaningQ(t,cur.targets));});
+  var ext=EXT[cur.day+"-"+cur.chunk];
+  if(ext&&ext.comp2&&cur.art&&cur.art.comp){
+    var main=ext.comp2[0],detail=cur.art.comp[1]||cur.art.comp[0],infer=ext.comp2[1];
+    qs.push({kind:"閱讀理解 · 主旨 Main idea",q:main[0],opts:main[1],a:main[2],why:main[3],word:null});
+    qs.push({kind:"閱讀理解 · 細節 Detail",q:detail[0],opts:detail[1],a:detail[2],why:detail[3],word:null});
+    qs.push({kind:"閱讀理解 · 推論 Inference",q:infer[0],opts:infer[1],a:infer[2],why:infer[3],word:null});
+  }else if(cur.art&&cur.art.comp){
+    cur.art.comp.slice(1).forEach(function(c){
+      qs.push({kind:"閱讀理解 · 細節 Detail",q:c[0],opts:c[1],a:c[2],why:c[3],word:null});});
+  }else{
+    qs.push({kind:"閱讀理解 · 主旨 Main idea",q:"What is this article mainly about?",
+      opts:["A busy week about "+themeOf(cur.day),"A trip to another country","A story about animals"],
+      a:0,why:"主旨：整篇圍繞「"+themeOf(cur.day)+"」這個主題和辦公室的一週。",word:null});
+    shuffle(cur.targets).slice(0,2).forEach(function(t){
+      if(picks.indexOf(t)<0)qs.push(meaningQ(t,cur.targets));});
+  }
+  return qs;
+}
+function buildWhQs(){
+  var head=[];
+  if(cur.art&&cur.art.comp&&cur.art.comp[0]){
+    var c=cur.art.comp[0];
+    head.push({kind:"聽力題 · 聽文章選答案",audio:cur.sents.slice(0,2).map(function(x){return x.en;}).join(" ")+" "+c[0],
+      q:c[0],opts:c[1],a:c[2],why:c[3],word:null,articleListen:true});
+  }
+  if(cur.art&&cur.art.wh){
+    return head.concat(cur.art.wh.map(function(w){
+      var t=cur.targets.filter(function(x){return x.en===w[4];})[0]||null;
+      return{kind:"聽力題 · 聽懂問句",audio:w[0],q:w[0],
+        opts:w[1],a:w[2],why:w[3],word:t};
+    }));
+  }
+  return head.concat(shuffle(cur.targets).slice(0,3).map(function(t){
+    var distract=shuffle(cur.targets.filter(function(x){
+      return x.en!==t.en&&x.zh&&x.zh!==t.zh;})).slice(0,2).map(function(x){return x.zh;});
+    var opts=shuffle([t.zh].concat(distract));
+    return{kind:"聽力題 · 聽懂問句",audio:"What does "+t.en+" mean?",
+      q:"What does "+t.en+" mean?",opts:opts,a:opts.indexOf(t.zh),
+      why:t.en+" 是「"+t.zh+"」。",word:t};
+  }));
+}
+function hlSentence(text,en){
+  var f=formsOf(en);
+  return String(text).split(/(\s+)/).map(function(part){
+    var m=part.match(/^([^A-Za-zÀ-ÖØ-öø-ÿ]*)([A-Za-zÀ-ÖØ-öø-ÿ]+(?:['’\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*)([^A-Za-zÀ-ÖØ-öø-ÿ]*)$/);
+    if(!m)return esc(part);
+    return esc(m[1])+(f[m[2].toLowerCase()]
+      ?'<span class="hl">'+esc(m[2])+"</span>":esc(m[2]))+esc(m[3]);
+  }).join("");
+}
+function renderQ(){
+  var q=cur.qs[cur.qi],isListen=!!q.audio;
+  var qHtml=isListen
+    ?'<div class="mag-listen-big"><button type="button" data-mag-say="'+esc(q.audio)
+      +'">▶ 聽問題</button><button type="button" data-mag-say="'+esc(q.audio)
+      +'" data-mag-rate="0.55">慢速再聽</button></div>'
+      +'<p class="mag-hint">'+(q.articleListen?"先聽文章，再聽問題，選答案。":"先聽，抓第一個字：who 誰、what 什麼、where 哪裡、when 什麼時候。")+'</p>'
+    :'<p class="mag-q">'+(q.hl?hlSentence(q.q,q.hl):esc(q.q))+"</p>"
+      +(q.hl?'<p class="mag-hint">藍色的字是什麼意思？</p>':"");
+  render(headHtml()
+    +'<div class="mag-card"><p class="mag-q-kind">'+esc(q.kind)
+    +" · 第 "+(cur.qi+1)+" / "+cur.qs.length+" 題</p>"
+    +qHtml
+    +'<div class="mag-opts">'+q.opts.map(function(o,i){
+      return '<button type="button" class="mag-opt" data-mag-opt="'+i+'">'
+        +esc(o)+"</button>";}).join("")+"</div>"
+    +'<div id="magFb"></div>'
+    +"</div>");
+  if(isListen&&typeof speakText==="function")speakText(q.audio,0.82);
+}
+function answerQ(i){
+  var q=cur.qs[cur.qi];
+  if(q.answered)return;q.answered=true;
+  var ok=i===q.a;
+  cur.score.total++;if(ok)cur.score.ok++;
+  document.querySelectorAll(".mag-opt").forEach(function(b,j){
+    b.disabled=true;
+    if(j===q.a)b.classList.add("correct");
+    else if(j===i)b.classList.add("wrong");
+  });
+  if(!ok&&q.word&&!cur.wrongSeen[q.word.en]){
+    cur.wrongSeen[q.word.en]=1;cur.wrongQ.push(q.word);
+    var s=st();s.wrong[q.word.en]=(s.wrong[q.word.en]||0)+1;save();
+  }
+  var fb=document.getElementById("magFb");
+  var last=cur.qi>=cur.qs.length-1;
+  fb.innerHTML='<div class="mag-fb '+(ok?"ok":"no")+'">'
+    +(ok?"答對了 ✓":"答錯了，正確答案是「"+esc(q.opts[q.a])+"」")
+    +'<span class="fb-zh">'+(q.audio?esc(q.q)+"　":"")+esc(q.why)+"</span></div>"
+    +'<div class="mag-nav"><button class="btn primary" data-mag-nextq>'
+    +(last?(cur.step===4?"下一關：聽力題 →":(cur.wrongQ.length?"錯字重來 →":"完成 →"))
+      :"下一題 →")+"</button></div>";
+  fb.scrollIntoView({block:"end"});window.scrollBy(0,170);
+}
+function renderStep3(){cur.step=4;cur.qs=buildReadingQs();cur.qi=0;renderQ();}
+function renderStep4(){cur.step=5;cur.qs=buildWhQs();cur.qi=0;renderQ();}
+function renderStep5(){
+  cur.step=6;
+  if(!cur.wrongQ.length){renderDone();return;}
+  var t=cur.wrongQ[0];
+  var q=meaningQ(t,cur.targets);
+  cur.retryQ=q;
+  render(headHtml()
+    +'<div class="mag-card"><p class="mag-q-kind">錯字重來 · 還剩 '
+    +cur.wrongQ.length+" 個字</p>"
+    +'<p class="mag-q">'+hlSentence(q.q,q.hl)+"</p>"
+    +'<p class="mag-hint">剛剛答錯的字，再看一次句子，選它的意思。</p>'
+    +'<div class="mag-opts">'+q.opts.map(function(o,i){
+      return '<button type="button" class="mag-opt" data-mag-retry="'+i+'">'
+        +esc(o)+"</button>";}).join("")+"</div>"
+    +'<div id="magFb"></div></div>');
+}
+function answerRetry(i){
+  var q=cur.retryQ;if(!q||q.answered)return;q.answered=true;
+  var ok=i===q.a;
+  document.querySelectorAll(".mag-opt").forEach(function(b,j){
+    b.disabled=true;
+    if(j===q.a)b.classList.add("correct");
+    else if(j===i)b.classList.add("wrong");
+  });
+  var t=cur.wrongQ.shift();
+  if(!ok)cur.wrongQ.push(t);
+  var fb=document.getElementById("magFb");
+  fb.innerHTML='<div class="mag-fb '+(ok?"ok":"no")+'">'
+    +(ok?"答對了，這個字過關 ✓":"還是錯的，"+esc(t.en)+" 是「"+esc(t.zh)+"」，等一下再來一次")
+    +'<span class="fb-zh">'+esc(q.why)+"</span></div>"
+    +'<div class="mag-nav"><button class="btn primary" data-mag-retry-next>'
+    +(cur.wrongQ.length?"下一個錯字 →":"完成 →")+"</button></div>";
+  fb.scrollIntoView({block:"end"});window.scrollBy(0,170);
+}
+function renderDone(){
+  cur.step=6;
+  var s=st();s.done[cur.day+"-"+cur.chunk]=1;save();
+  var next=nextUnit();
+  render(headHtml()
+    +'<div class="mag-card"><p class="mag-kicker">完成</p>'
+    +'<p class="mag-done-big">'+esc(unitLabel(cur))+" 學完了</p>"
+    +'<p class="mag-zhtitle">答對 '+cur.score.ok+" / "+cur.score.total
+    +" 題。錯的字都重來過了。點下面的字可以再聽一次。</p>"
+    +'<div class="mag-wordlist">'+cur.targets.map(function(t){
+      return '<button type="button" data-mag-say="'+esc(t.en)+'">'+esc(t.en)
+        +"<small>"+esc(t.zh)+"</small></button>";}).join("")+"</div>"
+    +panelHtml()
+    +'<div class="mag-nav">'
+    +(next.allDone?'<button class="btn primary" data-mag-home>全部學完了，回首頁</button>'
+      :'<button class="btn primary" data-mag-start-next>下一篇 · '
+        +esc(unitLabel(next))+" →</button>")
+    +'<button class="btn" data-mag-home>回首頁</button></div>'
+    +"</div>");
+  syncHome();
+}
+function startUnit(day,chunk){
+  cur=buildUnit(day,chunk);
+  if(typeof showView==="function")showView("magflow");
+  renderPre();
+}
+function renderDayList(){
+  var box=document.getElementById("dayList");if(!box)return;
+  var done=st().done,u=nextUnit(),html="";
+  for(var d=1;d<=30;d++){
+    var total=chunksOf(d),doneCnt=0,chunk=0;
+    for(var c=0;c<total;c++){if(done[d+"-"+c])doneCnt++;else if(chunk===0&&doneCnt===c)chunk=c;}
+    var allDone=doneCnt>=total;
+    if(allDone)chunk=0;
+    var words=dayWordsAll(d).length;
+    var isNext=!u.allDone&&u.day===d;
+    html+='<button type="button" class="day-item'+(isNext?" is-next":"")+(allDone?" is-done":"")+'"'
+      +' data-mag-day="'+d+"-"+chunk+'" aria-label="開始 Day '+String(d).padStart(2,"0")+" "+esc(themeOf(d))+'">'
+      +(isNext?'<span class="dl-badge">今天</span>':"")
+      +'<span class="dl-day">Day '+String(d).padStart(2,"0")+"</span>"
+      +'<span class="dl-theme">'+esc(themeOf(d))+"</span>"
+      +"<small>"+(allDone?"✓ 已完成 · 再學一次"
+        :(doneCnt>0?"第 "+(chunk+1)+" 篇 · "+words+" 個字"
+        :total+" 篇 · "+words+" 個字"))+"</small></button>";
+  }
+  box.innerHTML=html;
+}
+function syncHome(){
+  var u=nextUnit();
+  var t=document.getElementById("todayTitle");
+  if(t)t.textContent=(u.allDone?"全部學完，再複習一次 · ":"")+unitLabel(u)+" · 雜誌閱讀";
+  var p=document.getElementById("practiceMagTitle");
+  if(p)p.textContent=unitLabel(u)+" · 情境文章＋閱讀題";
+  renderDayList();
+}
+function ensureView(){
+  if(document.getElementById("view-magflow"))return;
+  var sec=document.createElement("section");
+  sec.className="view";sec.id="view-magflow";
+  sec.innerHTML='<div id="magFlowRoot"></div>';
+  var nav=document.getElementById("tabs");
+  if(nav&&nav.parentNode)nav.parentNode.insertBefore(sec,nav);
+  else document.querySelector("main.wrap").appendChild(sec);
+}
+document.addEventListener("click",function(e){
+  var dayBtn=e.target.closest("[data-mag-day]");
+  if(dayBtn){var dp=dayBtn.dataset.magDay.split("-");
+    startUnit(parseInt(dp[0],10),parseInt(dp[1],10)||0);return;}
+  var start=e.target.closest("#todayStartBtn,#practiceMagBtn");
+  if(start){var u=nextUnit();startUnit(u.day,u.chunk);return;}
+  if(e.target.closest("[data-mag-start-next]")){
+    var n=nextUnit();startUnit(n.day,n.chunk);return;}
+  if(e.target.closest("[data-mag-home]")){
+    if(typeof stopPronunciation==="function")stopPronunciation();
+    if(typeof showView==="function")showView("landing");
+    syncHome();return;}
+  if(e.target.closest("[data-mag-panel-close]")){
+    var mp=document.getElementById("magPanel");if(mp)mp.hidden=true;return;}
+  var guess=e.target.closest("[data-mag-guess]");
+  if(guess){var ok=guess.dataset.magGuess==="1";
+    document.querySelectorAll("[data-mag-guess]").forEach(function(b){
+      b.disabled=true;if(b.dataset.magGuess==="1")b.classList.add("correct");
+      else if(b===guess)b.classList.add("wrong");});
+    var gf=document.getElementById("magGuessFb");
+    if(gf)gf.innerHTML='<div class="mag-fb '+(ok?"ok":"no")+'">'
+      +(ok?"猜對了，帶著這個概念讀下去。":"沒關係，答案是「"+esc(cur.zhTitle)+"」，讀的時候留意看看。")+"</div>";
+    return;}
+  var w=e.target.closest("[data-mag-word]");
+  if(w){showPanel(w.dataset.magWord);return;}
+  var say=e.target.closest("[data-mag-say]");
+  if(say){if(typeof speakText==="function")
+    speakText(say.dataset.magSay,say.dataset.magRate?parseFloat(say.dataset.magRate):0.82);
+    return;}
+  var step=e.target.closest("[data-mag-step]");
+  if(step){var s=parseInt(step.dataset.magStep,10);
+    if(s===1)renderPre();else if(s===2)renderStep1();
+    else if(s===3)renderStep2();else if(s===4)renderStep3();return;}
+  var opt=e.target.closest("[data-mag-opt]");
+  if(opt){answerQ(parseInt(opt.dataset.magOpt,10));return;}
+  if(e.target.closest("[data-mag-nextq]")){
+    if(cur.qi<cur.qs.length-1){cur.qi++;renderQ();}
+    else if(cur.step===4)renderStep4();
+    else renderStep5();
+    return;}
+  var retry=e.target.closest("[data-mag-retry]");
+  if(retry){answerRetry(parseInt(retry.dataset.magRetry,10));return;}
+  if(e.target.closest("[data-mag-retry-next]")){renderStep5();return;}
+});
+ensureView();
+syncHome();
+window.__magFlow={start:startUnit,next:nextUnit,unit:buildUnit,imgOf:function(u){var keep=cur;cur=u;var r=imgOf();cur=keep;return r;}};
+})();
+
+;
+
+/* ===== 台積電模擬練習：聽力只播一次＋閱讀理解，練習模式不計時 ===== */
+(function(){
+"use strict";
+var LISTEN=[
+["The meeting starts at nine in Room 3. Where is the meeting?",["In Room 3","At nine o'clock","In the factory"],0,"聽到 in Room 3，地點是 3 號會議室。"],
+["Please wear your safety helmet in the factory. What must you wear?",["A safety helmet","A new uniform","Glasses"],0,"wear your safety helmet，要戴安全帽。"],
+["Ms. Chen will check the machine this afternoon. Who will check the machine?",["Ms. Chen","The manager","A new worker"],0,"主詞是 Ms. Chen，是她檢查機器。"],
+["The report is due on Friday. When must you finish the report?",["On Friday","On Monday","Tonight"],0,"due on Friday，星期五截止。"],
+["Our team needs more workers this month. What does the team need?",["More workers","More time","A new office"],0,"needs more workers，需要更多人手。"],
+["Please send the email to Mr. Lin before lunch. When should you send it?",["Before lunch","After lunch","Tomorrow"],0,"before lunch，午餐前寄出。"],
+["The new machine is faster and safer. How is the new machine?",["Faster and safer","Older and slower","Bigger and louder"],0,"faster and safer，更快又更安全。"],
+["Training for new workers begins next Monday. When does training begin?",["Next Monday","This Friday","Next month"],0,"begins next Monday，下星期一開始。"],
+["Please turn off the machine before you leave. What should you do before leaving?",["Turn off the machine","Clean the office","Call the manager"],0,"turn off the machine，離開前關掉機器。"],
+["The factory tour takes about one hour. How long is the tour?",["About one hour","About ten minutes","All day"],0,"takes about one hour，大約一小時。"],
+["Mr. Wang asked for a day off tomorrow. What did Mr. Wang ask for?",["A day off","A new job","More money"],0,"a day off tomorrow，明天請假一天。"],
+["The office will move to a new building in June. When will the office move?",["In June","In May","Next year"],0,"in June，六月搬。"],
+["Please check your work carefully. How should you check your work?",["Carefully","Quickly","Tomorrow"],0,"carefully，仔細檢查。"],
+["The bus to the factory leaves at seven. What time does the bus leave?",["At seven","At eight","At noon"],0,"leaves at seven，七點出發。"]];
+var READING=[
+{title:"A Safe Day at the Factory",
+ paras:["Ken works in a big factory. Every morning, he puts on his safety helmet and checks his machine. His manager, Ms. Chen, walks around the factory and talks to the workers.",
+ "One day, Ken saw water on the floor near his machine. He did not walk away. He told Ms. Chen at once, and she called a repair worker. The floor was dry again in thirty minutes.",
+ "Ms. Chen thanked Ken in front of the team. \"Good workers keep everyone safe,\" she said. Ken felt proud. That night, he told his family about his day."],
+ qs:[["What is this passage mainly about?",["How Ken helped keep the factory safe","How to repair a machine","Why Ken likes his family"],0,"主旨：Ken 發現水、通報、讓工廠安全，整篇圍繞安全。"],
+ ["What did Ken see near his machine?",["Water on the floor","A new helmet","His manager's car"],0,"細節：第二段 He saw water on the floor。"],
+ ["What did Ken do first?",["He told Ms. Chen","He went home","He fixed the floor himself"],0,"細節：他馬上告訴 Ms. Chen，沒有自己修也沒有走開。"],
+ ["Why did Ms. Chen thank Ken?",["He acted quickly to keep people safe","He worked all night","He bought a new machine"],0,"推論：他快速通報、保護大家，所以被感謝。"],
+ ["How did Ken probably feel at the end?",["Proud","Angry","Tired of his job"],0,"推論：文章說 Ken felt proud，他覺得驕傲。"]]},
+{title:"The Monday Meeting",
+ paras:["Every Monday, Mia's team has a meeting at nine. They talk about last week's work and this week's plan. Mia writes the notes and sends them to everyone after the meeting.",
+ "Last Monday, the team had a problem. A customer wanted their product one week earlier. Mia suggested a new plan: two workers would help in the afternoon. The manager agreed, and the customer was happy.",
+ "Now the team finishes work on time every week. Mia says the meeting is short, but it helps everyone work together."],
+ qs:[["What is this passage mainly about?",["How a team meeting helps solve problems","How to write notes fast","Why customers are never happy"],0,"主旨：會議討論計畫、解決問題、讓團隊準時完成。"],
+ ["When does Mia's team meet?",["At nine on Mondays","Every afternoon","Once a month"],0,"細節：Every Monday... at nine。"],
+ ["What was the problem last Monday?",["A customer wanted the product earlier","The meeting room was closed","Mia lost her notes"],0,"細節：顧客想提早一週拿到產品。"],
+ ["How did the team solve the problem?",["Two workers helped in the afternoon","They worked all night","They said no to the customer"],0,"細節：Mia 建議下午多兩個人幫忙，經理同意。"],
+ ["What can we learn about Mia?",["She has good ideas for the team","She dislikes meetings","She works alone"],0,"推論：她提出解決方法，所以她對團隊有好想法。"]]}];
+var cur=null;
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){
+  return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){
+  var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function root(){return document.getElementById("mockRoot");}
+function render(html){var r=root();if(r)r.innerHTML='<div class="mock-wrap">'+html+"</div>";
+  window.scrollTo({top:0});}
+function headHtml(){
+  return '<div class="mag-top"><button class="back-btn" data-mock-home>‹ 首頁</button>'
+    +'<span class="mag-meta">台積電模擬練習</span>'
+    +(cur&&cur.timed&&cur.left!=null?'<span class="mock-timer" id="mockTimer"></span>':"")
+    +"</div>";
+}
+function renderIntro(){
+  cur=null;
+  render(headHtml()
+    +'<div class="mock-card"><p class="mag-kicker">台積電模擬練習</p>'
+    +'<h1 class="mag-title" style="font-size:28px">聽力＋閱讀理解</h1>'
+    +'<p class="mag-zhtitle">聽力 10 題（只播一次，先聽再選）＋閱讀 5 題（完整文章，英文題目）。'
+    +'正式節奏是 50 題 30 分鐘，平均一題 36 秒。先練習，不用趕。</p>'
+    +'<div class="mag-nav"><button class="btn primary" data-mock-start="practice">練習模式 · 不計時 →</button></div>'
+    +'<div class="mag-nav"><button class="btn" data-mock-start="timed">計時挑戰 · 15 題 9 分鐘</button></div>'
+    +"</div>");
+}
+function start(timed){
+  var listen=shuffle(LISTEN).slice(0,10).map(function(q){
+    return{kind:"聽力題 · 只播一次",audio:q[0],q:q[0],opts:q[1],a:q[2],why:q[3],listen:true};});
+  var art=READING[Math.floor(Date.now()/86400000)%READING.length];
+  var read=art.qs.map(function(q){
+    return{kind:"閱讀理解",q:q[0],opts:q[1],a:q[2],why:q[3],listen:false};});
+  cur={qs:listen.concat(read),qi:0,score:0,answers:[],art:art,played:{},
+    timed:timed,left:timed?9*60:null,timer:null};
+  if(timed)cur.timer=setInterval(tick,1000);
+  renderQ();
+}
+function tick(){
+  if(!cur||cur.left==null)return;
+  cur.left--;
+  var el=document.getElementById("mockTimer");
+  if(el)el.textContent="剩下 "+Math.floor(cur.left/60)+":"+String(cur.left%60).padStart(2,"0");
+  if(cur.left<=0){clearInterval(cur.timer);renderResult(true);}
+}
+function renderQ(){
+  var q=cur.qs[cur.qi],isListen=q.listen;
+  var showPassage=!isListen&&cur.qi===10;
+  render(headHtml()
+    +'<div class="mock-card"><p class="mock-kind">'+esc(q.kind)
+    +" · 第 "+(cur.qi+1)+" / "+cur.qs.length+" 題</p>"
+    +(showPassage?'<h2 class="mag-below-h">'+esc(cur.art.title)+'</h2><div class="mock-passage">'
+      +cur.art.paras.map(function(t){return "<p>"+esc(t)+"</p>";}).join("")+"</div>"
+      +'<hr class="mag-rule">':"")
+    +(!isListen&&cur.qi>10?'<p class="mag-hint" style="margin:0 0 12px">文章：'+esc(cur.art.title)
+      +'（上一題有完整文章，可以往回想）</p>':"")
+    +(isListen?'<button type="button" class="mock-play" data-mock-play>▶ 播放（只播一次）</button>'
+      +'<p class="mag-hint">先聽完，再選答案。播完就不能重播。</p>'
+      :'<p class="mock-q">'+esc(q.q)+"</p>")
+    +'<div class="mag-opts">'+q.opts.map(function(o,i){
+        return '<button type="button" class="mag-opt" data-mock-opt="'+i+'">'+esc(o)+"</button>";}).join("")
+    +"</div><div id=\"mockFb\"></div></div>");
+  tick();
+}
+function answer(i){
+  var q=cur.qs[cur.qi];if(q.answered)return;q.answered=true;
+  var ok=i===q.a;if(ok)cur.score++;
+  cur.answers.push({q:q,pick:i,ok:ok});
+  document.querySelectorAll("[data-mock-opt]").forEach(function(b,j){
+    b.disabled=true;
+    if(j===q.a)b.classList.add("correct");
+    else if(j===i)b.classList.add("wrong");
+  });
+  var play=document.querySelector("[data-mock-play]");if(play)play.disabled=true;
+  var last=cur.qi>=cur.qs.length-1;
+  var fb=document.getElementById("mockFb");
+  fb.innerHTML='<div class="mag-fb '+(ok?"ok":"no")+'">'
+    +(ok?"答對了 ✓":"答錯了，正確答案是「"+esc(q.opts[q.a])+"」")
+    +'<span class="fb-zh">'+(q.listen?esc(q.q)+"　":"")+esc(q.why)+"</span></div>"
+    +'<div class="mag-nav"><button class="btn primary" data-mock-next>'
+    +(last?"看結果 →":(cur.qi===9?"下一部分：閱讀理解 →":"下一題 →"))+"</button></div>";
+  fb.scrollIntoView({block:"end"});window.scrollBy(0,170);
+}
+function renderResult(timeout){
+  if(cur.timer)clearInterval(cur.timer);
+  var wrong=cur.answers.filter(function(a){return !a.ok;});
+  render(headHtml()
+    +'<div class="mock-card"><p class="mag-kicker">完成</p>'
+    +'<p class="mag-done-big">答對 '+cur.score+" / "+cur.qs.length+" 題</p>"
+    +'<p class="mag-zhtitle">'+(timeout?"時間到了。":"")
+    +(wrong.length?"下面是答錯的題目，看中文說明為什麼。":"全部答對，很穩。")+"</p>"
+    +wrong.map(function(a){
+      return '<div class="mock-review"><p>'+esc(a.q.q)+"</p>"
+        +'<p>正確答案：'+esc(a.q.opts[a.q.a])+'</p>'
+        +'<p class="mr-zh">'+esc(a.q.why)+"</p></div>";}).join("")
+    +'<div class="mag-nav"><button class="btn primary" data-mock-again>再練一次</button>'
+    +'<button class="btn" data-mock-home>回首頁</button></div>'
+    +"</div>");
+}
+function ensureView(){
+  if(document.getElementById("view-mock"))return;
+  var sec=document.createElement("section");
+  sec.className="view";sec.id="view-mock";
+  sec.innerHTML='<div id="mockRoot"></div>';
+  var nav=document.getElementById("tabs");
+  if(nav&&nav.parentNode)nav.parentNode.insertBefore(sec,nav);
+  else document.querySelector("main.wrap").appendChild(sec);
+}
+document.addEventListener("click",function(e){
+  if(e.target.closest("#mockStartBtn")){ensureView();
+    if(typeof showView==="function")showView("mock");renderIntro();return;}
+  if(e.target.closest("[data-mock-home]")){
+    if(cur&&cur.timer)clearInterval(cur.timer);
+    if(typeof stopPronunciation==="function")stopPronunciation();
+    if(typeof showView==="function")showView("landing");return;}
+  var st=e.target.closest("[data-mock-start]");
+  if(st){start(st.dataset.mockStart==="timed");return;}
+  if(e.target.closest("[data-mock-again]")){renderIntro();return;}
+  var play=e.target.closest("[data-mock-play]");
+  if(play){if(play.disabled)return;play.disabled=true;play.textContent="播放中…不能重播";
+    if(typeof speakText==="function")speakText(cur.qs[cur.qi].audio,0.82);return;}
+  var opt=e.target.closest("[data-mock-opt]");
+  if(opt){answer(parseInt(opt.dataset.mockOpt,10));return;}
+  if(e.target.closest("[data-mock-next]")){
+    if(cur.qi<cur.qs.length-1){cur.qi++;renderQ();}else renderResult(false);return;}
+});
+ensureView();
 })();
