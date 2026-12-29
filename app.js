@@ -22957,6 +22957,84 @@ function nextAfterCur(){
   if(cur.day<30)return{day:cur.day+1,chunk:0};
   return null;
 }
+/* ===== 考中文：看英文選中文意思（當天 Day 全部字，答錯同輪再出現） ===== */
+var zhQuiz=null;
+function zhQuizHtml(){
+  return '<section class="mag-card mag-zhquiz" aria-label="考中文練習">'
+    +'<p class="mag-kicker">練習 · DAY '+String(cur.day).padStart(2,"0")
+    +" "+esc(themeOf(cur.day))+"</p>"
+    +'<h2 class="mag-title">考中文</h2>'
+    +'<p class="mag-full-how">看英文，選中文意思。用今天全部 '+cur.targets.length
+    +' 個字出題，答錯的字等一下會再出現。</p>'
+    +'<div id="magZhQuizBody">'
+    +'<button type="button" class="btn primary mag-zhquiz-start" data-mag-zhquiz-start>開始考中文 →</button>'
+    +"</div></section>";
+}
+function startZhQuiz(){
+  var pool=cur.targets.filter(function(t){return t&&t.en&&t.zh;});
+  zhQuiz={queue:shuffle(pool),total:pool.length,done:0,wrong:0,answered:false,opts:[],a:0};
+  renderZhQuiz();
+}
+function renderZhQuiz(){
+  var body=document.getElementById("magZhQuizBody");
+  if(!body||!zhQuiz)return;
+  if(!zhQuiz.queue.length){
+    body.innerHTML='<p class="zq-done">考完了 ✓ 今天 '+zhQuiz.total+' 個字都答對了'
+      +(zhQuiz.wrong?"（答錯過 "+zhQuiz.wrong+" 次，都再考過了）":"")+"</p>"
+      +'<button type="button" class="btn primary mag-zhquiz-start" data-mag-zhquiz-start>再考一次</button>';
+    return;
+  }
+  var t=zhQuiz.queue[0];
+  var seen={},distract=[];
+  shuffle(cur.targets).forEach(function(x){
+    if(distract.length>=3||!x.zh||x.zh===t.zh||seen[x.zh])return;
+    seen[x.zh]=1;distract.push(x.zh);});
+  zhQuiz.opts=shuffle([t.zh].concat(distract));
+  zhQuiz.a=zhQuiz.opts.indexOf(t.zh);
+  zhQuiz.answered=false;
+  body.innerHTML='<p class="zq-progress">已答對 '+zhQuiz.done+" / "+zhQuiz.total
+    +" · 還剩 "+zhQuiz.queue.length+" 個字</p>"
+    +'<div class="zq-wordrow"><span class="zq-word">'+esc(t.en)+"</span>"
+    +(t.pos?'<span class="zq-pos">'+esc(t.pos)+"</span>":"")
+    +'<button type="button" class="zq-spk" data-mag-say="'+esc(t.en)
+    +'" aria-label="聽發音：'+esc(t.en)+'">🔊</button></div>'
+    +'<p class="zq-ask">這個英文是什麼意思？</p>'
+    +'<div class="zq-opts">'+zhQuiz.opts.map(function(o,i){
+        return '<button type="button" class="zq-opt" data-mag-zhquiz-opt="'+i+'">'
+          +esc(o)+"</button>";}).join("")+"</div>"
+    +'<div id="magZhQuizFb" aria-live="polite"></div>';
+}
+function answerZhQuiz(i){
+  if(!zhQuiz||zhQuiz.answered||!zhQuiz.queue.length)return;
+  zhQuiz.answered=true;
+  var t=zhQuiz.queue[0],ok=i===zhQuiz.a;
+  document.querySelectorAll("[data-mag-zhquiz-opt]").forEach(function(b,j){
+    b.disabled=true;
+    if(j===zhQuiz.a)b.classList.add("correct");
+    else if(j===i)b.classList.add("wrong");});
+  var fb=document.getElementById("magZhQuizFb");
+  if(ok){
+    zhQuiz.queue.shift();zhQuiz.done++;
+    if(fb)fb.innerHTML='<p class="zq-fb ok">答對了 ✓</p>';
+    var keep=zhQuiz;
+    setTimeout(function(){
+      if(zhQuiz===keep&&document.getElementById("magZhQuizBody"))renderZhQuiz();},650);
+  }else{
+    zhQuiz.wrong++;
+    var homo=t.homo?esc(t.split||t.en)+" → "+esc(String(t.homo).replace(/-/g,"－")):"";
+    if(fb)fb.innerHTML='<div class="zq-fb no"><b>'+esc(t.en)+" 是「"+esc(t.zh)+"」</b>"
+      +(homo?'<span class="zq-homo">諧音 '+homo+"</span>":"")
+      +'<span>這個字等一下會再出現一次。</span></div>'
+      +'<button type="button" class="btn primary mag-zhquiz-next" data-mag-zhquiz-next>下一題 →</button>';
+  }
+}
+function nextZhQuiz(){
+  if(!zhQuiz||!zhQuiz.queue.length)return;
+  /* 答錯的字往後排幾題，同輪再出現 */
+  var t=zhQuiz.queue.shift();
+  zhQuiz.queue.splice(Math.min(3,zhQuiz.queue.length),0,t);
+  renderZhQuiz();
+}
 function renderFull(){
   cur.step=3;cur.phase="full";
   var paras=[];
@@ -22978,9 +23056,8 @@ function renderFull(){
       +'</span><span class="aw-spk" aria-hidden="true">🔊</span></button></li>';
   }).join("");
   render(headHtml()
-    +'<div class="mag-toggles" role="group" aria-label="顯示開關">'
-    +'<button type="button" class="mag-toggle" data-mag-toggle-homo aria-pressed="true">諧音：開</button>'
-    +'<button type="button" class="mag-toggle" data-mag-toggle-zh aria-pressed="true">中文翻譯：開</button></div>'
+    +'<div class="mag-toggles" role="group" aria-label="諧音開關">'
+    +'<button type="button" class="mag-toggle" data-mag-toggle-homo aria-pressed="true">諧音：開</button></div>'
     +'<section class="mag-card mag-words" aria-label="本單元全部單字">'
     +'<p class="mag-kicker">先看單字 · DAY '+String(cur.day).padStart(2,"0")
     +" "+esc(themeOf(cur.day))+" · 全部 "+cur.targets.length+" 個字</p>"
@@ -22989,10 +23066,12 @@ function renderFull(){
     +'<ol class="mag-allwords">'+wordRows+"</ol></section>"
     +'<article class="mag-card mag-article"><p class="mag-kicker">再看文章 · DAY '
     +String(cur.day).padStart(2,"0")+" "+esc(themeOf(cur.day))+"</p>"
+    +'<div class="mag-toggles mag-article-toggles" role="group" aria-label="中文翻譯開關">'
+    +'<button type="button" class="mag-toggle" data-mag-toggle-zh aria-pressed="true">中文翻譯：開</button></div>'
     +articleImgHtml()
     +'<h2 class="mag-title">'+esc(cur.title)+"</h2>"
     +'<p class="mag-zhtitle">'+esc(cur.zhTitle)+"</p>"
-    +'<p class="mag-full-how">文章裡有上面全部的字。先看每段下面的中文看懂，再讀英文。藍字點下去，直接看中文和諧音。</p>'
+    +'<p class="mag-full-how">文章裡有上面全部的字。中文翻譯在每段下面，上面開關可以關掉。藍字點下去，直接看中文和諧音。</p>'
     +'<hr class="mag-rule">'
     +'<div class="mag-readbar" aria-label="整篇朗讀">'
     +'<button type="button" class="mag-read-btn primary" data-mag-read="0.82">▶ 整篇朗讀</button>'
@@ -23002,6 +23081,7 @@ function renderFull(){
     +paras.join("")
     +"</article>"
     +belowHtml()
+    +zhQuizHtml()
     +panelHtml()
     +'<div class="mag-nav">'
     +(nx?'<button class="btn primary" data-mag-finish-next>看完了，下一天 · '
@@ -23617,6 +23697,10 @@ document.addEventListener("click",function(e){
     syncHome();return;}
   if(e.target.closest("[data-mag-toggle-homo]")){window.__magToggle&&window.__magToggle("homo");return;}
   if(e.target.closest("[data-mag-toggle-zh]")){window.__magToggle&&window.__magToggle("zh");return;}
+  if(e.target.closest("[data-mag-zhquiz-start]")){startZhQuiz();return;}
+  if(e.target.closest("[data-mag-zhquiz-next]")){nextZhQuiz();return;}
+  var zqOpt=e.target.closest("[data-mag-zhquiz-opt]");
+  if(zqOpt){answerZhQuiz(parseInt(zqOpt.dataset.magZhquizOpt,10));return;}
   if(e.target.closest("[data-mag-panel-close]")){
     var mp=document.getElementById("magPanel");if(mp)mp.hidden=true;return;}
   var gramOpt=e.target.closest("[data-mag-gram-opt]");
