@@ -406,7 +406,7 @@ const MODES=[
 {id:"listenEn",icon:"◆",name:"聽音選英文",desc:"聽發音，選正確拼字",immOnly:true},
 {id:"match",icon:"◆",name:"配對挑戰",desc:"把英文和中文配成一對，計時挑戰"},
 {id:"grammar",icon:"◆",name:"文法練習",desc:"be 動詞、a/an、can 等 8 課骨架句型"},
-{id:"roots",icon:"◆",name:"詞根猜字",desc:"拆前綴、詞根、後綴，猜長單字的意思"},
+{id:"roots",icon:"◆",name:"詞根猜字",desc:"拆字首、詞根、字尾，猜長單字的意思"},
 {id:"mistakes",icon:"◆",name:"錯題複習",desc:"只練錯題本裡的字，答對就移除"},
 {id:"listenPic",icon:"◆",name:"聽音選圖",desc:"聽聲音，選正確的圖片",immOnly:true},
 {id:"picWord",icon:"◆",name:"看圖選字",desc:"看圖片，選正確的單字",immOnly:true}
@@ -433,7 +433,7 @@ function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
 let IMM=false;try{localStorage.removeItem("pxEnglish.immersion");}catch(e){}
 
 /* ================= 自動保存上次讀到哪＋跨頁返回路徑 =================
-   S.resume.last = 最後讀的位置；S.resume.byCtx = 每個單元/主題/詞根家族各自最後讀的單字。
+   S.resume.last = 最後讀的位置；S.resume.byCtx = 每個單元/主題/字根字尾各自最後讀的單字。
    navStack = 跨頁跳轉的返回路徑（記憶體內），左下角返回鈕依序退回。 */
 let resumeReady=false,suppressResume=false,navStack=[],curCtxKey=null,relatedKeysCurrent=[];
 function resumeStore(){if(!S.resume||typeof S.resume!=="object")S.resume={last:null,byCtx:{}};
@@ -1525,35 +1525,35 @@ $("lessons").addEventListener("click",e=>{
 /* ================= 詞根學習法 =================
    words: [英文, 中文, 拆法, 拆法中文, 例句, 例句中文, 補充說明(可省略)] */
 const ROOT_FAMILIES=[
-{id:"pre",part:"pre-",type:"prefix",typeZh:"前綴",meaning:"先、預先",
+{id:"pre",part:"pre-",type:"prefix",typeZh:"字首",meaning:"先、預先",
  tip:"看到 pre-，先想「在……之前」。pre 是拉丁文「在前面」的意思。",
  words:[
  ["preview","預覽","pre + view","先 + 看","Please preview the lesson.","請先預覽這一課。"],
  ["predict","預測","pre + dict","先 + 說","I cannot predict the future.","我無法預測未來。"],
  ["prepare","準備","pre + pare","先 + 準備好","I prepare for the exam.","我準備考試。","pare 不是單獨常用的字，記住整塊是「先準備好」就好。"],
  ["prevent","預防；阻止","pre + vent","先 + 來","Wash hands to prevent illness.","洗手可以預防生病。","搶先一步來阻止，所以是預防。"]]},
-{id:"re",part:"re-",type:"prefix",typeZh:"前綴",meaning:"再、重新、回",
+{id:"re",part:"re-",type:"prefix",typeZh:"字首",meaning:"再、重新、回",
  tip:"看到 re-，想「再一次」或「回去」。replay（重播）也是這個 re-。",
  words:[
  ["return","返回；歸還","re + turn","回 + 轉","I return home at six.","我六點回家。"],
  ["review","複習；檢視","re + view","再 + 看","I review new words every day.","我每天複習新單字。"],
  ["rewrite","重寫","re + write","再 + 寫","Please rewrite this sentence.","請重寫這個句子。"],
  ["recycle","回收再利用","re + cycle","再 + 循環","We recycle plastic bottles.","我們回收塑膠瓶。"]]},
-{id:"un",part:"un-",type:"prefix",typeZh:"前綴",meaning:"不、相反",
+{id:"un",part:"un-",type:"prefix",typeZh:"字首",meaning:"不、相反",
  tip:"un- 加在形容詞或動詞前面，意思就反過來。unlock 是「解開鎖」，不是「不鎖」喔。",
  words:[
  ["unhappy","不開心的","un + happy","不 + 開心","She is unhappy today.","她今天不開心。"],
  ["unlock","解鎖；打開","un + lock","相反 + 鎖","Unlock the door, please.","請把門鎖打開。"],
  ["unknown","未知的","un + known","不 + 被知道的","The answer is unknown.","答案還不知道。"],
  ["unusual","不尋常的","un + usual","不 + 平常的","This is an unusual day.","今天很不尋常。"]]},
-{id:"ex",part:"ex-",type:"prefix",typeZh:"前綴",meaning:"向外",
+{id:"ex",part:"ex-",type:"prefix",typeZh:"字首",meaning:"向外",
  tip:"ex- 是「往外」。出口 exit、輸出 export，方向都是往外。",
  words:[
  ["export","出口；輸出","ex + port","向外 + 搬運","Taiwan exports computers.","台灣出口電腦。"],
  ["exit","出口","ex + it","向外 + 走","The exit is over there.","出口在那邊。"],
  ["expand","擴大；展開","ex + pand","向外 + 展開","The company will expand.","這家公司將會擴大。"],
  ["exclude","排除在外","ex + clude","向外 + 關","The price excludes tax.","價格不含稅。","把東西關在外面，就是排除。"]]},
-{id:"trans",part:"trans-",type:"prefix",typeZh:"前綴",meaning:"穿越、轉移",
+{id:"trans",part:"trans-",type:"prefix",typeZh:"字首",meaning:"穿越、轉移",
  tip:"trans- 是「跨過去、換到另一邊」。轉乘、翻譯、運輸都跟它有關。",
  words:[
  ["transport","運輸","trans + port","穿越 + 搬運","Buses transport many people.","公車運送很多人。"],
@@ -1602,10 +1602,11 @@ const ROOT_FAMILIES=[
  ["structure","結構","struct + ure","建造 + 結果","The structure is strong.","這個結構很堅固。"],
  ["instruction","指示；教學","in + struct + ion","向內 + 建造 + 名詞","Follow the instructions.","照著指示做。","把知識建進腦袋裡，所以 instruction 也有「教學」的意思。"],
  ["destroy","破壞；摧毀","de + struct","拆掉 + 建造","Fire can destroy a house.","火可以摧毀一棟房子。","de- 是「拆、往下」，把建好的拆掉就是破壞。"]]},
-{id:"er",part:"-er / -or",type:"suffix",typeZh:"後綴",meaning:"做…的人（有時是機器）",
+{id:"er",part:"-er / -or",type:"suffix",typeZh:"字尾",meaning:"做…的人（有時是機器）",pos:"名詞（人）",
  tip:"動詞加 -er 或 -or，常常變成「做這件事的人」。teach（教）→ teacher（老師）。",
  words:[
  ["teacher","老師","teach + er","教 + 的人","She is a teacher.","她是一位老師。"],
+ ["worker","工人；工作的人","work + er","工作 + 的人","He is a hard worker.","他是個認真工作的人。"],
  ["manager","經理","manage + er","管理 + 的人","My manager is kind.","我的經理很親切。"],
  ["printer","印表機","print + er","列印 + 的機器","The printer is broken.","印表機壞了。","-er 有時指機器：做列印工作的機器。"],
  ["visitor","訪客","visit + or","拜訪 + 的人","We have a visitor today.","我們今天有一位訪客。"],
@@ -1613,7 +1614,7 @@ const ROOT_FAMILIES=[
  ["driver","司機；駕駛","drive + er","開車 + 的人","The driver is very kind.","司機很親切。","","ˈdraɪvər"],
  ["writer","作家","write + er","寫 + 的人","She is a writer.","她是位作家。","","ˈraɪtər"],
  ["inventor","發明家","invent + or","發明 + 的人","Edison was a great inventor.","愛迪生是偉大的發明家。","","ɪnˈventər"]]},
-{id:"able",part:"-able / -ible",type:"suffix",typeZh:"後綴",meaning:"可以…的",
+{id:"able",part:"-able / -ible",type:"suffix",typeZh:"字尾",meaning:"可以…的",pos:"形容詞",
  tip:"-able 是「可以被……的」。portable（可以搬的）、available（可以用的）都是它。",
  words:[
  ["available","有空的；可取得的","avail + able","能利用 + 可以","Are you available tomorrow?","你明天有空嗎？","多益超常考：人有空、東西買得到，都用 available。"],
@@ -1624,7 +1625,7 @@ const ROOT_FAMILIES=[
  ["possible","可能的","poss + ible","能夠 + 可以","Is it possible to finish today?","今天有可能完成嗎？","","ˈpɒsəbəl"],
  ["visible","看得見的","vis + ible","看 + 可以","The moon is visible tonight.","今晚看得見月亮。","","ˈvɪzəbəl"],
  ["flexible","有彈性的；靈活的","flex + ible","彎曲 + 可以","Our schedule is flexible.","我們的行程很有彈性。","","ˈfleksəbəl"]]},
-{id:"tion",part:"-tion / -sion",type:"suffix",typeZh:"後綴",meaning:"把動詞變成名詞",
+{id:"tion",part:"-tion / -sion",type:"suffix",typeZh:"字尾",meaning:"把動詞變成名詞",pos:"名詞",
  tip:"看到 -tion 結尾，幾乎都是名詞。act（行動）→ action（行動這件事）。",
  words:[
  ["action","行動","act + ion","行動 + 名詞","Action is better than words.","行動勝於言語。"],
@@ -1635,19 +1636,23 @@ const ROOT_FAMILIES=[
  ["preparation","準備","prepare + ation","準備 + 名詞","Preparation is the key to success.","準備是成功的關鍵。","","ˌprepəˈreɪʃən"],
  ["communication","溝通","communicate + ation","溝通 + 名詞","Communication is important in a team.","溝通在團隊中很重要。","","kəˌmjuːnɪˈkeɪʃən"],
  ["organization","組織；機構","organize + ation","組織 + 名詞","This organization helps children.","這個組織幫助兒童。","","ˌɔːrɡənaɪˈzeɪʃən"]]},
-{id:"ful",part:"-ful / -less",type:"suffix",typeZh:"後綴",meaning:"充滿…／沒有…",
- tip:"-ful 是「充滿」，-less 是「沒有」。careful（充滿小心）、homeless（沒有家）。",
+{id:"ful",part:"-ful",type:"suffix",typeZh:"字尾",meaning:"充滿…的（形容詞）",pos:"形容詞",
+ tip:"-ful 是「充滿」。care（小心）+ ful（充滿）= careful（充滿小心，就是小心的）。",
  words:[
  ["careful","小心的","care + ful","小心 + 充滿","Be careful!","小心！"],
  ["useful","有用的","use + ful","使用 + 充滿","English is useful.","英文很有用。"],
  ["helpful","有幫助的","help + ful","幫忙 + 充滿","He is very helpful.","他非常樂於助人。"],
- ["homeless","無家可歸的","home + less","家 + 沒有","We help homeless people.","我們幫助無家可歸的人。","","ˈhəʊmləs"],
  ["hopeful","有希望的","hope + ful","希望 + 充滿","I am hopeful about the future.","我對未來充滿希望。","","ˈhəʊpfəl"],
- ["powerful","強大的","power + ful","力量 + 充滿","This is a powerful tool.","這是個強大的工具。","","ˈpaʊərfəl"],
+ ["powerful","強大的","power + ful","力量 + 充滿","This is a powerful tool.","這是個強大的工具。","","ˈpaʊərfəl"]]},
+{id:"less",part:"-less",type:"suffix",typeZh:"字尾",meaning:"沒有…的（形容詞）",pos:"形容詞",
+ tip:"-less 是「沒有」，和 -ful 相反。care（小心）+ less（沒有）= careless（沒有小心，就是粗心的）。",
+ words:[
  ["careless","粗心的","care + less","小心 + 沒有","Do not be careless with money.","不要對錢粗心。","","ˈkeələs"],
- ["useless","無用的","use + less","使用 + 沒有","This old phone is useless.","這支舊手機沒用了。","","ˈjuːsləs"],
- ["endless","無止盡的","end + less","結束 + 沒有","Learning is an endless journey.","學習是無止盡的旅程。","","ˈendləs"]]},
-{id:"ness",part:"-ness",type:"suffix",typeZh:"後綴",meaning:"把形容詞變成名詞（狀態）",
+ ["useless","沒用的","use + less","使用 + 沒有","This old phone is useless.","這支舊手機沒用了。","","ˈjuːsləs"],
+ ["homeless","無家可歸的","home + less","家 + 沒有","We help homeless people.","我們幫助無家可歸的人。","","ˈhəʊmləs"],
+ ["endless","無止盡的","end + less","結束 + 沒有","Learning is an endless journey.","學習是無止盡的旅程。","","ˈendləs"],
+ ["hopeless","沒希望的","hope + less","希望 + 沒有","The situation is not hopeless.","情況不是沒希望的。"]]},
+{id:"ness",part:"-ness",type:"suffix",typeZh:"字尾",meaning:"把形容詞變成名詞（狀態）",pos:"名詞",
  tip:"形容詞加 -ness 就變成名詞：happy（快樂的）→ happiness（快樂）。拼法注意 y 變 i。",
  words:[
  ["happiness","快樂；幸福","happy + ness","快樂的 + 狀態","Happiness is not about money.","快樂不是關於錢。","","ˈhæpinəs"],
@@ -1656,7 +1661,7 @@ const ROOT_FAMILIES=[
  ["weakness","弱點；虛弱","weak + ness","弱的 + 狀態","Everyone has a weakness.","每個人都有弱點。","","ˈwiːknəs"],
  ["sadness","悲傷","sad + ness","悲傷的 + 狀態","I felt sadness in the song.","我在歌裡感受到悲傷。","","ˈsædnəs"],
  ["fitness","健康；體適能","fit + ness","健康的 + 狀態","Fitness takes time and practice.","體適能需要時間和練習。","","ˈfɪtnəs"]]},
-{id:"ly",part:"-ly",type:"suffix",typeZh:"後綴",meaning:"把形容詞變成副詞（…地）",
+{id:"ly",part:"-ly",type:"suffix",typeZh:"字尾",meaning:"把形容詞變成副詞（…地）",pos:"副詞",
  tip:"形容詞加 -ly 變副詞，放在動詞旁邊說明怎麼做：quick（快的）→ quickly（快速地）。",
  words:[
  ["quickly","快速地","quick + ly","快的 + 地","Please finish it quickly.","請快速完成它。","","ˈkwɪkli"],
@@ -1665,16 +1670,17 @@ const ROOT_FAMILIES=[
  ["finally","終於；最後","final + ly","最後的 + 地","Finally, we finished the work.","終於，我們完成了工作。","","ˈfaɪnəli"],
  ["usually","通常","usual + ly","平常的 + 地","I usually get up at seven.","我通常七點起床。","","ˈjuːʒuəli"],
  ["really","真的；非常","real + ly","真的 + 地","I really like this song.","我真的喜歡這首歌。","","ˈrɪəli"]]},
-{id:"ment",part:"-ment",type:"suffix",typeZh:"後綴",meaning:"把動詞變成名詞",
- tip:"動詞加 -ment 變名詞：develop（發展）→ development（發展這件事）。多益和論文都很常出現。",
+{id:"ment",part:"-ment",type:"suffix",typeZh:"字尾",meaning:"把動詞變成名詞",pos:"名詞",
+ tip:"動詞加 -ment 變名詞：pay（付錢）→ payment（付款這件事）。看到 -ment，先猜它是名詞。",
  words:[
+ ["payment","付款；款項","pay + ment","付錢 + 名詞","Payment is due tomorrow.","明天要付款了。"],
  ["development","發展；開發","develop + ment","發展 + 名詞","The development of technology is fast.","科技的發展很快。","","dɪˈveləpmənt"],
  ["government","政府","govern + ment","治理 + 名詞","The government built a new school.","政府蓋了一所新學校。","","ˈɡʌvərnmənt"],
  ["movement","移動；運動","move + ment","移動 + 名詞","I saw a movement in the dark.","我看到黑暗中有動靜。","","ˈmuːvmənt"],
  ["agreement","同意；協議","agree + ment","同意 + 名詞","We reached an agreement.","我們達成協議了。","","əˈɡriːmənt"],
  ["improvement","進步；改善","improve + ment","改善 + 名詞","I can see your improvement.","我看得到你的進步。","","ɪmˈpruːvmənt"],
  ["environment","環境","environ + ment","圍繞 + 名詞","We should protect the environment.","我們應該保護環境。","environ 是「圍繞」，圍在我們身邊的就是環境。","ɪnˈvaɪrənmənt"]]},
-{id:"ity",part:"-ity",type:"suffix",typeZh:"後綴",meaning:"把形容詞變成名詞（性質）",
+{id:"ity",part:"-ity",type:"suffix",typeZh:"字尾",meaning:"把形容詞變成名詞（性質）",pos:"名詞",
  tip:"-ity 把形容詞變名詞，重音會往後跑：active（積極的）→ activity（活動）。",
  words:[
  ["activity","活動","active + ity","積極的 + 性質","This activity is fun.","這個活動很好玩。","","ækˈtɪvəti"],
@@ -1683,7 +1689,7 @@ const ROOT_FAMILIES=[
  ["popularity","受歡迎程度；人氣","popular + ity","受歡迎的 + 性質","The song gained popularity quickly.","這首歌很快就紅了。","","ˌpɒpjuˈlærəti"],
  ["security","安全；保全","secure + ity","安全的 + 性質","Security is important at school.","學校的安全很重要。","","sɪˈkjʊərəti"],
  ["community","社區；社群","commun + ity","共同 + 性質","Our community is friendly.","我們的社區很友善。","commun 是「共同」，共同生活的人就是社區。","kəˈmjuːnəti"]]},
-{id:"ous",part:"-ous",type:"suffix",typeZh:"後綴",meaning:"充滿…的（形容詞）",
+{id:"ous",part:"-ous",type:"suffix",typeZh:"字尾",meaning:"充滿…的（形容詞）",pos:"形容詞",
  tip:"名詞加 -ous 變形容詞：danger（危險）→ dangerous（危險的）。",
  words:[
  ["dangerous","危險的","danger + ous","危險 + 充滿的","It is dangerous to swim here.","在這裡游泳很危險。","","ˈdeɪndʒərəs"],
@@ -1692,7 +1698,7 @@ const ROOT_FAMILIES=[
  ["serious","認真的；嚴重的","seri + ous","嚴肅 + 充滿的","This is a serious problem.","這是個嚴重的問題。","","ˈsɪəriəs"],
  ["delicious","美味的","delici + ous","美味 + 充滿的","The food is delicious.","食物很美味。","","dɪˈlɪʃəs"],
  ["various","各種各樣的","vari + ous","變化 + 充滿的","We tried various methods.","我們試了各種方法。","","ˈveəriəs"]]},
-{id:"ive",part:"-ive",type:"suffix",typeZh:"後綴",meaning:"有…傾向的（形容詞）",
+{id:"ive",part:"-ive",type:"suffix",typeZh:"字尾",meaning:"有…傾向的（形容詞）",pos:"形容詞",
  tip:"-ive 常把動詞變形容詞：create（創造）→ creative（有創意的）。",
  words:[
  ["active","積極的；活躍的","act + ive","行動 + 傾向的","He is active in class.","他在課堂上很活躍。","","ˈæktɪv"],
@@ -1701,7 +1707,7 @@ const ROOT_FAMILIES=[
  ["effective","有效的","effect + ive","效果 + 傾向的","This method is effective.","這個方法很有效。","","ɪˈfektɪv"],
  ["attractive","有吸引力的","attract + ive","吸引 + 傾向的","The design is attractive.","這個設計很有吸引力。","","əˈtræktɪv"],
  ["supportive","支持的；給予幫助的","support + ive","支持 + 傾向的","My family is supportive.","我的家人很支持我。","","səˈpɔːrtɪv"]]},
-{id:"ize",part:"-ize",type:"suffix",typeZh:"後綴",meaning:"變成…；使…化（動詞）",
+{id:"ize",part:"-ize",type:"suffix",typeZh:"字尾",meaning:"變成…；使…化（動詞）",pos:"動詞",
  tip:"-ize 把名詞或形容詞變動詞：organ（器官／組織）→ organize（組織起來）。",
  words:[
  ["organize","組織；整理","organ + ize","組織 + 化","Please organize your desk.","請整理你的書桌。","","ˈɔːrɡənaɪz"],
@@ -1710,7 +1716,7 @@ const ROOT_FAMILIES=[
  ["memorize","背誦；記住","memor + ize","記憶 + 化","I memorize ten words a day.","我一天背十個單字。","","ˈmeməraɪz"],
  ["summarize","總結；摘要","summar + ize","摘要 + 化","Please summarize the article.","請總結這篇文章。","","ˈsʌməraɪz"],
  ["apologize","道歉","apolog + ize","道歉 + 化","I apologize for being late.","我為遲到道歉。","","əˈpɒlədʒaɪz"]]},
-{id:"dis",part:"dis-",type:"prefix",typeZh:"前綴",meaning:"不、相反、分開",
+{id:"dis",part:"dis-",type:"prefix",typeZh:"字首",meaning:"不、相反、分開",
  tip:"dis- 常把意思反過來：agree（同意）→ disagree（不同意）。",
  words:[
  ["disagree","不同意","dis + agree","不 + 同意","I disagree with you.","我不同意你。","","ˌdɪsəˈɡriː"],
@@ -1719,14 +1725,14 @@ const ROOT_FAMILIES=[
  ["dislike","不喜歡","dis + like","不 + 喜歡","I dislike spicy food.","我不喜歡辣的食物。","","dɪsˈlaɪk"],
  ["discount","折扣","dis + count","分開 + 計算","There is a discount today.","今天有折扣。","把價格分開算少一點，就是折扣。","ˈdɪskaʊnt"],
  ["dishonest","不誠實的","dis + honest","不 + 誠實的","Do not be dishonest.","不要不誠實。","","dɪsˈɒnɪst"]]},
-{id:"mis",part:"mis-",type:"prefix",typeZh:"前綴",meaning:"錯誤地",
+{id:"mis",part:"mis-",type:"prefix",typeZh:"字首",meaning:"錯誤地",
  tip:"mis- 是「弄錯」：understand（理解）→ misunderstand（誤解）。",
  words:[
  ["misunderstand","誤解","mis + understand","錯誤地 + 理解","I misunderstood the question.","我誤解了問題。","","ˌmɪsʌndərˈstænd"],
  ["mistake","錯誤","mis + take","錯誤地 + 拿","Everyone makes mistakes.","每個人都會犯錯。","拿錯了，就是錯誤。","mɪˈsteɪk"],
  ["mislead","誤導","mis + lead","錯誤地 + 引導","The sign may mislead you.","這個標誌可能會誤導你。","","ˌmɪsˈliːd"],
  ["misplace","放錯地方；弄丟","mis + place","錯誤地 + 放置","I misplaced my key again.","我又把鑰匙放錯地方了。","","ˌmɪsˈpleɪs"]]},
-{id:"over",part:"over-",type:"prefix",typeZh:"前綴",meaning:"過度、越過",
+{id:"over",part:"over-",type:"prefix",typeZh:"字首",meaning:"過度、越過",
  tip:"over- 是「超過、太過」：sleep（睡）→ oversleep（睡過頭）。",
  words:[
  ["overcome","克服","over + come","越過 + 來","We can overcome difficulties.","我們可以克服困難。","","ˌəʊvərˈkʌm"],
@@ -1752,6 +1758,307 @@ const ROOT_FAMILIES=[
  ["television","電視","tele + vis + ion","遠 + 看 + 名詞","We watch television together.","我們一起看電視。","","ˈtelɪvɪʒən"],
  ["revise","修訂；複習","re + vis + e","再 + 看","Please revise your essay.","請修訂你的文章。","再看一次，就是修訂。","rɪˈvaɪz"],
  ["supervise","監督；管理","super + vis + e","在上面 + 看","She supervises the team.","她監督這個團隊。","站在上面看著大家，就是監督。","ˈsuːpərvaɪz"]]},
+{id:"ist",part:"-ist",type:"suffix",typeZh:"字尾",meaning:"做…的人（名詞）",pos:"名詞（人）",
+ tip:"-ist 和 -er 一樣是「人」。art（藝術）+ ist = artist（藝術家）。",
+ words:[
+ ["artist","藝術家","art + ist","藝術 + 的人","She is a famous artist.","她是位有名的藝術家。"],
+ ["scientist","科學家","science + ist","科學 + 的人","The scientist studies birds.","這位科學家研究鳥類。"],
+ ["tourist","觀光客","tour + ist","旅行 + 的人","Many tourists visit Taipei.","很多觀光客來台北玩。"],
+ ["pianist","鋼琴家","piano + ist","鋼琴 + 的人","He is a great pianist.","他是位很棒的鋼琴家。"]]},
+{id:"ing",part:"-ing",type:"suffix",typeZh:"字尾",meaning:"正在做…；也可以當名詞",pos:"動詞進行／名詞",
+ tip:"動詞加 -ing，常常是「正在做」：read（讀）→ reading（正在讀）。放在句首也可以當名詞：Reading is fun（閱讀很有趣）。",
+ words:[
+ ["reading","閱讀；正在讀","read + ing","讀 + 正在","Reading is my hobby.","閱讀是我的興趣。"],
+ ["swimming","游泳","swim + ing","游 + 正在","Swimming is good exercise.","游泳是很好的運動。"],
+ ["learning","學習","learn + ing","學 + 正在","Learning English takes time.","學英文需要時間。"],
+ ["cooking","烹飪；煮菜","cook + ing","煮 + 正在","I love cooking for my family.","我喜歡煮菜給家人吃。"]]},
+{id:"ed",part:"-ed",type:"suffix",typeZh:"字尾",meaning:"過去式：已經做過了",pos:"動詞（過去）",
+ tip:"動詞加 -ed，多半是「已經發生了」：work（工作）→ worked（工作過了）。唸法有三種：worked 唸「特」、played 唸「德」、wanted 唸「提德」，聽久就習慣。",
+ words:[
+ ["worked","工作過了","work + ed","工作 + 過去","I worked late yesterday.","我昨天工作到很晚。"],
+ ["played","玩過了","play + ed","玩 + 過去","We played games last night.","我們昨晚玩了遊戲。"],
+ ["watched","看過了","watch + ed","看 + 過去","She watched a movie.","她看了一部電影。"],
+ ["wanted","想要（過去）","want + ed","想要 + 過去","I wanted to go home.","我那時想回家。"]]},
+{id:"er-comp",part:"-er（比較）",type:"suffix",typeZh:"字尾",meaning:"更…：兩個比一比",pos:"形容詞（比較）",
+ tip:"這個 -er 不是「人」，是「更」。big（大）→ bigger（更大）。看到 than（比）就想到它：bigger than me（比我大）。",
+ words:[
+ ["bigger","更大的","big + er","大 + 更","Your bag is bigger than mine.","你的包包比我的大。"],
+ ["faster","更快的","fast + er","快 + 更","This train is faster.","這班火車更快。"],
+ ["happier","更開心的","happy + er","開心 + 更","You look happier today.","你今天看起來更開心。"],
+ ["smaller","更小的","small + er","小 + 更","I need a smaller size.","我需要小一號的尺寸。"]]},
+{id:"est",part:"-est",type:"suffix",typeZh:"字尾",meaning:"最…：全部裡面第一名",pos:"形容詞（最）",
+ tip:"-est 是「最」。big（大）→ biggest（最大）。前面常常有 the：the biggest（最大的那個）。",
+ words:[
+ ["biggest","最大的","big + est","大 + 最","This is the biggest room.","這是最大的房間。"],
+ ["fastest","最快的","fast + est","快 + 最","He is the fastest runner.","他是跑最快的人。"],
+ ["happiest","最開心的","happy + est","開心 + 最","Today is my happiest day.","今天是我最開心的一天。"],
+ ["smallest","最小的","small + est","小 + 最","The smallest box is mine.","最小的盒子是我的。"]]},
+{id:"y",part:"-y",type:"suffix",typeZh:"字尾",meaning:"…的（形容詞）：有那種感覺",pos:"形容詞",
+ tip:"名詞加 -y 變形容詞：sun（太陽）→ sunny（有太陽的、晴朗的）。rain（雨）→ rainy（下雨的）。",
+ words:[
+ ["sunny","晴朗的","sun + y","太陽 + 的","It is sunny today.","今天天氣晴朗。"],
+ ["rainy","下雨的","rain + y","雨 + 的","I do not like rainy days.","我不喜歡下雨天。"],
+ ["healthy","健康的","health + y","健康 + 的","Eat healthy food.","吃健康的食物。"],
+ ["lucky","幸運的","luck + y","運氣 + 的","You are so lucky!","你好幸運！"]]},
+{id:"al",part:"-al",type:"suffix",typeZh:"字尾",meaning:"…的（形容詞）：和…有關的",pos:"形容詞",
+ tip:"-al 是「和…有關的」。nation（國家）→ national（國家的、全國的）。",
+ words:[
+ ["national","全國的；國家的","nation + al","國家 + 的","This is a national park.","這是國家公園。"],
+ ["natural","自然的","nature + al","大自然 + 的","Natural food is better.","天然食物比較好。"],
+ ["personal","個人的","person + al","人 + 的","This is my personal bag.","這是我的個人包包。"],
+ ["final","最後的","fin + al","結束 + 的","This is the final question.","這是最後一題。"]]},
+{id:"ic",part:"-ic",type:"suffix",typeZh:"字尾",meaning:"…的（形容詞）",pos:"形容詞",
+ tip:"-ic 也是形容詞尾巴，重音常常落在它前面：basic 唸「貝-息克」。",
+ words:[
+ ["basic","基本的","base + ic","基礎 + 的","Start with basic words.","先從基本單字開始。"],
+ ["classic","經典的","class + ic","等級 + 的","This is a classic song.","這是首經典的歌。"],
+ ["economic","經濟的","economy + ic","經濟 + 的","Economic growth is slow.","經濟成長很慢。"],
+ ["automatic","自動的","auto + mat + ic","自己 + 動 + 的","The door is automatic.","這扇門是自動的。"]]},
+{id:"ify",part:"-ify",type:"suffix",typeZh:"字尾",meaning:"使…化：變成那樣（動詞）",pos:"動詞",
+ tip:"-ify 是「讓它變成…」：simple（簡單的）→ simplify（讓它變簡單）。",
+ words:[
+ ["simplify","簡化；變簡單","simple + ify","簡單 + 化","Simplify your life.","讓生活變簡單。"],
+ ["clarify","說清楚","clear + ify","清楚 + 化","Please clarify your answer.","請把你的答案說清楚。"],
+ ["identify","認出；辨認","ident + ify","身分 + 化","Can you identify this bird?","你能認出這隻鳥嗎？"],
+ ["classify","分類","class + ify","類別 + 化","Classify the words by topic.","把單字照主題分類。"]]},
+{id:"under",part:"under-",type:"prefix",typeZh:"字首",meaning:"在下面；不夠",
+ tip:"under- 是「在下面」。understand（理解）是站在下面把事情撐住看懂，記整塊就好；underground 是地底下。",
+ words:[
+ ["understand","理解；懂","under + stand","在下面 + 站","I understand now.","我現在懂了。"],
+ ["underground","地下的","under + ground","在下面 + 地面","The station is underground.","車站在地底下。"],
+ ["underwater","水下的","under + water","在下面 + 水","Fish live underwater.","魚住在水裡。"],
+ ["underline","劃底線","under + line","在下面 + 線","Underline the key words.","把關鍵字劃底線。"]]},
+{id:"in-im",part:"in- / im-",type:"prefix",typeZh:"字首",meaning:"不（和 un- 一樣）",
+ tip:"in- 和 im- 也是「不」：correct（正確）→ incorrect（不正確）。b、p、m 開頭的字前面用 im-：possible → impossible。",
+ words:[
+ ["incorrect","不正確的","in + correct","不 + 正確的","Your answer is incorrect.","你的答案不正確。"],
+ ["impossible","不可能的","im + possible","不 + 可能的","Nothing is impossible.","沒有什麼不可能。"],
+ ["invisible","看不見的","in + visible","不 + 看得見的","Air is invisible.","空氣是看不見的。"],
+ ["incomplete","不完整的","in + complete","不 + 完整的","The form is incomplete.","表格還沒填完整。"]]},
+{id:"auto",part:"auto-",type:"prefix",typeZh:"字首",meaning:"自己",
+ tip:"auto- 是「自己」：automatic（自己動的＝自動的）。",
+ words:[
+ ["automatic","自動的","auto + matic","自己 + 動的","The lights are automatic.","燈是自動的。"],
+ ["automobile","汽車","auto + mobile","自己 + 移動","An automobile needs gas.","汽車需要汽油。"],
+ ["autograph","簽名","auto + graph","自己 + 寫","Can I have your autograph?","可以幫我簽名嗎？"],
+ ["autopilot","自動駕駛","auto + pilot","自己 + 駕駛","The plane is on autopilot.","飛機在自動駕駛。"]]},
+{id:"tele",part:"tele-",type:"prefix",typeZh:"字首",meaning:"遠",
+ tip:"tele- 是「遠」：telephone（遠遠地講話＝電話）、television（遠遠地看＝電視）。",
+ words:[
+ ["telephone","電話","tele + phone","遠 + 聲音","The telephone is ringing.","電話響了。"],
+ ["television","電視","tele + vision","遠 + 看","We watch television together.","我們一起看電視。"],
+ ["telescope","望遠鏡","tele + scope","遠 + 看","Use a telescope to see stars.","用望遠鏡看星星。"],
+ ["telework","遠距工作","tele + work","遠 + 工作","I telework on Fridays.","我星期五遠距工作。"]]},
+{id:"photo",part:"photo-",type:"root",typeZh:"詞根",meaning:"光",
+ tip:"photo- 是「光」：photograph 是用光畫出來的圖，就是照片。",
+ words:[
+ ["photograph","照片","photo + graph","光 + 畫","This photograph is beautiful.","這張照片很美。"],
+ ["photography","攝影","photo + graphy","光 + 畫法","Photography is her hobby.","攝影是她的興趣。"],
+ ["photocopy","影印","photo + copy","光 + 複製","Please photocopy this page.","請影印這一頁。"],
+ ["photosynthesis","光合作用","photo + synthesis","光 + 合成","Plants use photosynthesis.","植物會行光合作用。"]]},
+{id:"bio",part:"bio-",type:"root",typeZh:"詞根",meaning:"生命",
+ tip:"bio- 是「生命」：biology 是研究生命的學問，就是生物學。",
+ words:[
+ ["biology","生物學","bio + logy","生命 + 學問","Biology is interesting.","生物學很有趣。"],
+ ["biography","傳記","bio + graphy","生命 + 寫","I read her biography.","我讀了她的傳記。"],
+ ["biodegradable","可分解的","bio + degradable","生命 + 可分解","Use biodegradable bags.","用可分解的袋子。"],
+ ["antibiotic","抗生素","anti + bio + tic","抗 + 生命 + 的","The doctor gave me antibiotics.","醫生開了抗生素給我。"]]},
+{id:"geo",part:"geo-",type:"root",typeZh:"詞根",meaning:"地；地球",
+ tip:"geo- 是「地」：geography 是寫地球的學問，就是地理。",
+ words:[
+ ["geography","地理","geo + graphy","地 + 寫","Geography class is fun.","地理課很好玩。"],
+ ["geology","地質學","geo + logy","地 + 學問","Geology studies rocks.","地質學研究岩石。"],
+ ["geometry","幾何學","geo + metry","地 + 測量","Geometry is about shapes.","幾何學是關於形狀的。"],
+ ["geothermal","地熱的","geo + thermal","地 + 熱的","Geothermal energy is clean.","地熱能很乾淨。"]]},
+{id:"duc",part:"duc / duct",type:"root",typeZh:"詞根",meaning:"引導；帶",
+ tip:"duc 是「帶、引導」：introduce 是把人帶進來認識，就是介紹。",
+ words:[
+ ["introduce","介紹","intro + duce","進來 + 帶","Let me introduce myself.","讓我自我介紹。"],
+ ["produce","生產；製造","pro + duce","向前 + 帶","Taiwan produces chips.","台灣生產晶片。"],
+ ["reduce","減少","re + duce","回 + 帶","Reduce plastic waste.","減少塑膠垃圾。"],
+ ["education","教育","e + duc + ation","出來 + 引導 + 名詞","Education changes lives.","教育改變人生。"]]},
+{id:"aud",part:"aud",type:"root",typeZh:"詞根",meaning:"聽",
+ tip:"aud 是「聽」：audio 是聲音，audience 是聽的人，就是觀眾。",
+ words:[
+ ["audio","聲音；音訊","aud + io","聽 + 有關的","Turn up the audio.","把聲音開大一點。"],
+ ["audience","觀眾；聽眾","aud + ience","聽 + 的人","The audience clapped.","觀眾拍手了。"],
+ ["audible","聽得見的","aud + ible","聽 + 可以","His voice was barely audible.","他的聲音幾乎聽不見。"],
+ ["audition","試鏡；試唱","aud + ition","聽 + 名詞","She passed the audition.","她通過試鏡了。"]]},
+{id:"mort",part:"mort",type:"root",typeZh:"詞根",meaning:"死",
+ tip:"mort 是「死」：immortal 是不會死的，就是不朽的。",
+ words:[
+ ["mortal","會死的；凡人","mort + al","死 + 的","We are all mortal.","我們都會死。"],
+ ["immortal","不朽的；永生的","im + mort + al","不 + 死 + 的","Love can be immortal.","愛可以不朽。"],
+ ["mortality","死亡率","mort + ality","死 + 性質","Mortality is falling.","死亡率在下降。"],
+ ["mortgage","房貸","mort + gage","死 + 抵押","They pay a mortgage monthly.","他們每月繳房貸。"]]},
+{id:"micro",part:"micro-",type:"prefix",typeZh:"字首",meaning:"小",
+ tip:"micro- 是「小」：microphone 是把小聲音放大的東西，就是麥克風。",
+ words:[
+ ["microphone","麥克風","micro + phone","小 + 聲音","Speak into the microphone.","對著麥克風說話。"],
+ ["microscope","顯微鏡","micro + scope","小 + 看","Look through the microscope.","用顯微鏡看。"],
+ ["microwave","微波爐","micro + wave","小 + 波","Heat it in the microwave.","用微波爐加熱。"],
+ ["microchip","微晶片","micro + chip","小 + 晶片","This microchip is powerful.","這顆微晶片很強。"]]},
+{id:"multi",part:"multi-",type:"prefix",typeZh:"字首",meaning:"多",
+ tip:"multi- 是「多」：multimedia 是很多種媒體，就是多媒體。",
+ words:[
+ ["multimedia","多媒體","multi + media","多 + 媒體","The lesson uses multimedia.","這堂課用多媒體。"],
+ ["multitask","同時做很多事","multi + task","多 + 任務","I cannot multitask well.","我不太會同時做很多事。"],
+ ["multicultural","多元文化的","multi + cultural","多 + 文化的","Taiwan is multicultural.","台灣是多元文化的。"],
+ ["multiply","乘；增加","multi + ply","多 + 摺","Multiply three by four.","三乘以四。"]]},
+{id:"uni",part:"uni-",type:"prefix",typeZh:"字首",meaning:"一",
+ tip:"uni- 是「一」：uniform 是大家穿成同一個樣子，就是制服。",
+ words:[
+ ["uniform","制服","uni + form","一 + 形狀","Students wear uniforms.","學生穿制服。"],
+ ["universe","宇宙","uni + verse","一 + 轉","The universe is huge.","宇宙很大。"],
+ ["unique","獨一無二的","uni + que","一 + 的","Everyone is unique.","每個人都獨一無二。"],
+ ["unite","團結；聯合","uni + te","一 + 變成","Music can unite people.","音樂能讓人團結。"]]},
+{id:"bi",part:"bi-",type:"prefix",typeZh:"字首",meaning:"二",
+ tip:"bi- 是「二」：bicycle 是兩個輪子的車，就是腳踏車。",
+ words:[
+ ["bicycle","腳踏車","bi + cycle","二 + 輪子","I ride a bicycle to school.","我騎腳踏車上學。"],
+ ["bilingual","雙語的","bi + lingual","二 + 語言的","She is bilingual.","她會兩種語言。"],
+ ["biweekly","每兩週一次","bi + weekly","二 + 每週","We meet biweekly.","我們每兩週見一次。"],
+ ["binoculars","雙筒望遠鏡","bi + oculars","二 + 眼睛的","Use binoculars to watch birds.","用雙筒望遠鏡看鳥。"]]},
+{id:"tri",part:"tri-",type:"prefix",typeZh:"字首",meaning:"三",
+ tip:"tri- 是「三」：triangle 是三個角，就是三角形。",
+ words:[
+ ["triangle","三角形","tri + angle","三 + 角","Draw a triangle.","畫一個三角形。"],
+ ["tricycle","三輪車","tri + cycle","三 + 輪子","The baby rides a tricycle.","寶寶騎三輪車。"],
+ ["tripod","三腳架","tri + pod","三 + 腳","Put the camera on a tripod.","把相機放在三腳架上。"],
+ ["trilingual","三語的","tri + lingual","三 + 語言的","He is trilingual.","他會三種語言。"]]},
+{id:"sound-ph",part:"ph",type:"sound",typeZh:"發音",meaning:"唸 f 的音",
+ tip:"ph 不要分開唸，合起來就是 f：phone 唸「方」、photo 唸「佛投」。",
+ words:[
+ ["phone","電話；手機","ph + one","f音 + 歐嗯","My phone is ringing.","我的手機響了。"],
+ ["photo","照片","ph + oto","f音 + 歐投","Take a photo of me.","幫我拍張照。"],
+ ["elephant","大象","ele + ph + ant","欸勒 + f音 + 恩特","The elephant is huge.","大象好大。"],
+ ["dolphin","海豚","dol + ph + in","刀 + f音 + 因","Dolphins are smart.","海豚很聰明。"]]},
+{id:"sound-tion",part:"-tion",type:"sound",typeZh:"發音",meaning:"唸「神」（弱弱的）",
+ tip:"字尾 -tion 唸「神」，而且唸得很輕：education 唸「欸就-給-神」、station 唸「斯得-神」。",
+ words:[
+ ["education","教育","educa + tion","欸就給 + 神","Education is important.","教育很重要。"],
+ ["station","車站","sta + tion","斯得 + 神","Meet me at the station.","在車站跟我碰面。"],
+ ["action","行動","ac + tion","欸克 + 神","Take action now.","現在就行動。"],
+ ["information","資訊","informa + tion","因佛妹 + 神","I need more information.","我需要更多資訊。"]]},
+{id:"sound-ough",part:"ough",type:"sound",typeZh:"發音",meaning:"最不乖：好幾種唸法",
+ tip:"ough 沒有固定唸法，要整字記：though 唸「豆」、through 唸「輸魯」、enough 唸「以那夫」、cough 唸「卡夫」。看到它，先想想是哪一個字。",
+ words:[
+ ["though","雖然；不過","though","豆","Though it rained, we went out.","雖然下雨，我們還是出門了。"],
+ ["through","穿過","through","輸魯","Walk through the park.","穿過公園走。"],
+ ["enough","足夠的","enough","以那夫","I have enough money.","我的錢夠了。"],
+ ["cough","咳嗽","cough","卡夫","Cover your mouth when you cough.","咳嗽時遮住嘴巴。"]]},
+{id:"sound-ch",part:"ch",type:"sound",typeZh:"發音",meaning:"多半唸「吃」，有時 k、有時「許」",
+ tip:"ch 多半唸「吃」：chair（切爾）。school 裡唸 k（斯哭），machine 裡唸「許」（麼許嗯）。",
+ words:[
+ ["chair","椅子","ch + air","吃 + 欸爾","Sit on the chair.","坐在椅子上。"],
+ ["school","學校","s + ch + ool","斯 + k + 哭","I go to school by bus.","我搭公車上學。"],
+ ["machine","機器","ma + ch + ine","麼 + 許 + 嗯","This machine is new.","這台機器是新的。"],
+ ["chicken","雞；雞肉","ch + icken","吃 + 以肯","I like fried chicken.","我喜歡炸雞。"]]},
+{id:"sound-sh",part:"sh",type:"sound",typeZh:"發音",meaning:"唸「噓」",
+ tip:"sh 就是叫人安靜的「噓」：ship 唸「許普」、fish 唸「飛許」。",
+ words:[
+ ["ship","船","sh + ip","噓 + 以普","The ship is big.","這艘船很大。"],
+ ["fish","魚","fi + sh","飛 + 噓","Fish swim in water.","魚在水裡游。"],
+ ["shoe","鞋子","sh + oe","噓 + 烏","Your shoe is untied.","你的鞋帶鬆了。"],
+ ["English","英文","Engli + sh","英格麗 + 噓","I learn English every day.","我每天學英文。"]]},
+{id:"sound-th",part:"th",type:"sound",typeZh:"發音",meaning:"咬舌頭唸",
+ tip:"th 要把舌頭輕輕放在牙齒中間：think（想）是氣音，this（這個）是震動的音。多聽幾次就分得出來。",
+ words:[
+ ["think","想；認為","th + ink","咬舌 + 因克","I think you are right.","我覺得你說得對。"],
+ ["this","這個","th + is","咬舌 + 以斯","This is my book.","這是我的書。"],
+ ["three","三","th + ree","咬舌 + 瑞","I have three cats.","我有三隻貓。"],
+ ["mother","媽媽","mo + th + er","麼 + 咬舌 + 兒","My mother cooks well.","我媽媽煮菜很好吃。"]]},
+{id:"sound-ck",part:"ck",type:"sound",typeZh:"發音",meaning:"唸 k",
+ tip:"ck 合起來就是 k：back 唸「掰克」、black 唸「布雷克」。",
+ words:[
+ ["back","背；回來","ba + ck","掰 + 克","Come back soon.","快回來。"],
+ ["black","黑色的","bla + ck","布雷 + 克","I wear a black shirt.","我穿黑色襯衫。"],
+ ["chicken","雞；雞肉","chi + ck + en","吃 + 克 + 恩","Chicken soup is warm.","雞湯很暖。"],
+ ["clock","時鐘","clo + ck","克拉 + 克","Look at the clock.","看一下時鐘。"]]},
+{id:"sound-qu",part:"qu",type:"sound",typeZh:"發音",meaning:"唸「誇」（kw）",
+ tip:"qu 幾乎都唸「誇」：quick 唸「誇以克」、question 唸「誇斯神」。",
+ words:[
+ ["quick","快的","qu + ick","誇 + 以克","Be quick!","快一點！"],
+ ["question","問題","qu + estion","誇 + 斯神","I have a question.","我有個問題。"],
+ ["quiet","安靜的","qu + iet","誇 + 噎特","Please be quiet.","請安靜。"],
+ ["queen","女王","qu + een","誇 + 因","The queen waved.","女王揮了揮手。"]]},
+{id:"sound-wh",part:"wh",type:"sound",typeZh:"發音",meaning:"多半唸 w，who 唸 h",
+ tip:"wh 多半唸 w：what（挖特）、where（威爾）。只有 who、whose、whole 唸 h。",
+ words:[
+ ["what","什麼","wh + at","w + 挖特","What is this?","這是什麼？"],
+ ["where","哪裡","wh + ere","w + 威爾","Where are you?","你在哪裡？"],
+ ["when","什麼時候","wh + en","w + 文","When is the test?","考試是什麼時候？"],
+ ["who","誰","wh + o","h + 胡","Who is she?","她是誰？"]]},
+{id:"sound-silent",part:"kn- / wr-",type:"sound",typeZh:"發音",meaning:"第一個字母不唸",
+ tip:"kn 開頭 k 不唸：know 唸「no」。wr 開頭 w 不唸：write 唸「right」。",
+ words:[
+ ["know","知道","kn + ow","k不唸 + no","I know the answer.","我知道答案。"],
+ ["knife","刀子","kn + ife","k不唸 + 乃夫","Use a knife carefully.","小心用刀子。"],
+ ["write","寫","wr + ite","w不唸 + right","Write your name here.","在這裡寫你的名字。"],
+ ["wrong","錯的","wr + ong","w不唸 + 榮","That is wrong.","那是錯的。"]]},
+{id:"sound-ee",part:"ee / ea",type:"sound",typeZh:"發音",meaning:"多半唸長長的「衣」",
+ tip:"ee 和 ea 多半唸「衣」：see（細）、tea（踢）。ea 偶爾唸「欸」：bread（布雷德），要整字記。",
+ words:[
+ ["see","看見","s + ee","斯 + 衣","I see a bird.","我看到一隻鳥。"],
+ ["tea","茶","t + ea","踢 + 衣","Drink some tea.","喝點茶。"],
+ ["read","讀","r + ea + d","瑞 + 衣 + 德","Read this book.","讀這本書。"],
+ ["bread","麵包","br + ea + d","布 + 欸 + 德","I eat bread for breakfast.","我早餐吃麵包。"]]},
+{id:"sound-oo",part:"oo",type:"sound",typeZh:"發音",meaning:"短「烏」或長「嗚」",
+ tip:"oo 有兩種：book（不克）是短短的烏，food（福德）是長長的嗚。聽例句分分看。",
+ words:[
+ ["book","書","b + oo + k","不 + 烏 + 克","This book is good.","這本書很好看。"],
+ ["food","食物","f + oo + d","福 + 嗚 + 德","The food is hot.","食物很燙。"],
+ ["look","看","l + oo + k","魯 + 烏 + 克","Look at me.","看著我。"],
+ ["school","學校","sch + oo + l","斯哭 + 嗚 + 歐","School starts at eight.","學校八點開始。"]]},
+{id:"sound-ow",part:"ow / ou",type:"sound",typeZh:"發音",meaning:"多半唸「奧」",
+ tip:"ow 和 ou 多半唸「奧」：now（鬧）、house（好斯）。ow 偶爾唸「歐」：snow（斯no）。",
+ words:[
+ ["now","現在","n + ow","恩 + 奧","Do it now.","現在就做。"],
+ ["house","房子","h + ou + se","好 + 奧 + 斯","My house is small.","我家很小。"],
+ ["out","外面；出去","ou + t","奧 + 特","Go out and play.","出去玩。"],
+ ["snow","雪","sn + ow","斯 + 歐","Snow is white.","雪是白色的。"]]},
+{id:"sound-cg",part:"c / g",type:"sound",typeZh:"發音",meaning:"後面是 e、i、y 就變音",
+ tip:"c 後面接 e、i、y 唸 s：city（細踢）；其他唸 k：cat（開特）。g 後面接 e、i 常唸「舉」：giant（舉恩特）；其他唸 g：go。",
+ words:[
+ ["cat","貓","c + at","k + 開特","The cat is sleeping.","貓在睡覺。"],
+ ["city","城市","c + ity","s + 細踢","Taipei is a big city.","台北是個大城市。"],
+ ["go","去","g + o","g + 夠","Go home now.","現在回家。"],
+ ["giant","巨人；巨大的","g + iant","舉 + 恩特","A giant tree stands there.","那裡有一棵巨大的樹。"]]},
+{id:"sound-ture",part:"-ture",type:"sound",typeZh:"發音",meaning:"唸「車」（輕輕的）",
+ tip:"字尾 -ture 唸「車」，唸得輕：picture 唸「匹克-車」、nature 唸「內-車」。",
+ words:[
+ ["picture","圖片；照片","pic + ture","匹克 + 車","Look at this picture.","看這張圖片。"],
+ ["nature","大自然","na + ture","內 + 車","I love nature.","我愛大自然。"],
+ ["future","未來","fu + ture","福優 + 車","The future is bright.","未來很光明。"],
+ ["culture","文化","cul + ture","卡歐 + 車","Learn about culture.","了解文化。"]]},
+{id:"short-nt",part:"n't",type:"short",typeZh:"縮寫",meaning:"n't = not（不）",
+ tip:"看到 n't，就是 not（不）。don't = do not（不要、不）、didn't = did not（沒做）、can't = cannot（不能）、won't = will not（不會，這個最特別，整塊記）。",
+ words:[
+ ["don't","不要；不","do + n't","do + not","I don't like coffee.","我不喜歡咖啡。"],
+ ["didn't","沒做","did + n't","did + not","I didn't go yesterday.","我昨天沒去。"],
+ ["can't","不能；不會","can + n't","can + not","I can't swim.","我不會游泳。"],
+ ["won't","不會；不要","will + n't","will + not","I won't be late.","我不會遲到。"],
+ ["isn't","不是","is + n't","is + not","She isn't at home.","她不在家。"],
+ ["aren't","不是（複數）","are + n't","are + not","They aren't ready.","他們還沒準備好。"],
+ ["wasn't","那時不是","was + n't","was + not","It wasn't easy.","那並不容易。"],
+ ["haven't","還沒有","have + n't","have + not","I haven't eaten yet.","我還沒吃。"]]},
+{id:"short-be",part:"'m / 're / 's",type:"short",typeZh:"縮寫",meaning:"'m = am、're = are、's = is",
+ tip:"I'm = I am（我是）、you're = you are（你是）、it's = it is（它是）。講話時唸很快，聽到尾巴短短一聲就是它。",
+ words:[
+ ["I'm","我是","I + 'm","I + am","I'm a student.","我是學生。"],
+ ["you're","你是","you + 're","you + are","You're my friend.","你是我的朋友。"],
+ ["it's","它是；這是","it + 's","it + is","It's a sunny day.","今天是晴天。"],
+ ["we're","我們是","we + 're","we + are","We're ready.","我們準備好了。"],
+ ["they're","他們是","they + 're","they + are","They're at school.","他們在學校。"],
+ ["he's","他是","he + 's","he + is","He's my brother.","他是我弟弟。"]]},
+{id:"short-lets",part:"let's / 'll / 've",type:"short",typeZh:"縮寫",meaning:"let's = let us（我們一起…）",
+ tip:"let's 是「我們一起…吧」：Let's go（我們走吧）。'll = will（將會）：I'll = I will。've = have：I've = I have（我已經…）。",
+ words:[
+ ["let's","我們一起…吧","let + 's","let + us","Let's go home.","我們回家吧。"],
+ ["I'll","我將會","I + 'll","I + will","I'll help you.","我會幫你。"],
+ ["we'll","我們將會","we + 'll","we + will","We'll meet tomorrow.","我們明天見。"],
+ ["I've","我已經","I + 've","I + have","I've finished my homework.","我寫完功課了。"],
+ ["we've","我們已經","we + 've","we + have","We've seen this movie.","我們看過這部電影了。"]]},
 {id:"conf-affect",part:"affect / effect",type:"confuse",typeZh:"易混淆",meaning:"影響（動詞）vs 結果（名詞）",
  tip:"affect 是動詞「影響」，effect 是名詞「結果、影響」。記法：affect 的 a 是 action（動作），effect 的 e 是 end result（結果）。",
  words:[
@@ -1799,13 +2106,63 @@ ROOT_FAMILIES.forEach(fam=>fam.words.forEach(r=>{
   const w={en:r[0],zh:r[1],split:r[2],splitZh:r[3],ex:r[4],exZh:r[5],note:r[6]||""};
   if(!ROOT_BY_WORD[w.en])ROOT_BY_WORD[w.en]={fam:fam,word:w};
 }));
+/* 單字列表旁邊的小標籤：-ment 名詞、re- 再…一眼看出這塊的意思 */
+function affixTagText(en){
+  const w=String(en||"").toLowerCase().replace(/[^a-z']/g,"");
+  if(!w)return "";
+  let fam=null;
+  for(const t of ["suffix","prefix","root"]){
+    fam=ROOT_FAMILIES.find(f=>f.type===t&&f.words.some(r=>r[0]===w));
+    if(fam)break;
+  }
+  if(fam){
+    if(fam.id==="er-comp")return "-er 更…";
+    if(fam.id==="est")return "-est 最…";
+    const label=fam.type==="suffix"?(fam.pos||fam.meaning):fam.meaning.split("；")[0];
+    return fam.part.replace(/ \/ .*$/,"")+" "+label;
+  }
+  const rules=[
+    [/ment$/,"-ment 名詞",6],[/tion$|sion$/,"-tion 名詞",6],[/ness$/,"-ness 名詞",7],
+    [/able$|ible$/,"-able 形容詞",7],[/ful$/,"-ful 形容詞",6],[/less$/,"-less 形容詞",7],
+    [/ist$/,"-ist 名詞（人）",6],[/ous$/,"-ous 形容詞",6],[/ive$/,"-ive 形容詞",6],
+    [/ize$|ise$/,"-ize 動詞",6],[/ify$/,"-ify 動詞",6],[/ity$/,"-ity 名詞",6],
+    [/est$/,"-est 最…",6],[/ing$/,"-ing 正在／名詞",6],[/ed$/,"-ed 過去式",5],
+    [/ly$/,"-ly 副詞",5],[/al$/,"-al 形容詞",6],[/ic$/,"-ic 形容詞",6]];
+  const skip={family:1,july:1,reply:1,apply:1,supply:1,animal:1,hospital:1,total:1,
+    music:1,public:1,magic:1,topic:1,king:1,ring:1,thing:1,spring:1,string:1,red:1,bed:1,
+    need:1,seed:1,speed:1,indeed:1,hundred:1,interest:1,honest:1,forest:1,request:1,
+    moment:1,comment:1,element:1,picnic:1,harvest:1,traffic:1,clinic:1,panic:1,garlic:1,
+    fabric:1,republic:1,invest:1,suggest:1,protest:1,digest:1,contest:1,arrive:1,survive:1,
+    size:1,prize:1,exercise:1,morning:1,evening:1,during:1,ceiling:1,butterfly:1,
+    assembly:1,naked:1,wicked:1,capital:1,metal:1,signal:1,final:0,local:0,document:0};
+  if(skip[w])return "";
+  const yAdj={windy:1,sunny:1,rainy:1,cloudy:1,snowy:1,foggy:1,happy:1,lucky:1,healthy:1,
+    busy:1,easy:1,early:1,ready:1,pretty:1,dirty:1,noisy:1,hungry:1,angry:1,thirsty:1,
+    sleepy:1,funny:1,friendly:1,lovely:1,lonely:1,silly:1,crazy:1,lazy:1,messy:1,tidy:1,
+    empty:1,heavy:1,tasty:1,spicy:1,salty:1,sweet:0,sticky:1,shiny:1,curly:1,wavy:1};
+  if(yAdj[w])return "-y 形容詞";
+  for(const r of rules){if(w.length>=r[2]&&r[0].test(w))return r[1];}
+  return "";
+}
+function affixTagHtml(en){
+  const t=affixTagText(en);
+  return t?' <span class="affix-tag">'+esc(t)+"</span>":"";
+}
+window.affixTagHtml=affixTagHtml;window.affixTagText=affixTagText;
 const ROOT_IPA={preview:"ˈpriːvjuː",rewrite:"ˌriːˈraɪt",unhappy:"ʌnˈhæpi",unlock:"ʌnˈlɒk",exit:"ˈeksɪt",
  inspect:"ɪnˈspekt",dictionary:"ˈdɪkʃənəri",dictation:"dɪkˈteɪʃən",contradict:"ˌkɒntrəˈdɪkt",
  subscribe:"səbˈskraɪb",reusable:"ˌriːˈjuːzəbəl",homeless:"ˈhəʊmləs"};
 const ROOT_HIGHLIGHT={pre:"pre",re:"re",un:"un",ex:"ex",trans:"trans",port:"port",spect:"spect",
  dict:"dict",scrib:["scrib","script"],form:"form",struct:"struct",er:["er","or"],able:["able","ible"],
  tion:["tion","sion","ation"],ful:["ful","less"],ness:"ness",ly:"ly",ment:"ment",ity:"ity",ous:"ous",
- ive:"ive",ize:"ize",dis:"dis",mis:"mis",over:"over",ject:"ject",vis:"vis"};
+ ive:"ive",ize:"ize",dis:"dis",mis:"mis",over:"over",ject:"ject",vis:"vis",
+ less:"less",ist:"ist",ing:"ing",ed:"ed","er-comp":"er",est:"est",y:"y",al:"al",ic:"ic",ify:"ify",
+ under:"under","in-im":["im","in"],auto:"auto",tele:"tele",photo:"photo",bio:"bio",geo:"geo",
+ duc:["duc","duct"],aud:"aud",mort:"mort",micro:"micro",multi:"multi",uni:"uni",bi:"bi",tri:"tri",
+ "sound-ph":"ph","sound-tion":"tion","sound-ough":"ough","sound-ch":"ch","sound-sh":"sh","sound-th":"th",
+ "sound-ck":"ck","sound-qu":"qu","sound-wh":"wh","sound-silent":["kn","wr"],"sound-ee":["ee","ea"],
+ "sound-oo":"oo","sound-ow":["ow","ou"],"sound-cg":["c","g"],"sound-ture":"ture",
+ "short-nt":"n't","short-be":["'m","'re","'s"],"short-lets":["let's","'ll","'ve"]};
 function rootWordObj(r){
   const known=wordByKey[r[0]];
   if(known)return known;
@@ -1865,7 +2222,7 @@ function renderRootGrid(){
   const list=ROOT_FAMILIES.filter(f=>{
     if(rootFilter!=="all"&&f.type!==rootFilter)return false;
     if(!q)return true;
-    return f.part.toLowerCase().includes(q)||f.meaning.includes(q)
+    return f.part.toLowerCase().includes(q)||f.meaning.includes(q)||(f.pos||"").includes(q)||f.typeZh.includes(q)
       ||f.words.some(r=>r[0].includes(q)||r[1].includes(q));
   });
   $("rootGrid").innerHTML=list.length?list.map(f=>{
@@ -1873,7 +2230,8 @@ function renderRootGrid(){
     return '<button class="card root-card" data-root-family="'+f.id+'" aria-label="'+(IMM?esc(f.part)+" family":"進入 "+esc(f.part)+" 家族")+'">'
     +(lastRoot?'<span class="last-tag">'+(IMM?"Last read":"上次讀到")+(lastRoot.en?" "+esc(lastRoot.en):"")+'</span>':"")
     +(S.rootLearned[f.id]?'<span class="learned-tag">'+(IMM?"✓ Learned":"✓ 已學會")+'</span>':"")
-    +'<span class="chip">'+esc(IMM?({prefix:"Prefix",root:"Root",suffix:"Suffix",confuse:"Look-alikes"}[f.type]||f.type):f.typeZh)+'</span>'
+    +'<span class="chip">'+esc(IMM?({prefix:"Prefix",root:"Root",suffix:"Suffix",sound:"Sound",short:"Short form",confuse:"Look-alikes"}[f.type]||f.type):f.typeZh)+'</span>'
+    +(f.pos&&!IMM?' <span class="chip pos-tag">'+esc(f.pos)+'</span>':"")
     +'<div class="part en">'+esc(f.part)+'</div>'
     +'<div class="mean">'+esc(IMM?((ROOT_EN[f.id]||[])[0]||f.part):f.meaning)+'</div>'
     +'<div class="words">'+f.words.map(r=>'<span class="en">'+esc(r[0])+"</span>").join(" · ")+"</div>"
@@ -1887,13 +2245,13 @@ function renderRootNav(){
   const bar=$("rootNavBar");
   const fam=rootFam();
   if(rootLevel==="members"){
-    bar.innerHTML='<button class="back-btn" data-root-back="families">'+(IMM?"← Root families":"← 返回詞根家族")+'</button>'
-      +'<nav class="crumbs" aria-label="'+(IMM?"You are here":"目前位置")+'"><button data-root-back="families">'+(IMM?"Root families":"詞根家族")+'</button>'
+    bar.innerHTML='<button class="back-btn" data-root-back="families">'+(IMM?"← Root families":"← 返回字根字尾")+'</button>'
+      +'<nav class="crumbs" aria-label="'+(IMM?"You are here":"目前位置")+'"><button data-root-back="families">'+(IMM?"Root families":"字根字尾")+'</button>'
       +'<span class="sep" aria-hidden="true">›</span><span class="cur en" aria-current="page">'+esc(fam.part)+'</span></nav>';
   }else if(rootLevel==="member"){
     const r=fam.words[rootMemberIdx]||fam.words[0];
     bar.innerHTML='<button class="back-btn" data-root-back="members">'+(IMM?"← Members":"← 返回成員列表")+'</button>'
-      +'<nav class="crumbs" aria-label="'+(IMM?"You are here":"目前位置")+'"><button data-root-back="families">'+(IMM?"Root families":"詞根家族")+'</button>'
+      +'<nav class="crumbs" aria-label="'+(IMM?"You are here":"目前位置")+'"><button data-root-back="families">'+(IMM?"Root families":"字根字尾")+'</button>'
       +'<span class="sep" aria-hidden="true">›</span><button data-root-back="members" class="en">'+esc(fam.part)+'</button>'
       +'<span class="sep" aria-hidden="true">›</span><span class="cur en" aria-current="page">'+esc(r[0])+'</span></nav>';
   }else{
@@ -1922,9 +2280,10 @@ function renderRootMembers(){
   const famEn=ROOT_EN[fam.id]||[];
   $("rootDetail").innerHTML=
     '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">'
-    +'<span class="chip">'+esc(IMM?({prefix:"Prefix",root:"Root",suffix:"Suffix",confuse:"Look-alikes"}[fam.type]||fam.type):fam.typeZh)+'</span>'
+    +'<span class="chip">'+esc(IMM?({prefix:"Prefix",root:"Root",suffix:"Suffix",sound:"Sound",short:"Short form",confuse:"Look-alikes"}[fam.type]||fam.type):fam.typeZh)+'</span>'
     +(learned?'<span class="chip basic">'+(IMM?"✓ Family learned":"✓ 已學會這個家族")+'</span>':"")
     +'</div>'
+    +(fam.pos&&!IMM?' <span class="chip pos-tag">'+esc(fam.pos)+'</span>':"")
     +'<div class="part-big en">'+esc(fam.part)+'</div>'
     +'<div style="font-weight:900;font-size:19px">'+(IMM?"Meaning: "+esc(famEn[0]||""):"意思是："+esc(fam.meaning))+'</div>'
     +'<p class="small muted" style="margin:8px 0 0;font-weight:700">◆ '+esc(IMM?(famEn[1]||""):fam.tip)+'</p>'
@@ -1970,7 +2329,7 @@ function renderRootMember(){
   $("rootDetail").innerHTML=
     '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">'
     +'<span class="chip">'+(IMM
-      ?esc({prefix:"Prefix",root:"Root",suffix:"Suffix",confuse:"Look-alikes"}[fam.type]||fam.type)
+      ?esc({prefix:"Prefix",root:"Root",suffix:"Suffix",sound:"Sound",short:"Short form",confuse:"Look-alikes"}[fam.type]||fam.type)
         +' <span class="en">'+esc(fam.part)+'</span> = '+esc(famEn2[0]||"")
       :esc(fam.typeZh)+' <span class="en">'+esc(fam.part)+'</span>：'+esc(fam.meaning))+'</span>'
     +(known?'<span class="chip '+(known.track==="toeic"?"toeic":"basic")+'">'
@@ -2017,16 +2376,17 @@ function renderRootMember(){
 }
 function renderRoots(){
   if(!S.rootLearned)S.rootLearned={};
+  if(S.rootLearned.ful&&!S.rootLearned.less)S.rootLearned.less=1;
   const done=ROOT_FAMILIES.filter(f=>S.rootLearned[f.id]).length;
   if($("rootProgressText"))$("rootProgressText").textContent=done+" / "+ROOT_FAMILIES.length;
   if($("rootProgressBar"))$("rootProgressBar").style.width=(done/ROOT_FAMILIES.length*100)+"%";
   $("rootBestText").textContent=S.rootBest
-    ?("詞根測驗最佳成績："+Math.round(S.rootBest/10)+" 題"):"";
+    ?("字根字尾測驗最佳成績："+Math.round(S.rootBest/10)+" 題"):"";
   document.querySelectorAll("#rootFilterSeg button").forEach(b=>{
     const f=b.dataset.rootFilter;
     const n=f==="all"?ROOT_FAMILIES.length:ROOT_FAMILIES.filter(x=>x.type===f).length;
-    b.textContent=(IMM?{all:"All",prefix:"Prefix",root:"Root",suffix:"Suffix",confuse:"Look-alikes"}
-      :{all:"全部",prefix:"前綴",root:"詞根",suffix:"後綴",confuse:"易混淆"})[f]+" "+n;
+    b.textContent=(IMM?{all:"All",prefix:"Prefix",root:"Root",suffix:"Suffix",sound:"Sounds",short:"Short forms",confuse:"Look-alikes"}
+      :{all:"全部",prefix:"字首",root:"詞根",suffix:"字尾",sound:"發音",short:"縮寫",confuse:"易混淆"})[f]+" "+n;
   });
   rootShowLevel(rootLevel,false);
 }
@@ -2172,7 +2532,7 @@ $("rootDetail").addEventListener("click",e=>{
       const fam=ROOT_FAMILIES.find(f=>f.id===selectedRoot);
       const done=ROOT_FAMILIES.filter(f=>S.rootLearned[f.id]).length;
       toast(done===ROOT_FAMILIES.length
-        ?"★ "+ROOT_FAMILIES.length+" 個詞根家族全部學會了！之後看到長字先拆拆看"
+        ?"★ "+ROOT_FAMILIES.length+" 個字根字尾全部學會了！之後看到長字先拆拆看"
         :"學會「"+fam.part+"」家族（"+done+" / "+ROOT_FAMILIES.length+"）");
       burst();renderRoots();renderHome();
     }
@@ -9760,7 +10120,7 @@ function libCompactRowHtml(w,idx,ctx){
     +'<button class="spk-list-btn" data-say-text="'+esc(w.en)+'" aria-label="聽 '+esc(w.en)+' 發音" title="點一下聽發音"></button></div>';
   return '<div class="compact-row-wrap"><button class="compact-row'+(isLast?" last-read":"")+'" data-lib-open="'+esc(w.key)+'" data-lib-ctx="'+ctx+'" aria-label="看 '+esc(w.en)+' 詳情">'
     +'<span class="idx">'+(idx+1)+'</span>'
-    +'<span class="main"><span class="w en">'+esc(w.en)+'</span> '
+    +'<span class="main"><span class="w en">'+esc(w.en)+'</span>'+affixTagHtml(w.en)+' '
     +'<span class="zh">'+esc(w.zh||"（待填中文）")+'</span>'
     +(libIsFav(w)?' <span aria-label="已收藏">★</span>':"")
     +'</span>'
@@ -9906,7 +10266,7 @@ function renderLibNav(){
         {label:unit?unit.name:"單元"}];
   }else if(libLevel==="word"&&libWordCtx){
     const w=libFindWord(libWordCtx.keys[libWordCtx.idx]);
-    const backLabels={words:"← 返回單字列表",search:"← 返回搜尋結果",fav:"← 返回我的單字本",topicWords:"← 返回主題單字",root:"← 返回詞根家族"};
+    const backLabels={words:"← 返回單字列表",search:"← 返回搜尋結果",fav:"← 返回我的單字本",topicWords:"← 返回主題單字",root:"← 返回字根字尾"};
     back={go:libWordCtx.backLevel,label:backLabels[libWordCtx.backLevel]||"← 返回"};
     if(libWordCtx.backLevel==="root"){
       const fam=ROOT_FAMILIES.find(f=>f.id===libWordCtx.rootFam);
@@ -9929,7 +10289,7 @@ function renderLibNav(){
         {label:w?w.en:"單字"}];
     }else if(libWordCtx.backLevel==="root"){
       const fam=ROOT_FAMILIES.find(f=>f.id===libWordCtx.rootFam);
-      crumbs=[{label:"詞根家族",go:"root"},
+      crumbs=[{label:"字根字尾",go:"root"},
         {label:fam?fam.part:"家族",go:"root"},
         {label:w?w.en:"單字"}];
     }else{
@@ -10047,14 +10407,14 @@ function relatedHtml(w){
     famHtml=IMM
       ?'<div class="related-note">Word family <b class="en">'+esc(ri.fam.part)+'</b> = '
         +esc((ROOT_EN[ri.fam.id]||[])[0]||"")+' ('+esc(ri.word.split)+')</div>'
-      :'<div class="related-note">詞根家族 <b class="en">'+esc(ri.fam.part)+'</b>：'
+      :'<div class="related-note">字根字尾 <b class="en">'+esc(ri.fam.part)+'</b>：'
         +esc(ri.fam.meaning)+'（拆法 '+esc(ri.word.split)+'）</div>'
       +'<div class="related-chips">'
       +ri.fam.words.filter(r=>r[0]!==w.key).map(r=>relatedChipHtml(r[0],r[1])).join("")
       +'</div>'
       +'<div class="cta-row" style="margin-top:10px">'
       +'<button class="btn purple" data-goto-root="'+ri.fam.id+'" data-goto-root-word="'+esc(w.key)+'">'
-      +(IMM?"See the family: ":"看詞根家族：")+esc(ri.fam.part)+'</button></div>';
+      +(IMM?"See the family: ":"看字根字尾：")+esc(ri.fam.part)+'</button></div>';
   }
   const sim=similarWords(w).filter(x=>famKeys.indexOf(x.key)<0);
   relatedKeysCurrent=famKeys.concat(sim.map(x=>x.key));
@@ -11687,7 +12047,8 @@ const ROOT_EN={
  er:["a person who does it","Verb + -er = the person: teach → teacher."],
  able:["can be done","-able = can be: portable, available."],
  tion:["makes a noun","-tion words are almost always nouns: act → action."],
- ful:["full of / without","-ful = full of, -less = without: careful, homeless."],
+ ful:["full of (adjective)","-ful = full of: careful, helpful."],
+ less:["without (adjective)","-less = without: careless, useless."],
  ness:["makes a noun (a state)","Adjective + -ness = noun: happy → happiness."],
  ly:["makes an adverb","Adjective + -ly: quick → quickly."],
  ment:["makes a noun","Verb + -ment = noun: develop → development."],
@@ -11700,6 +12061,33 @@ const ROOT_EN={
  over:["too much; across","over- = too much or across: overthink, overcome."],
  ject:["throw","ject = throw: project, reject, inject."],
  vis:["see","vis = see: visit, visible, vision."],
+ ist:["a person (noun)","art + ist = artist."],ing:["doing now / noun","read → reading."],
+ ed:["past: already done","work → worked."],"er-comp":["more (comparing)","big → bigger."],
+ est:["most","big → biggest."],y:["adjective: having it","sun → sunny."],
+ al:["adjective: related to","nation → national."],ic:["adjective","base → basic."],
+ ify:["make it so (verb)","simple → simplify."],under:["below; not enough","understand, underground."],
+ "in-im":["not","correct → incorrect, possible → impossible."],auto:["self","automatic = moves by itself."],
+ tele:["far","telephone, television."],photo:["light","photograph = picture made with light."],
+ bio:["life","biology = study of life."],geo:["earth","geography = writing about the earth."],
+ duc:["lead; bring","introduce, produce, reduce."],aud:["hear","audio, audience."],
+ mort:["death","mortal, immortal."],micro:["small","microphone, microscope."],
+ multi:["many","multimedia, multitask."],uni:["one","uniform, universe."],
+ bi:["two","bicycle, bilingual."],tri:["three","triangle, tricycle."],
+ "sound-ph":["say f","phone, photo."],"sound-tion":["say shun, lightly","education, station."],
+ "sound-ough":["many sounds","though, through, enough, cough."],
+ "sound-ch":["usually ch","chair; school = k, machine = sh."],
+ "sound-sh":["say sh","ship, fish."],"sound-th":["tongue between teeth","think, this."],
+ "sound-ck":["say k","back, black."],"sound-qu":["say kw","quick, question."],
+ "sound-wh":["usually w","what, where; who = h."],
+ "sound-silent":["first letter silent","know, write."],
+ "sound-ee":["long ee","see, tea; bread is different."],
+ "sound-oo":["short oo or long oo","book, food."],
+ "sound-ow":["usually ow","now, house; snow is different."],
+ "sound-cg":["c/g change before e, i, y","cat/city, go/giant."],
+ "sound-ture":["say cher, lightly","picture, nature."],
+ "short-nt":["n't = not","don't = do not, can't = cannot, won't = will not."],
+ "short-be":["'m = am, 're = are, 's = is","I'm, you're, it's."],
+ "short-lets":["let's = let us","Let's go. 'll = will, 've = have."],
  "conf-affect":["affect (verb) vs effect (noun)","Affect is the action, effect is the result."],
  "conf-accept":["accept vs except","Accept = take it. Except = not including."],
  "conf-quite":["quite vs quiet vs quit","Quite = very. Quiet = silent. Quit = stop."],
@@ -11741,7 +12129,7 @@ const I18N_EXACT={
 "自訂編號範圍":"Custom number range","只學一個主題":"One theme only","編號範圍（1–200）":"Number range (1–200)",
 "到":"to","今日單字卡":"Today's flashcards","測驗今日單字":"Quiz today's words","詞根學習":"Word roots",
 "功能":"Explore","主題分類":"Topics","英文歌跟唱":"Sing along","雜誌／小說閱讀":"Magazine & stories",
-"練習測驗":"Quiz practice","詞根拆字":"Word roots","文法教室":"Grammar","影片課":"Video lessons",
+"練習測驗":"Quiz practice","字根字尾":"Word roots","文法教室":"Grammar","影片課":"Video lessons",
 "錯題本":"Mistake notebook","我的進度":"My progress","學習路線":"Learning paths","今日單字":"Today's words",
 "軌道":"track","單元":"unit","7000字":"7,000 Words","搜尋單字":"Search words","匯入我正在背的單字":"Import my words",
 "貼上來變成自己的單元":"Paste words to make your unit","我的單字本":"My wordbook","收藏的難字都在這裡":"Your saved hard words live here",
@@ -11761,8 +12149,8 @@ const I18N_EXACT={
 "▲ 進階基礎主題":"▲ University themes","★ 多益主題":"★ TOEIC themes","英翻中":"Word → Meaning",
 "結束本輪":"End round","這個英文是什麼意思？":"What does this word mean?","下一題 →":"Next →",
 "配對挑戰":"Matching challenge","把英文和中文配成一對":"Match each word with its meaning",
-"字母組合":"Letter teams","8 課文法骨架":"8 grammar skeletons","前綴":"Prefix","後綴":"Suffix",
-"詞根猜字測驗（10 題）":"Root quiz (10 questions)","詞根家族進度":"Root family progress","看哪一種？":"Show which kind?",
+"字母組合":"Letter teams","8 課文法骨架":"8 grammar skeletons","字首":"Prefix","字尾":"Suffix",
+"字根字尾測驗（10 題）":"Root quiz (10 questions)","字根字尾進度":"Root family progress","看哪一種？":"Show which kind?",
 "易混淆":"Easy to mix up","搜尋（詞根、中文或單字）":"Search (root or word)","微課程":"Mini lesson",
 "▶ 播放":"▶ Play","聽這句":"Listen","← 上一頁":"← Prev","下一頁 →":"Next →","推薦影片":"Recommended videos",
 "▶ 複習錯題":"▶ Review mistakes","用單字卡看錯題":"Flashcards for mistakes","複製錯題清單":"Copy mistake list",
@@ -11837,8 +12225,8 @@ const I18N_EXACT={
 "長單字不用一整塊硬背。大部分英文單字可以拆成三塊：":"Long words break into three parts:",
 "（方向）＋":" (direction) + ","（核心意思）＋":" (core meaning) + ","（詞性或狀態）。":" (word type).",
 "先看一個例子：":"One example: ","（出口；輸出）":" (to send out)",
-"前綴：向外":"prefix: out","詞根：搬運":"root: carry","把東西搬出去 → 出口、輸出":"carry things out → export",
-"詞根猜字測驗（10 題）":"Root quiz (10 questions)",
+"字首：向外":"prefix: out","詞根：搬運":"root: carry","把東西搬出去 → 出口、輸出":"carry things out → export",
+"字根字尾測驗（10 題）":"Root quiz (10 questions)",
 "一次學一個家族就好。點一個家族進去，再點成員看拆解；記住了就按「我學會了」收集星星。":"One family at a time. Tap a family, then a word. Mark it learned to collect stars.",
 "先看站內的 1 分鐘動畫微課程抓住重點，再挑一支教學影片慢慢看——影片直接在這個頁面播放，按影片中間的播放鍵就好，不用跳出去。看完回來做 10 題測驗，效果最好。":"Watch a 1-minute mini lesson first, then a teaching video — it plays right here. Finish with a 10-question quiz.",
 "練習時答錯的字會自動收進來。專門複習這些字，答對後就會從錯題本移除——這是最快的進步方法。":"Words you miss land here. Review them; answer right and they leave the notebook.",
@@ -11887,7 +12275,7 @@ const I18N_EXACT={
 "同家族／相似詞（點進去看完整詳情）":"Word family & look-alikes (tap for details)",
 "拼字相似、容易看混的字：":"Similar spelling — easy to mix up:",
 "← 上一字":"← Prev","下一字":"Next","← 回單字列表":"← Back to list","← 回搜尋結果":"← Back to results",
-"← 回我的單字本":"← Back to wordbook","← 回主題單字":"← Back to topic","← 回詞根家族":"← Back to root family",
+"← 回我的單字本":"← Back to wordbook","← 回主題單字":"← Back to topic","← 回字根字尾":"← Back to root family",
 "← 返回":"← Back","這個字找不到了，返回列表再選一次。":"That word is gone. Go back and pick again.",
 "● 不熟":"● New","● 有點熟":"● Getting there","● 很熟":"● Mastered","不熟":"New","有點熟":"Getting there",
 "很熟":"Mastered","未標":"Unmarked","全部":"All","只看不熟／未標":"● New / unmarked only","只看收藏":"Saved only",
@@ -11909,7 +12297,7 @@ const I18N_EXACT={
 "聽發音，選中文意思":"Hear it, pick the meaning","聽發音，選正確拼字":"Hear it, pick the spelling",
 "把英文和中文配成一對，計時挑戰":"Match words with pictures and meanings, against the clock",
 "be 動詞、a/an、can 等 8 課骨架句型":"be verbs, a/an, can — 8 sentence skeletons",
-"拆前綴、詞根、後綴，猜長單字的意思":"Break words into parts and guess",
+"拆字首、詞根、字尾，猜長單字的意思":"Break words into parts and guess",
 "只練錯題本裡的字，答對就移除":"Only your missed words — right answers leave the notebook",
 "今日推薦":"Today's picks","點進去看單字 ›":"Tap to see words ›","點進去選 Level ›":"Tap to pick a level ›",
 "點進去選單元 ›":"Tap to pick a unit ›","精通":"Mastered","完成":"Done","還沒有自訂單元":"No custom units yet",
@@ -11920,11 +12308,11 @@ const I18N_EXACT={
 "大學實用基礎":"University Basics","我的自訂單元":"My Imported Units","國小基礎":"Elementary","國中進階":"Junior High",
 "精選主題":"Key Themes","高頻":"High Frequency","500分路線":"TOEIC 500 Path","多益高頻":"TOEIC High Frequency",
 "開始下一單元":"Start next unit","磨耳朵聽下一單元":"Listen to next unit","已熟悉":"Familiar",
-"下一單元：":"Next unit: ","全部完成":"All done","詞根家族":"Word family","看詞根家族：":"See the family: ",
+"下一單元：":"Next unit: ","全部完成":"All done","字根字尾":"Word family","看字根字尾：":"See the family: ",
 "意思是：":"Means: ","已學會":"Learned","✓ 已學會":"✓ Learned","✓ 已學會這個家族":"✓ Family learned",
 "點一個成員進去看拆解":"Tap a word to break it apart","我學會了 +10 分":"I learned it +10 pts",
 "來測驗拆字猜意思":"Quiz: break & guess","拆開看":"Break it apart","看完整單字詳情":"Full word page",
-"← 返回詞根家族":"← Back to families","← 返回成員列表":"← Back to words","← 回成員列表":"← Back to words",
+"← 返回字根字尾":"← Back to families","← 返回成員列表":"← Back to words","← 回成員列表":"← Back to words",
 "← 上一個":"← Prev","下一個":"Next","⇄ 學一個，改個字學一串":"⇄ Learn one, unlock the family",
 "黃色標起來的就是家族的共同塊／不同處，盯著它看，整串一起記。":"The yellow part is what the family shares. Stare at it and remember the whole string.",
 "找不到符合的詞根，換個關鍵字試試。":"No roots match. Try another keyword.",
@@ -12041,15 +12429,15 @@ const I18N_PATTERNS=[
  [/^答對 (\d+) \/ (\d+) 題（正確率 (\d+)%）· 總分 (\d+) 分$/,"$1 / $2 correct ($3%) · Total $4 pts"],
  [/^(\d+) 組全配對 · 用時 (\d+) 秒 · 配錯 (\d+) 次 · 總分 (\d+) 分$/,
   "All $1 pairs matched · $2 sec · $3 misses · Total $4 pts"],
- [/^熟悉度：(.+)$/,"Familiarity: $1"],[/^詞根測驗最佳成績：(\d+) 分$/,"Best root quiz: $1 pts"],
- [/^全部 (\d+)$/,"All $1"],[/^前綴 (\d+)$/,"Prefix $1"],[/^詞根 (\d+)$/,"Root $1"],
- [/^後綴 (\d+)$/,"Suffix $1"],[/^易混淆 (\d+)$/,"Mix-ups $1"],
+ [/^熟悉度：(.+)$/,"Familiarity: $1"],[/^字根字尾測驗最佳成績：(\d+) 分$/,"Best root quiz: $1 pts"],
+ [/^全部 (\d+)$/,"All $1"],[/^字首 (\d+)$/,"Prefix $1"],[/^詞根 (\d+)$/,"Root $1"],
+ [/^字尾 (\d+)$/,"Suffix $1"],[/^易混淆 (\d+)$/,"Mix-ups $1"],
  [/^已載入 (\d+) 張卡片$/,"Loaded $1 cards"],
  [/^已記住「(.+)」 \+5 分$/,"Remembered “$1” +5 pts"],
  [/^沒關係，「(.+)」之後會再出現$/,"No worries — “$1” will come back"],
  [/^標記為(.+)$/,"marked as $1"],
  [/^學會「(.+)」家族 \+10 分（(\d+) \/ (\d+)）$/,"Learned the “$1” family +10 pts ($2 / $3)"],
- [/^★ (\d+) 個詞根家族全部學會了！之後看到長字先拆拆看$/,"★ All $1 root families learned! Break long words apart first."],
+ [/^★ (\d+) 個字根字尾全部學會了！之後看到長字先拆拆看$/,"★ All $1 root families learned! Break long words apart first."],
  [/^找到 (\d+) 個字，顯示前 30 個，點一個進去看詳情$/,"Found $1 words, showing first 30. Tap one for details."],
  [/^找到 (\d+) 個字，點一個進去看詳情$/,"Found $1 words. Tap one for details."],
  [/^查不到「(.+)」。可以回字庫首頁點「匯入我正在背的單字」，把它變成你的自訂單字，自己填中文和諧音。$/,
@@ -12096,7 +12484,7 @@ const I18N_PATTERNS=[
 ];
 const I18N_PHRASES=[
  ["上班磨耳朵","Ear Training"],["分級單字庫","Word Bank"],["單字卡","flashcards"],["錯題本","notebook"],
- ["詞根家族","root family"],["詞根","root"],["單字","words"],["單元","unit"],["主題","theme"],
+ ["字根字尾","root family"],["詞根","root"],["單字","words"],["單元","unit"],["主題","theme"],
  ["例句","example"],["諧音","sound-alike"],["中文","Chinese"],["英文","English"],["發音","audio"],
  ["熟悉度","familiarity"],["進度","progress"],["練習","practice"],["測驗","quiz"],["聽力","listening"],
  ["閱讀","reading"],["文法","grammar"],["影片","video"],["歌曲","song"],["歌詞","lyrics"],
@@ -12119,7 +12507,7 @@ const I18N_PHRASES=[
  ["刪除","delete"],["移除","remove"],["新增","add"],["建立","create"],["匯出","export"],
  ["備份","backup"],["重置","reset"],["紀錄","records"],["等級","level"],["總分","total score"],
  ["連續","streak"],["正確率","accuracy"],["答題","answered"],["輪次","rounds"],["家族","family"],
- ["成員","members"],["前綴","prefix"],["後綴","suffix"],["易混淆","mix-ups"],["種類","kind"],
+ ["成員","members"],["字首","prefix"],["字尾","suffix"],["易混淆","mix-ups"],["種類","kind"],
  ["例子","example"],["公式","pattern"],["錯誤","mistake"],["骨架","skeleton"],["字母","letters"],
  ["組合","teams"],["範例","example"],["推薦","recommended"],["小訣竅","tip"],["字幕","subtitles"],
  ["跟唱","sing along"],["原唱","original"],["副歌","chorus"],["關鍵字","key words"],["片語","phrases"],
@@ -12179,7 +12567,7 @@ Object.assign(I18N_EXACT,I18N_EXACT_EXTRA,{
 "← 返回搜尋結果":"← Back to results",
 "← 返回我的單字本":"← Back to wordbook",
 "← 返回主題單字":"← Back to topic",
-"← 返回詞根家族":"← Back to root families",
+"← 返回字根字尾":"← Back to root families",
 "← 返回主題列表":"← Back to topics",
 "雜誌特輯":"Magazine feature",
 "大學實用":"University",
@@ -12215,7 +12603,7 @@ Object.assign(I18N_EXACT,I18N_EXACT_EXTRA,{
 "單元":"Unit",
 "單字":"Word",
 "主題":"Topic",
-"詞根家族":"Root families",
+"字根字尾":"Root families",
 "家族":"Family"
 });
 function i18nText(s){
@@ -17951,7 +18339,7 @@ document.addEventListener("click",function(e){
 /* ===== 相關用法產生器 =====
    每個單字（Day 課程＋分級單字庫）都產生三區，永遠不空：
    1 常見搭配詞組：手寫常用搭配優先，其次例句裡的真實搭配，再用詞性句型補齊
-   2 詞性變化／家族：詞根家族＋字庫裡真的存在的衍生字＋規則變化（複數／過去式／-ing…）
+   2 詞性變化／家族：字根字尾＋字庫裡真的存在的衍生字＋規則變化（複數／過去式／-ing…）
    3 相似／易混詞：經典易混對＋同義／反義＋拼字相似字（附中文看差別）
    點詞組＝聽發音；點單字＝跳到那個字的詳情並自動唸（字庫外則只唸）。 */
 (function(){
@@ -19410,11 +19798,11 @@ function familyItems(w,pos,rel){
     }
     items.push({en:form,sub:isImm()?(label||""):sub,jump:!!lw});
   }
-  /* 詞根家族（站內已有資料） */
+  /* 字根字尾（站內已有資料） */
   try{
     var ri=(typeof ROOT_BY_WORD!=="undefined")?ROOT_BY_WORD[key]:null;
     if(ri)ri.fam.words.forEach(function(r){
-      if(r[0]!==key)add(r[0],isImm()?"word family":"詞根家族");
+      if(r[0]!==key)add(r[0],isImm()?"word family":"字根字尾");
     });
   }catch(e){}
   /* 功能字家族 */
@@ -19458,7 +19846,7 @@ function familyItems(w,pos,rel){
   stemVariants(key).forEach(function(s){
     if(lib[s])add(s,isImm()?"word family":"同家族");
   });
-  /* 保底：同前綴字 */
+  /* 保底：同字首字 */
   if(items.length<2){
     Object.keys(lib).filter(function(k){
       return k!==key&&k.slice(0,Math.min(4,key.length))===key.slice(0,Math.min(4,key.length));
@@ -23159,10 +23547,11 @@ function renderWordsLayer(){
       +'" aria-label="聽發音：'+esc(t.en)+'">'
       +'<span class="aw-no">'+(i+1)+'</span>'
       +'<span class="aw-main"><span class="aw-en">'+esc(t.en)
-      +(t.pos?' <small class="aw-pos">'+esc(t.pos)+"</small>":"")+"</span>"
+      +(t.pos?' <small class="aw-pos">'+esc(t.pos)+"</small>":"")
+      +(window.affixTagHtml?window.affixTagHtml(t.en):"")+"</span>"
       +(syl!==t.en?'<span class="aw-syl">'+esc(syl)+"</span>":"")
       +'<span class="aw-zh">'+esc(t.zh)+"</span>"
-      +(homo?'<span class="aw-homo">諧音 '+esc(syl)+" → "+homo+"</span>":"")
+      +(homo?'<span class="aw-homo">諧音 '+homo+"</span>":"")
       +'</span><span class="aw-spk" aria-hidden="true">🔊</span></button>'
       +'<div class="star-row aw-stars" data-mag-stars-for="'+esc(t.en)+'">'+starsHtml(t)+"</div></li>";
   }).join("");
@@ -23753,6 +24142,7 @@ function renderDone(){
     +'<p class="mag-zhtitle">看懂就好。</p>'
     +'<div class="mag-wordlist">'+cur.targets.map(function(t){
       return '<button type="button" data-mag-say="'+esc(t.en)+'">'+esc(t.en)
+        +(window.affixTagHtml?window.affixTagHtml(t.en):"")
         +"<small>"+esc(t.zh)+"</small></button>";}).join("")+"</div>"
     +panelHtml()
     +'<div class="mag-nav">'

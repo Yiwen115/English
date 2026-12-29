@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Jua&family=Quicksand:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="style.css?v=20261230-2"></head>
+<link rel="stylesheet" href="style.css?v=20261230-3"></head>
 <body>
 <header class="topbar">
   <div class="topbar-in">
@@ -46,6 +46,20 @@
       <span class="mock-txt"><b>台積電模擬練習</b><small>聽力只播一次＋閱讀理解 · 練習模式不計時</small></span>
       <span class="mock-go" aria-hidden="true">›</span>
     </button>
+    <div class="home-pair" aria-label="Day 課程和字根字尾">
+      <button type="button" data-go-view="toeicday">
+        <span class="hp-ico" aria-hidden="true">DAY 01–30</span>
+        <b>Day 課程</b>
+        <small>一天一個主題，單字＋文章＋考中文</small>
+        <span class="hp-go">開始 ›</span>
+      </button>
+      <button type="button" data-go-view="roots">
+        <span class="hp-ico" aria-hidden="true">-ment · re- · port</span>
+        <b>字根字尾</b>
+        <small>長字拆開看，猜出大概意思，點字聽發音</small>
+        <span class="hp-go">進去看 ›</span>
+      </button>
+    </div>
     <section class="day-list-wrap" aria-label="Day 01 到 Day 30 全部課程">
       <div class="day-list-head">
         <h2>Day 01–30</h2>
@@ -61,6 +75,11 @@
         </div>
         <button class="btn primary home-main-btn" id="homeStartBtn" data-bk-start="1-0">開始學習 · Day 01 雇用<span aria-hidden="true">→</span></button>
       </div>
+      <button class="sh-entry" data-go-view="roots">
+        <span class="sh-ico" aria-hidden="true">-er</span>
+        <span class="sh-txt"><b>字根字尾</b><small>-ment 名詞 · re- 再 · port 搬運</small></span>
+        <span class="sh-go" aria-hidden="true">›</span>
+      </button>
       <button class="sh-entry" data-go-view="talk" data-talk-open="listen">
         <span class="sh-ico" aria-hidden="true">?</span>
         <span class="sh-txt"><b>聽懂問句</b><small>who · what · where · when · why · how</small></span>
@@ -107,7 +126,7 @@
     <button class="card feature-tile" data-go-view="songs"><span class="ico">SG</span><h3>歌詞單字</h3><p>點字看中文介紹，每句有中文</p></button>
     <button class="card feature-tile" data-go-view="reading"><span class="ico">RD</span><h3>雜誌／小說閱讀</h3><p>雜誌與論文短文，點字看中文</p></button>
     <button class="card feature-tile" data-go-view="practice"><span class="ico">QZ</span><h3>練習測驗</h3><p>英翻中、聽音、配對、主題練習</p></button>
-    <button class="card feature-tile" data-go-view="roots"><span class="ico">RT</span><h3>詞根拆字</h3><p>拆開長單字，猜出大概意思</p></button>
+    <button class="card feature-tile" data-go-view="roots"><span class="ico">RT</span><h3>字根字尾</h3><p>拆開長單字，猜出大概意思</p></button>
     <button class="card feature-tile" data-go-view="grammar"><span class="ico">GR</span><h3>文法教室</h3><p>8 個句型骨架，先能開口說</p></button>
     <button class="card feature-tile" data-go-view="video"><span class="ico">VD</span><h3>影片課</h3><p>1 分鐘微課程＋推薦教學影片</p></button>
     <button class="card feature-tile" data-go-view="mistakes"><span class="ico">XX</span><h3>錯題本</h3><p>專門複習答錯的字，答對就移除</p></button>
@@ -530,13 +549,23 @@
 <section class="view" id="view-roots">
   <div class="nav-bar" id="rootNavBar"></div>
   <div id="rootFamiliesWrap">
-  <h1 style="font-size:clamp(24px,4.5vw,34px)">詞根</h1>
-  <p class="lead">長字拆成前綴＋詞根＋後綴，先猜意思。</p>
+  <h1 style="font-size:clamp(24px,4.5vw,34px)">字根字尾</h1>
+  <p class="lead">長字不用整塊背。拆成幾塊，每塊都有意思，拼起來就懂了。</p>
+  <div class="card root-plain">
+    <h3 style="font-size:19px">先懂這四個詞，後面就好懂了</h3>
+    <div class="plain-grid">
+      <div><b>名詞</b><span>東西的名字</span><small>teacher 老師、payment 付款這件事</small></div>
+      <div><b>動詞</b><span>動作</span><small>teach 教、pay 付錢、run 跑</small></div>
+      <div><b>形容詞</b><span>形容樣子</span><small>happy 開心的、big 大的</small></div>
+      <div><b>副詞</b><span>形容動作怎麼做的</span><small>quickly 快速地、slowly 慢慢地</small></div>
+    </div>
+    <p class="small" style="margin:12px 0 0;font-weight:700">一塊一塊看：<b>字首</b>放最前面，改意思（re- 再、un- 不）；<b>詞根</b>是中間的核心意思（port 搬運）；<b>字尾</b>放最後面，常常決定它是名詞、動詞、形容詞還是副詞（-ment 名詞、-ly 副詞）。下面每一塊都標好是哪一種，點進去有例字，點喇叭聽發音。</p>
+  </div>
 
   <div class="card root-hero">
     <h3 style="font-size:19px">先看一個例子：<span class="en" style="font-size:26px">export</span>（出口；輸出）</h3>
     <div class="split">
-      <span class="piece"><span class="p-en en">ex-</span><br><span class="p-zh">前綴：向外</span></span>
+      <span class="piece"><span class="p-en en">ex-</span><br><span class="p-zh">字首：向外</span></span>
       <span class="op">＋</span>
       <span class="piece"><span class="p-en en">port</span><br><span class="p-zh">詞根：搬運</span></span>
       <span class="op">＝</span>
@@ -545,29 +574,30 @@
     <p class="small" style="margin:0;font-weight:700">猜字三步驟：① 找熟悉的塊 ② 把意思拼起來 ③ 放回句子裡檢查通不通。
     注意：有些字的現在意思和拆法有點距離（例如 respect），猜完再看例句確認，不要百分之百相信拆法。</p>
     <div class="cta-row">
-      <button class="btn purple" id="rootQuizBtn" style="font-size:16px;padding:13px 22px">詞根猜字測驗（10 題）</button>
+      <button class="btn purple" id="rootQuizBtn" style="font-size:16px;padding:13px 22px">字根字尾測驗（10 題）</button>
       <span class="muted small" id="rootBestText" style="align-self:center;font-weight:800"></span>
     </div>
   </div>
 
     <div class="bar purple"><i id="rootProgressBar"></i></div>
     <p class="small muted" style="margin:10px 0 0">一次學一個家族就好。點一個家族進去，再點成員看拆解；記住了就按「我學會了」收集星星。</p>
-  </div>
 
   <div class="root-tools">
     <div class="field">
       <label>看哪一種？</label>
-      <div class="seg" id="rootFilterSeg" role="group" aria-label="詞根種類">
-        <button data-root-filter="all" aria-pressed="true">全部 35</button>
-        <button data-root-filter="prefix" aria-pressed="false">前綴</button>
+      <div class="seg" id="rootFilterSeg" role="group" aria-label="字根字尾種類">
+        <button data-root-filter="all" aria-pressed="true">全部</button>
+        <button data-root-filter="prefix" aria-pressed="false">字首</button>
         <button data-root-filter="root" aria-pressed="false">詞根</button>
-        <button data-root-filter="suffix" aria-pressed="false">後綴</button>
+        <button data-root-filter="suffix" aria-pressed="false">字尾</button>
+        <button data-root-filter="sound" aria-pressed="false">發音</button>
+        <button data-root-filter="short" aria-pressed="false">縮寫</button>
         <button data-root-filter="confuse" aria-pressed="false">易混淆</button>
       </div>
     </div>
     <div class="field">
-      <label for="rootSearch">搜尋（詞根、中文或單字）</label>
-      <input type="search" id="rootSearch" placeholder="例如 port、搬運、export">
+      <label for="rootSearch">搜尋（字首、字尾、中文或單字）</label>
+      <input type="search" id="rootSearch" placeholder="例如 -ment、名詞、payment">
     </div>
   </div>
 
@@ -742,7 +772,7 @@
     <button data-go-view="topics"><span aria-hidden="true">▦</span>主題分類</button>
     <button data-go-view="cards"><span aria-hidden="true">▤</span>單字卡</button>
     <button data-go-view="listen"><span aria-hidden="true">♪</span>聽力練習</button>
-    <button data-go-view="roots"><span aria-hidden="true">⚘</span>詞根拆字</button>
+    <button data-go-view="roots"><span aria-hidden="true">⚘</span>字根字尾</button>
     <button data-go-view="grammar"><span aria-hidden="true">§</span>文法教室</button>
     <button data-go-view="video"><span aria-hidden="true">▷</span>影片課</button>
     <button data-go-view="ear"><span aria-hidden="true">◉</span>磨耳朵</button>
@@ -896,6 +926,6 @@
 
 
 
-<script src="app.js?v=20261230-2"></script></body>
+<script src="app.js?v=20261230-3"></script></body>
 </html>
 
