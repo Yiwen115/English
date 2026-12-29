@@ -23014,7 +23014,7 @@ function zhQuizHtml(){
     +'<p class="mag-kicker">練習 · DAY '+String(cur.day).padStart(2,"0")
     +" "+esc(themeOf(cur.day))+"</p>"
     +'<h2 class="mag-title">考中文</h2>'
-    +'<p class="mag-full-how">看英文，選中文意思。題目英文會拆音節（像 cre-a-tive），'
+    +'<p class="mag-full-how">看英文，選中文意思。題目大字是原字（像 creative），下面小字拆音節（cre-a-tive），'
     +'答對 +1 星、答錯 −1 星（0–5 星）。不熟的字可以點星星自己調，或按「標不熟」，'
     +'再用「重考不熟的」只抽那些字重考。</p>'
     +'<div id="magZhQuizBody"><div class="zq-start-row">'
@@ -23070,11 +23070,11 @@ function renderZhQuiz(){
   var syl=sylOf(t);
   body.innerHTML='<p class="zq-progress">已答對 '+zhQuiz.done+" / "+zhQuiz.total
     +" · 還剩 "+zhQuiz.queue.length+" 個字"+(zhQuiz.weak?" · 重考不熟的":"")+"</p>"
-    +'<div class="zq-wordrow"><span class="zq-word zq-syl">'+esc(syl)+"</span>"
+    +'<div class="zq-wordrow"><span class="zq-word">'+esc(t.en)+"</span>"
     +(t.pos?'<span class="zq-pos">'+esc(t.pos)+"</span>":"")
     +'<button type="button" class="zq-spk" data-mag-say="'+esc(t.en)
     +'" aria-label="聽發音：'+esc(t.en)+'">🔊</button></div>'
-    +(syl!==t.en?'<p class="zq-en-plain">'+esc(t.en)+"</p>":"")
+    +(syl!==t.en?'<p class="zq-syl-small">'+esc(syl)+"</p>":"")
     +'<div class="star-row" data-mag-stars-for="'+esc(t.en)+'">'+starsHtml(t)+"</div>"
     +'<p class="zq-ask">這個英文是什麼意思？</p>'
     +'<div class="zq-opts">'+zhQuiz.opts.map(function(o,i){
@@ -23105,7 +23105,7 @@ function answerZhQuiz(i){
   }else{
     zhQuiz.wrong++;
     var homo=t.homo?esc(t.split||t.en)+" → "+esc(String(t.homo).replace(/-/g,"－")):"";
-    if(fb)fb.innerHTML='<div class="zq-fb no"><b>'+esc(sylOf(t))+" 是「"+esc(t.zh)+"」</b>"
+    if(fb)fb.innerHTML='<div class="zq-fb no"><b>'+esc(t.en)+" 是「"+esc(t.zh)+"」</b>"
       +(homo?'<span class="zq-homo">諧音 '+homo+"</span>":"")
       +starNote
       +'<span>這個字等一下會再出現一次。</span></div>'

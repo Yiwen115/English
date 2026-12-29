@@ -7280,8 +7280,7 @@ html.homo-off .zq-homo{display:none!important}
 }
 
 /* ===== 熟練度星星＋音節拆分（考中文／單字列表） ===== */
-.zq-syl{letter-spacing:.01em}
-.zq-en-plain{color:var(--muted);font-weight:800;font-size:17px;margin:2px 0 0}
+.zq-syl-small{color:var(--muted);font-weight:800;font-size:17px;letter-spacing:.02em;margin:2px 0 0}
 .zq-start-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
 .zq-start-row .mag-zhquiz-start{margin-top:0}
 .mag-zhquiz-weak{min-height:56px;font-size:17px}
