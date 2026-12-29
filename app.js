@@ -16322,7 +16322,7 @@ function bkRender(){
     +'</div></details>'
     +'<div class="bk-nav">'
     +'<button class="btn bk-prev" data-bk-prev '+(bkIdx===0?"disabled":"")+'>← 上一字</button>'
-    +'<button class="btn primary bk-next" data-bk-next>'+(bkIdx<ws.length-1?"下一字 →":"聽音選英文 →")+'</button>'
+    +'<button class="btn primary bk-next" data-bk-next>'+(bkIdx<ws.length-1?"下一字 →":"看完了，完成這一課 ✓")+'</button>'
     +'</div></div></div>';
   bkSyncHomeBtn();
 }
@@ -16403,7 +16403,7 @@ function bkFinish(){
   root.innerHTML='<div class="native-wrap" data-no-i18n><div class="card native-done">'
     +'<div class="nd-big">Day '+String(bkDay).padStart(2,"0")+' 第 '+(bkPart+1)+' 課完成'
     +'</div>'
-    +'<p style="color:var(--muted);font-weight:700">這課 '+ws.length+' 字都回想過了。'+(hasNext?"":" Day01–30 全部完成，太強了！")+'</p>'
+    +'<p style="color:var(--muted);font-weight:700">這課 '+ws.length+' 字都看過了。'+(hasNext?"":" Day01–30 全部完成，太強了！")+'</p>'
     +'<div class="native-controls">'
     +(hasNext?'<button class="btn primary" data-bk-start="'+nextDay+'-'+nextPart+'">下一課 · Day '
       +String(nextDay).padStart(2,"0")+' '+esc(window.__bookDay.themes[nextDay-1])
@@ -16474,7 +16474,7 @@ document.addEventListener("click",function(e){
       var nw=ws[bkIdx];
       if(nw&&typeof speakText==="function")speakText(nw.en,0.82);
     }else{
-      bkRecallStart();
+      bkFinish();
     }
   }
 });
@@ -21675,13 +21675,7 @@ function tapSentence(text){
       +esc(m[2])+"</button>"+esc(m[3]);
   }).join("");
 }
-function stepsHtml(){
-  var names=["整篇","文法","閱讀題","聽力測驗","回想"];
-  var at=cur.phase==="grammar"?2:(cur.step<=3?1:(cur.step===4?3:(cur.step===5?4:5)));
-  return '<div class="mag-steps">'+names.map(function(n,i){
-    var s=i+1,cls=s===at?"on":(s<at?"done":"");
-    return '<span class="'+cls+'">'+n+"</span>";}).join('<i aria-hidden="true">→</i>')+"</div>";
-}
+function stepsHtml(){return "";} /* 純看懂：沒有答題步驟列 */
 function headHtml(){
   var meta=unitLabel(cur);
   return '<div class="mag-top"><button class="back-btn" data-mag-home>‹ 首頁</button>'
@@ -21789,27 +21783,11 @@ function showPanel(raw,anchor){
     +'" aria-label="聽發音：'+esc(raw)+'">🔊</button>'
     +'<button type="button" class="mp-close" data-mag-panel-close aria-label="關閉">✕</button></div>';
   var cardHtml=formLine
-    +'<div class="mp-zh">確認意思 <b>'+esc(info.zh||"先聽發音，放到句子裡猜猜看")+"</b>"
+    +'<div class="mp-zh"><b>'+esc(info.zh||"（這個字先聽發音，看整句中文）")+"</b>"
     +(info.pos?' <span class="mp-pos">'+esc(info.pos)+"</span>":"")+"</div>"
     +homoLine+chips;
-  var canGuess=info.zh&&!/人名|女士|先生|太太|博士|數字/.test(info.zh);
-  if(canGuess){
-    var sentGuess=guessSentenceOpts(info);
-    var opts=sentGuess?sentGuess.opts:guessOpts(info);
-    pendingGuess={raw:raw,info:info,opts:opts,
-      a:sentGuess?opts.indexOf(sentGuess.correct):opts.indexOf(info.zh),
-      answered:false,cardHtml:cardHtml};
-    p.innerHTML=rowHtml
-      +'<p class="mp-guess-q">'+(sentGuess
-        ?"這個字可以用在哪一句？選一個":"先猜意思，選一個")+'</p>'
-      +'<div class="mp-guess-opts">'+opts.map(function(o,i){
-          return '<button type="button" class="mp-guess-opt" data-mag-guess="'+i+'">'
-            +esc(o)+"</button>";}).join("")+"</div>"
-      +'<div id="magGuessFb"></div>';
-  }else{
-    pendingGuess=null;
-    p.innerHTML=rowHtml+cardHtml;
-  }
+  pendingGuess=null;
+  p.innerHTML=rowHtml+cardHtml;
   /* 固定在畫面下方的彈出面板：不插進文章、不捲動頁面，讀到哪就停在哪 */
   p.hidden=false;
   p.scrollTop=0;
@@ -21820,14 +21798,8 @@ function showPanel(raw,anchor){
 }
 
 function belowHtml(){
-  var zhParas=[];
-  for(var i=0;i<cur.sents.length;i+=5)
-    zhParas.push(cur.sents.slice(i,i+5).map(function(x){return x.zh;}).join(""));
   var ph=phrasesOf();
-  return '<section class="mag-below"><h2 class="mag-below-h">✎ 中文筆記</h2>'
-    +zhParas.map(function(t){return '<p class="mag-zhpara">'+esc(t)+"</p>";}).join("")
-    +"</section>"
-    +(ph.length?'<section class="mag-below"><h2 class="mag-below-h">✎ 片詞筆記</h2>'
+  return (ph.length?'<section class="mag-below"><h2 class="mag-below-h">✎ 片詞筆記</h2>'
       +ph.map(function(x){return '<button type="button" class="mag-phrase" data-mag-say="'+esc(x.en)
         +'"><span class="ph-en">'+esc(x.en)+'</span><span class="ph-zh">'+esc(x.zh)
         +'</span><span class="ph-spk" aria-hidden="true">🔊</span></button>';}).join("")
@@ -22169,30 +22141,42 @@ function articleImgHtml(){
   return '<figure class="mag-fig mag-fig-top">'+svg
     +'<figcaption>'+esc(scene)+"</figcaption></figure>";
 }
+function nextAfterCur(){
+  if(cur.chunk+1<chunksOf(cur.day))return{day:cur.day,chunk:cur.chunk+1};
+  if(cur.day<30)return{day:cur.day+1,chunk:0};
+  return null;
+}
 function renderFull(){
   cur.step=3;cur.phase="full";
   var paras=[];
-  for(var i=0;i<cur.sents.length;i+=5)
-    paras.push(cur.sents.slice(i,i+5).map(function(s){return tapSentence(s.en);}).join(" "));
+  for(var i=0;i<cur.sents.length;i+=5){
+    var grp=cur.sents.slice(i,i+5);
+    paras.push('<p class="mag-para">'+grp.map(function(s){return tapSentence(s.en);}).join(" ")
+      +'</p><p class="mag-zhpara mag-zh-under">'+esc(grp.map(function(x){return x.zh;}).join(""))+"</p>");
+  }
+  var nx=nextAfterCur();
   render(headHtml()
     +'<article class="mag-card"><p class="mag-kicker">整篇文章 · DAY '
     +String(cur.day).padStart(2,"0")+" "+esc(themeOf(cur.day))+"</p>"
     +articleImgHtml()
     +'<h1 class="mag-title">'+esc(cur.title)+"</h1>"
     +'<p class="mag-zhtitle">'+esc(cur.zhTitle)+"</p>"
-    +'<p class="mag-full-how">直接讀整篇。藍字點下去，先猜意思，再看中文和諧音。</p>'
+    +'<p class="mag-full-how">先看每段下面的中文看懂，再讀英文。藍字點下去，直接看中文和諧音。</p>'
     +'<hr class="mag-rule">'
     +'<div class="mag-readbar" aria-label="整篇朗讀">'
     +'<button type="button" class="mag-read-btn primary" data-mag-read="0.82">▶ 整篇朗讀</button>'
     +'<button type="button" class="mag-read-btn" data-mag-read="0.55">慢速整篇</button>'
     +'<button type="button" class="mag-read-btn stop" data-mag-read-stop disabled>■ 停止</button>'
     +'<span class="mag-read-status" id="magReadStatus" aria-live="polite"></span></div>'
-    +paras.map(function(p){return '<p class="mag-para">'+p+"</p>";}).join("")
+    +paras.join("")
     +"</article>"
     +belowHtml()
     +panelHtml()
-    +'<div class="mag-nav"><button class="btn primary" data-mag-step="2">文法小題 →</button>'
-    +'<button class="btn" data-mag-step="4">跳過文法，做閱讀題</button></div>');
+    +'<div class="mag-nav">'
+    +(nx?'<button class="btn primary" data-mag-finish-next>看完了，下一課 · '
+        +esc(unitLabel(nx))+" →</button>"
+      :'<button class="btn primary" data-mag-finish-home>看完了，全部學完，回首頁</button>')
+    +'<button class="btn" data-mag-home>回首頁</button></div>');
 }
 function renderStep2(){renderGrammar();}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){
@@ -22726,8 +22710,7 @@ function renderDone(){
   render(headHtml()
     +'<div class="mag-card"><p class="mag-kicker">完成</p>'
     +'<p class="mag-done-big">'+esc(unitLabel(cur))+" 學完了</p>"
-    +'<p class="mag-zhtitle">答對 '+cur.score.ok+" / "+cur.score.total
-    +" 題。</p>"
+    +'<p class="mag-zhtitle">看懂就好。</p>'
     +'<div class="mag-wordlist">'+cur.targets.map(function(t){
       return '<button type="button" data-mag-say="'+esc(t.en)+'">'+esc(t.en)
         +"<small>"+esc(t.zh)+"</small></button>";}).join("")+"</div>"
@@ -22771,7 +22754,7 @@ function syncHome(){
   var t=document.getElementById("todayTitle");
   if(t)t.textContent=(u.allDone?"全部學完，再複習一次 · ":"")+unitLabel(u)+" · 雜誌閱讀";
   var p=document.getElementById("practiceMagTitle");
-  if(p)p.textContent=unitLabel(u)+" · 情境文章＋閱讀題";
+  if(p)p.textContent=unitLabel(u)+" · 情境文章＋中文翻譯";
   renderDayList();
 }
 function ensureView(){
@@ -22787,7 +22770,7 @@ document.addEventListener("click",function(e){
   var readBtn=e.target.closest("[data-mag-read]");
   if(readBtn){playArticle(parseFloat(readBtn.dataset.magRead)||0.82);return;}
   if(e.target.closest("[data-mag-read-stop]")){stopArticle("已停止");return;}
-  if(artPlaying&&e.target.closest("[data-mag-day],[data-mag-home],[data-mag-word],[data-mag-say],[data-mag-step],#todayStartBtn,#practiceMagBtn,[data-mag-start-next]"))stopArticle();
+  if(artPlaying&&e.target.closest("[data-mag-day],[data-mag-home],[data-mag-word],[data-mag-say],[data-mag-step],#todayStartBtn,#practiceMagBtn,[data-mag-start-next],[data-mag-finish-next],[data-mag-finish-home]"))stopArticle();
   var dayBtn=e.target.closest("[data-mag-day]");
   if(dayBtn){var dp=dayBtn.dataset.magDay.split("-");
     startUnit(parseInt(dp[0],10),parseInt(dp[1],10)||0);return;}
@@ -22795,6 +22778,12 @@ document.addEventListener("click",function(e){
   if(start){var u=nextUnit();startUnit(u.day,u.chunk);return;}
   if(e.target.closest("[data-mag-start-next]")){
     var n=nextUnit();startUnit(n.day,n.chunk);return;}
+  if(e.target.closest("[data-mag-finish-next]")){
+    var s9=st();s9.done[cur.day+"-"+cur.chunk]=1;save();syncHome();
+    var nx9=nextAfterCur();if(nx9)startUnit(nx9.day,nx9.chunk);return;}
+  if(e.target.closest("[data-mag-finish-home]")){
+    var s8=st();s8.done[cur.day+"-"+cur.chunk]=1;save();syncHome();
+    if(typeof showView==="function")showView("landing");return;}
   if(e.target.closest("[data-mag-home]")){
     if(typeof stopPronunciation==="function")stopPronunciation();
     if(typeof showView==="function")showView("landing");
@@ -23740,7 +23729,7 @@ function planText(){
   if(!hasDiag()){
     var title=document.getElementById("todayTitle");
     var m=title&&title.textContent.match(/Day\s*\d+/);
-    return "先直接學 "+(m?m[0]:"Day 01")+"，直接看整篇，點字猜意思，不用先測驗";
+    return "先直接學 "+(m?m[0]:"Day 01")+"，文章＋中文翻譯，點字直接看意思";
   }
   var o=weakOrder();
   return "照你不會的排：先練"+CAT[o[0]]+"，再"+CAT[o[1]]+"、"+CAT[o[2]]+"、"+CAT[o[3]];
