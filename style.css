@@ -6770,8 +6770,8 @@ h2{text-shadow:none!important;font-weight:900}
 .sheet-grid button{background:#fff!important;border:2px solid var(--line)!important;border-radius:14px!important;color:var(--ink)!important;font-weight:900}
 /* ---------- 首頁 ---------- */
 .simple-home{max-width:760px!important;padding-top:38px!important}
-.simple-home h1{font-size:clamp(42px,9vw,68px)!important;line-height:1.16!important;
-  text-align:left!important;margin:0 0 14px!important;color:var(--ink)!important}
+.simple-home h1{font-size:clamp(56px,12vw,88px)!important;line-height:1.16!important;
+  text-align:left!important;margin:0 0 22px!important;color:var(--ink)!important}
 .simple-home h1 .mark-y{box-shadow:inset 0 -0.34em 0 #ffe45c}
 .simple-home h1 .mark-p{box-shadow:inset 0 -0.34em 0 #ffc7d6}
 .sh-sub{text-align:left!important;font-size:17px!important;line-height:1.8;color:#39445a!important;
@@ -7093,6 +7093,14 @@ h2{text-shadow:none!important;font-weight:900}
   font-size:21px;font-weight:900;cursor:pointer}
 .mag-next-btn:active{transform:scale(.985)}
 .mag-full-how{font-size:16.5px;font-weight:800;color:#39445a;line-height:1.75;margin:14px 0 0}
+.mag-fig-top{margin:0 0 20px!important;background:var(--qw);border-radius:20px!important}
+.mag-fig-top img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;
+  border-radius:20px!important;background:var(--qw)}
+.mag-fig-top figcaption{padding:9px 4px 2px!important}
+.mag-fig-top.img-failed{min-height:180px;display:flex;align-items:center;justify-content:center;
+  padding:28px 22px;background:var(--qc)}
+.mag-fig-top.img-failed figcaption{color:#fff!important;font-size:20px!important;
+  font-weight:900;line-height:1.6;text-align:center!important;padding:0!important}
 /* 藍字就是今天的字，整篇裡也一樣藍，不換色 */
 .mag-para .mag-word.target,.mag-sent .ms-en .mag-word.target{
   background:#eef3ff!important;color:#1746c8!important;border-bottom:3px solid #1746c8!important}
