@@ -23056,13 +23056,14 @@ function renderFull(){
       +'</span><span class="aw-spk" aria-hidden="true">🔊</span></button></li>';
   }).join("");
   render(headHtml()
-    +'<div class="mag-toggles" role="group" aria-label="諧音開關">'
-    +'<button type="button" class="mag-toggle" data-mag-toggle-homo aria-pressed="true">諧音：開</button></div>'
+    +'<div class="mag-toggles" role="group" aria-label="諧音與單字中文開關">'
+    +'<button type="button" class="mag-toggle" data-mag-toggle-homo aria-pressed="true">諧音：開</button>'
+    +'<button type="button" class="mag-toggle" data-mag-toggle-wordzh aria-pressed="true">單字中文：開</button></div>'
     +'<section class="mag-card mag-words" aria-label="本單元全部單字">'
     +'<p class="mag-kicker">先看單字 · DAY '+String(cur.day).padStart(2,"0")
     +" "+esc(themeOf(cur.day))+" · 全部 "+cur.targets.length+" 個字</p>"
     +'<h1 class="mag-title">全部單字</h1>'
-    +'<p class="mag-full-how">先把全部單字看一遍：英文、中文、諧音都在這裡。點喇叭聽發音，看完往下才是文章。</p>'
+    +'<p class="mag-full-how">先把全部單字看一遍。上面可以關單字中文、關諧音，點喇叭聽發音，看完往下才是文章。</p>'
     +'<ol class="mag-allwords">'+wordRows+"</ol></section>"
     +'<article class="mag-card mag-article"><p class="mag-kicker">再看文章 · DAY '
     +String(cur.day).padStart(2,"0")+" "+esc(themeOf(cur.day))+"</p>"
@@ -23696,6 +23697,7 @@ document.addEventListener("click",function(e){
     if(typeof showView==="function")showView("landing");
     syncHome();return;}
   if(e.target.closest("[data-mag-toggle-homo]")){window.__magToggle&&window.__magToggle("homo");return;}
+  if(e.target.closest("[data-mag-toggle-wordzh]")){window.__magToggle&&window.__magToggle("wordzh");return;}
   if(e.target.closest("[data-mag-toggle-zh]")){window.__magToggle&&window.__magToggle("zh");return;}
   if(e.target.closest("[data-mag-zhquiz-start]")){startZhQuiz();return;}
   if(e.target.closest("[data-mag-zhquiz-next]")){nextZhQuiz();return;}
@@ -24717,14 +24719,15 @@ if(typeof showView==="function"&&!window.__tcWrapped){
 })();
 
 
-/* 諧音 / 中文翻譯開關：分開記住（存在瀏覽器） */
+/* 諧音 / 單字中文 / 文章中文翻譯開關：三個分開記住（存在瀏覽器） */
 (function(){
   function get(k){try{return localStorage.getItem(k)!=="0";}catch(e){return true;}}
   function set(k,v){try{localStorage.setItem(k,v?"1":"0");}catch(e){}}
-  var state={homo:get("pxEnglish.showHomo"),zh:get("pxEnglish.showZh")};
+  var state={homo:get("pxEnglish.showHomo"),zh:get("pxEnglish.showZh"),wordZh:get("pxEnglish.showWordZh")};
   function paint(){
     document.documentElement.classList.toggle("homo-off",!state.homo);
     document.documentElement.classList.toggle("zh-off",!state.zh);
+    document.documentElement.classList.toggle("wordzh-off",!state.wordZh);
     document.querySelectorAll("[data-mag-toggle-homo]").forEach(function(b){
       var t="諧音："+(state.homo?"開":"關");
       if(b.textContent!==t)b.textContent=t;
@@ -24733,9 +24736,14 @@ if(typeof showView==="function"&&!window.__tcWrapped){
       var t="中文翻譯："+(state.zh?"開":"關");
       if(b.textContent!==t)b.textContent=t;
       if(b.getAttribute("aria-pressed")!==String(state.zh))b.setAttribute("aria-pressed",String(state.zh));});
+    document.querySelectorAll("[data-mag-toggle-wordzh]").forEach(function(b){
+      var t="單字中文："+(state.wordZh?"開":"關");
+      if(b.textContent!==t)b.textContent=t;
+      if(b.getAttribute("aria-pressed")!==String(state.wordZh))b.setAttribute("aria-pressed",String(state.wordZh));});
   }
   window.__magToggle=function(which){
     if(which==="homo"){state.homo=!state.homo;set("pxEnglish.showHomo",state.homo);}
+    else if(which==="wordzh"){state.wordZh=!state.wordZh;set("pxEnglish.showWordZh",state.wordZh);}
     else{state.zh=!state.zh;set("pxEnglish.showZh",state.zh);}
     paint();
   };

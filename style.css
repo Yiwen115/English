@@ -7188,6 +7188,7 @@ img,svg,video,iframe{max-width:100%}
 html.homo-off .aw-homo,html.homo-off .mp-homo,html.homo-off .td-homo-line,
 html.homo-off .bk-recall-homo{display:none!important}
 html.zh-off .mag-article .mag-zhpara,html.zh-off .mag-article .mag-zhtitle,html.zh-off .ph-zh{display:none!important}
+html.wordzh-off .mag-allwords .aw-zh,html.wordzh-off .mag-allwords .aw-pos{display:none!important}
 .mag-readbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .mag-read-btn{flex:1 1 auto;min-width:0;white-space:normal}
 .mag-nav{flex-wrap:wrap}
