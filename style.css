@@ -7051,6 +7051,29 @@ h2{text-shadow:none!important;font-weight:900}
 .mag-para .mag-word.target,.mag-sent .ms-en .mag-word.target{
   background:#eef3ff!important;color:#1746c8!important;border-bottom:3px solid #1746c8!important}
 @media (prefers-reduced-motion:reduce){.mag-listen-btn{transition:none}}
+/* 先列全部單字，再看文章 */
+.mag-words{margin-bottom:22px}
+.mag-article{margin-top:0}
+.mag-allwords{list-style:none;margin:18px 0 4px;padding:0}
+.mag-allwords li{border-top:1.5px solid #e7e2d2}
+.mag-allwords li:last-child{border-bottom:1.5px solid #e7e2d2}
+.mag-allword{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;
+  background:none;border:none;padding:13px 4px;text-align:left;cursor:pointer;
+  font-family:inherit;color:var(--ink);min-height:58px}
+.mag-allword:active{background:var(--qw)}
+.aw-no{flex:none;width:34px;text-align:right;font-weight:900;font-size:14px;color:var(--qc)}
+.aw-main{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.aw-en{font-weight:900;font-size:21px;color:var(--qdark);overflow-wrap:anywhere}
+.aw-pos{font-size:12.5px;font-weight:700;color:#6b7280}
+.aw-zh{font-weight:800;font-size:16.5px}
+.aw-homo{flex-basis:100%;font-weight:700;font-size:14px;color:#5b6472;overflow-wrap:anywhere}
+.aw-spk{flex:none;font-size:19px}
+@media (max-width:560px){
+  .mag-allword{gap:10px;padding:12px 2px}
+  .aw-no{width:26px}
+  .aw-en{font-size:19px}
+  .aw-zh{font-size:15.5px}
+}
 
 /* 聽力測驗選項是整句，要能換行不能截斷 */
 #listenExamArea .listen-opts button,.mag-opts .mag-opt{white-space:normal!important;word-break:break-word;height:auto;min-height:56px;line-height:1.45}

@@ -15791,29 +15791,28 @@ function renderMap(root){
   var bk=(S.bookNative&&typeof S.bookNative==="object")?S.bookNative:{done:{},pos:{},last:null};
   var bkDone=bk.done||{},bkPos=bk.pos||{};
   var doneLessons=0;
-  for(var d0=1;d0<=30;d0++)for(var p0=0;p0<2;p0++)if(bkDone[d0+"-"+p0])doneLessons++;
+  for(var d0=1;d0<=30;d0++)if(bkDone[d0+"-0"]||done[d0])doneLessons++;
   var cont="";
-  if(bk.last&&!bkDone[bk.last.day+"-"+bk.last.part]){
+  if(bk.last&&!bkDone[bk.last.day+"-0"]){
     var lw=dayWords(bk.last.day);
-    var partWords=bk.last.part===0?lw.slice(0,20):lw.slice(20);
+    var partWords=lw;
     var li=Math.min(bk.last.idx||0,Math.max(0,partWords.length-1));
-    cont='<button class="td-continue" data-bk-start="'+bk.last.day+'-'+bk.last.part+'">'
+    cont='<button class="td-continue" data-bk-start="'+bk.last.day+'-0">'
       +'<span class="tdc-main"><b>繼續上次 · Day '+String(bk.last.day).padStart(2,"0")+' '
-      +esc(THEMES[bk.last.day-1])+' 第 '+(bk.last.part+1)+' 課</b>'
+      +esc(THEMES[bk.last.day-1])+'</b>'
       +'<small>第 '+(li+1)+' / '+partWords.length+' 字'+(partWords[li]?" · "+esc(partWords[li].en):"")+'</small></span>'
       +'<span class="tdc-go">繼續 →</span></button>';
   }
   root.innerHTML='<div class="td-wrap"><div class="td-head"><h1>多益 Day 課程</h1>'
-    +'<p>Day01–30 照書順序，每 Day 拆兩課情境課（每課約 20 字）。點一個 Day 直接上課：單字、諧音、情境句都在同一課。已完成 '+doneLessons+' / 60 課。</p></div>'
+    +'<p>Day01–30 照書順序，每 Day 全部單字一次看完，不分課。點一個 Day 直接上課。已完成 '+doneLessons+' / 30 天。</p></div>'
     +cont
     +'<div class="td-grid">'+THEMES.map(function(t,i){
       var d=i+1,total=dayCount(d);
-      var p0done=!!bkDone[d+"-0"],p1done=!!bkDone[d+"-1"];
-      var seen=(p0done?Math.min(20,total):Math.min(bkPos[d+"-0"]||0,Math.min(20,total)))
-        +(p1done?Math.max(0,total-20):Math.min(bkPos[d+"-1"]||0,Math.max(0,total-20)));
+      var p0done=!!bkDone[d+"-0"];
+      var seen=p0done?total:Math.min(bkPos[d+"-0"]||0,total);
       var pct=total?Math.round(seen/total*100):0;
-      var status=(p0done&&p1done)||done[d]?'<span class="done">✓ 完成</span>'
-        :p0done?"第 1 課完成":(seen>0?"上次到第 "+(seen+1)+" 字":"兩課 · "+total+" 字");
+      var status=p0done||done[d]?'<span class="done">✓ 完成</span>'
+        :(seen>0?"上次到第 "+(seen+1)+" 字":total+" 字一次看完");
       return '<button class="td-day" data-td-day="'+d+'" aria-label="Day '+d+' '+esc(t)+'，開始情境課">'
         +'<span class="no">DAY '+String(d).padStart(2,"0")+'</span>'
         +'<div class="t">'+esc(t)+'</div><div class="m">'+status+'</div>'
@@ -16226,12 +16225,21 @@ function bkState(){
   if(!S.bookNative||typeof S.bookNative!=="object")S.bookNative={done:{},pos:{},last:null};
   if(!S.bookNative.done)S.bookNative.done={};
   if(!S.bookNative.pos)S.bookNative.pos={};
+  /* 不分課：舊的兩課都完成才算這個 Day 完成，只完成前半不算 */
+  if(S.bookNative.v!==2){
+    for(var d=1;d<=30;d++){
+      if(!(S.bookNative.done[d+"-0"]&&S.bookNative.done[d+"-1"]))
+        delete S.bookNative.done[d+"-0"];
+      delete S.bookNative.done[d+"-1"];
+    }
+    S.bookNative.v=2;
+  }
+  if(S.bookNative.last)S.bookNative.last.part=0;
   return S.bookNative;
 }
 function bkKey(d,p){return d+"-"+p;}
 function bkWords(d,p){
-  var all=window.__bookDay.words(d);
-  return p===0?all.slice(0,20):all.slice(20);
+  return window.__bookDay.words(d); /* 一個 Day 全部字，不分課 */
 }
 function bkPhoto(w){
   var k=String(w.en||"").toLowerCase();
@@ -16265,7 +16273,7 @@ window.__renderBookSection=function(){
   if(host)host.innerHTML="";
 };
 function bkStart(day,part){
-  bkDay=day;bkPart=part;
+  bkDay=day;bkPart=0;part=0;
   var st=bkState(),ws=bkWords(day,part);
   bkIdx=st.done[bkKey(day,part)]?0:Math.min(st.pos[bkKey(day,part)]||0,Math.max(0,ws.length-1));
   st.last={day:day,part:part,idx:bkIdx};save();
@@ -16284,7 +16292,7 @@ function bkRender(){
   root.innerHTML='<div class="native-wrap bk-wrap" data-no-i18n><div class="card native-stage bk-stage word-page">'
     +'<div class="bk-top"><button class="bk-back" data-bk-map>‹ 課程地圖</button>'
     +'<span class="bk-top-meta">Day '+String(bkDay).padStart(2,"0")+' '+esc(window.__bookDay.themes[bkDay-1])
-    +' · 第 '+(bkPart+1)+' 課</span><span class="bk-top-pos">'+(bkIdx+1)+' / '+ws.length+'</span></div>'
+    +'</span><span class="bk-top-pos">'+(bkIdx+1)+' / '+ws.length+'</span></div>'
     +(sent.ex?'<div class="word-scene"><p class="bk-sent">'+bkTapSentence(sent.ex,w.en)+'</p></div>':"")
     +'<div class="bk-wordrow"><div class="bk-word-en'+(w.en.length>14?" long":"")+'">'+esc(w.en)+'</div>'
     +'<button class="bk-word-spk" data-say-text="'+esc(w.en)+'" aria-label="聽單字 '+esc(w.en)+'" title="點一下聽發音"></button></div>'
@@ -16322,7 +16330,7 @@ function bkRender(){
     +'</div></details>'
     +'<div class="bk-nav">'
     +'<button class="btn bk-prev" data-bk-prev '+(bkIdx===0?"disabled":"")+'>← 上一字</button>'
-    +'<button class="btn primary bk-next" data-bk-next>'+(bkIdx<ws.length-1?"下一字 →":"看完了，完成這一課 ✓")+'</button>'
+    +'<button class="btn primary bk-next" data-bk-next>'+(bkIdx<ws.length-1?"下一字 →":"看完了，完成這個 Day ✓")+'</button>'
     +'</div></div></div>';
   bkSyncHomeBtn();
 }
@@ -16349,7 +16357,7 @@ function bkRecallRender(){
   root.innerHTML='<div class="native-wrap bk-wrap" data-no-i18n><div class="card native-stage bk-stage word-page">'
     +'<div class="bk-top"><button class="bk-back" data-bk-map>‹ 課程地圖</button>'
     +'<span class="bk-top-meta">Day '+String(bkDay).padStart(2,"0")+' '+esc(window.__bookDay.themes[bkDay-1])
-    +' · 第 '+(bkPart+1)+' 課 · 聽音選英文</span>'
+    +' · 聽音選英文</span>'
     +'<span class="bk-top-pos">還剩 '+bkRecall.queue.length+' 字</span></div>'
     +(blankEx?'<div class="word-scene"><p class="bk-sent">'+esc(blankEx)+'</p></div>':"")
     +'<div class="bk-wordrow"><div class="bk-word-en">＿＿＿＿</div>'
@@ -16382,7 +16390,7 @@ function bkRecallAnswer(i){
     +(q.sent.exZh?'<span>'+esc(q.sent.exZh)+'</span>':"")+'</div>'
     +homoLine)+'</div>'
     +(ok?"":'<div class="bk-nav"><button class="btn primary" data-bk-recall-next>'
-    +(bkRecall.queue.length?"下一個字 →":"完成這一課 ✓")+'</button></div>');
+    +(bkRecall.queue.length?"下一個字 →":"完成這個 Day ✓")+'</button></div>');
   if(ok){var keepQ=q;setTimeout(function(){
     var v=fb&&fb.closest?fb.closest(".view"):null;
     if(bkRecall&&bkRecall.q===keepQ&&fb&&fb.isConnected&&(!v||v.classList.contains("active")))
@@ -16397,17 +16405,16 @@ function bkFinish(){
   if(first)addPoints(20);
   save();
   var root=document.getElementById("toeicDayRoot");if(!root)return;
-  var nextDay=bkDay,nextPart=bkPart+1;
-  if(nextPart>1){nextPart=0;nextDay++;}
+  var nextDay=bkDay+1,nextPart=0;
   var hasNext=nextDay<=30;
   root.innerHTML='<div class="native-wrap" data-no-i18n><div class="card native-done">'
-    +'<div class="nd-big">Day '+String(bkDay).padStart(2,"0")+' 第 '+(bkPart+1)+' 課完成'
+    +'<div class="nd-big">Day '+String(bkDay).padStart(2,"0")+' 完成'
     +'</div>'
-    +'<p style="color:var(--muted);font-weight:700">這課 '+ws.length+' 字都看過了。'+(hasNext?"":" Day01–30 全部完成，太強了！")+'</p>'
+    +'<p style="color:var(--muted);font-weight:700">這個 Day '+ws.length+' 字都看過了。'+(hasNext?"":" Day01–30 全部完成，太強了！")+'</p>'
     +'<div class="native-controls">'
-    +(hasNext?'<button class="btn primary" data-bk-start="'+nextDay+'-'+nextPart+'">下一課 · Day '
+    +(hasNext?'<button class="btn primary" data-bk-start="'+nextDay+'-0">下一天 · Day '
       +String(nextDay).padStart(2,"0")+' '+esc(window.__bookDay.themes[nextDay-1])
-      +' 第 '+(nextPart+1)+' 課 →</button>':"")
+      +' →</button>':"")
     +'<button class="btn" data-bk-map>課程地圖</button>'
     +'<button class="btn" data-bk-start="'+bkDay+'-'+bkPart+'">再上一次</button>'
     +'</div></div></div>';
@@ -16416,10 +16423,10 @@ function bkFinish(){
 }
 function bkNextTarget(){
   var st=bkState();
-  if(st.last&&!st.done[bkKey(st.last.day,st.last.part)])
-    return {day:st.last.day,part:st.last.part,idx:st.last.idx||0,cont:true};
-  for(var d=1;d<=30;d++)for(var part=0;part<2;part++)
-    if(!st.done[bkKey(d,part)])return {day:d,part:part,idx:st.pos[bkKey(d,part)]||0};
+  if(st.last&&!st.done[bkKey(st.last.day,0)])
+    return {day:st.last.day,part:0,idx:st.last.idx||0,cont:true};
+  for(var d=1;d<=30;d++)
+    if(!st.done[bkKey(d,0)])return {day:d,part:0,idx:st.pos[bkKey(d,0)]||0};
   return {day:1,part:0,idx:0,doneAll:true};
 }
 function bkSyncHomeBtn(){
@@ -16430,15 +16437,13 @@ function bkSyncHomeBtn(){
   b.setAttribute("data-bk-start",t.day+"-"+t.part);
   b.innerHTML=(t.doneAll?"再複習一次":(t.cont||t.idx>0?"繼續學習":"開始學習"))
     +" · Day "+String(t.day).padStart(2,"0")+" "+esc(window.__bookDay.themes[t.day-1])
-    +" 第"+(t.part+1)+"課"
     +'<span aria-hidden="true">→</span>';
 }
 window.__bkSyncHomeBtn=bkSyncHomeBtn;
 window.__bkStartDay=function(day){
-  var st=bkState();
-  var part=(st.done[bkKey(day,0)]&&!st.done[bkKey(day,1)])?1:0;
+  if(window.__magFlow&&window.__magFlow.start){window.__magFlow.start(day,0);return;}
   if(typeof showView==="function")showView("toeicday");
-  bkStart(day,part);
+  bkStart(day,0);
 };
 bkSyncHomeBtn();
 document.addEventListener("click",function(e){
@@ -16448,8 +16453,7 @@ document.addEventListener("click",function(e){
   var start=e.target.closest("[data-bk-start]");
   if(start){
     var p=start.dataset.bkStart.split("-");
-    if(typeof showView==="function")showView("toeicday");
-    bkStart(parseInt(p[0],10),parseInt(p[1],10));
+    window.__bkStartDay(parseInt(p[0],10));
     return;
   }
   if(e.target.closest("[data-bk-map]")){
@@ -16995,11 +16999,11 @@ function funState(){
 }
 function bk(){return (S.bookNative&&typeof S.bookNative==="object")?S.bookNative:{done:{},pos:{},last:null};}
 function doneLessons(){var d=bk().done||{},n=0;
-  for(var day=1;day<=30;day++)for(var p=0;p<2;p++)if(d[day+"-"+p])n++;return n;}
+  for(var day=1;day<=30;day++)if(d[day+"-0"])n++;return n;}
 function currentDay(){
   var b=bk(),d=b.done||{};
-  if(b.last&&b.last.day&&!d[b.last.day+"-"+b.last.part])return b.last.day;
-  for(var day=1;day<=30;day++)for(var p=0;p<2;p++)if(!d[day+"-"+p])return day;
+  if(b.last&&b.last.day&&!d[b.last.day+"-0"])return b.last.day;
+  for(var day=1;day<=30;day++)if(!d[day+"-0"])return day;
   return 30;
 }
 function dayTheme(day){
@@ -17046,16 +17050,16 @@ window.__refreshUsefulStats=function(){
   var mistakes=Object.keys(S.mistakes||{}).length;
   function set(id,txt){var el=document.getElementById(id);
     if(el&&el.textContent!==String(txt))el.textContent=txt;}
-  set("scorePill","課程 "+done+"/60");
-  set("statScore",done+" / 60");
+  set("scorePill","Day "+done+"/30");
+  set("statScore",done+" / 30");
   set("statLevel","Day "+String(day).padStart(2,"0"));
   set("statLevelName",dayTheme(day)||"目前進度");
   set("statStreak",acc);
   set("statAccuracy",mistakes+" 字");
-  set("pScore",done+" / 60");
-  set("levelText","已完成 "+done+" / 60 課 · 目前 Day "+String(day).padStart(2,"0")+" "+dayTheme(day));
+  set("pScore",done+" / 30");
+  set("levelText","已完成 "+done+" / 30 天 · 目前 Day "+String(day).padStart(2,"0")+" "+dayTheme(day));
   var bar=document.getElementById("levelBar");
-  if(bar)bar.style.width=Math.round(done/60*100)+"%";
+  if(bar)bar.style.width=Math.round(done/30*100)+"%";
   var ch=document.getElementById("funChMeta");
   if(ch)ch.textContent="Day "+String(day).padStart(2,"0")+" "+dayTheme(day)+" · 隨機 10 題";
 };
@@ -21373,7 +21377,7 @@ var PHRASE_DICT=[["according to","根據"],["in advance","事先"],["check in","
 ["at first","一開始"],["in fact","事實上"],["of course","當然"],["fill out","填寫"],["go up","上升"],
 ["go down","下降"],["on time","準時"],["at once","馬上"],["in the absence of","在沒有…的時候"]];
 function phrasesOf(){
-  var key=cur.day+"-"+cur.chunk,out=[],seen={};
+  var key=cur.day+"-0",out=[],seen={};
   function add(en,zh){var k=en.toLowerCase();for(var x in seen){if(x.indexOf(k)>=0||k.indexOf(x)>=0)return;}seen[k]=1;out.push({en:en,zh:zh});}
   if(EXT[key]&&EXT[key].ph)EXT[key].ph.forEach(function(p){add(p[0],p[1]);});
   cur.targets.forEach(function(t){if(/\s/.test(t.en))add(t.en,t.zh);});
@@ -21384,19 +21388,20 @@ function phrasesOf(){
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function st(){if(!S.magFlow||typeof S.magFlow!=="object")S.magFlow={done:{},wrong:{}};
-  if(S.magFlow.v!==2){S.magFlow.done={};S.magFlow.v=2;}
+  if(S.magFlow.v!==3){var oldDone=S.magFlow.done||{},keepDone={};
+    for(var dd=1;dd<=30;dd++)if(oldDone[dd+"-0"]&&oldDone[dd+"-1"])keepDone[dd+"-0"]=1;
+    S.magFlow.done=keepDone;S.magFlow.v=3;}
   if(!S.magFlow.done)S.magFlow.done={};if(!S.magFlow.wrong)S.magFlow.wrong={};return S.magFlow;}
 function dayWordsAll(d){return (window.__bookDay&&window.__bookDay.words)?window.__bookDay.words(d):[];}
 function themeOf(d){return (window.__bookDay&&window.__bookDay.themes)?window.__bookDay.themes[d-1]:"";}
-function chunksOf(d){return dayWordsAll(d).length>20?2:1;}
+function chunksOf(d){return 1;} /* 一個 Day 一次全部字，不分篇 */
 function nextUnit(){
   var done=st().done;
   for(var d=1;d<=30;d++)for(var c=0;c<chunksOf(d);c++)
     if(!done[d+"-"+c])return{day:d,chunk:c};
   return{day:1,chunk:0,allDone:true};
 }
-function unitLabel(u){return "Day "+String(u.day).padStart(2,"0")+" "+themeOf(u.day)
-  +" · 第 "+(u.chunk+1)+" 篇";}
+function unitLabel(u){return "Day "+String(u.day).padStart(2,"0")+" "+themeOf(u.day);}
 function formsOf(en){
   var t=String(en).toLowerCase(),f={};
   f[t]=1;f[t+"s"]=1;f[t+"es"]=1;f[t+"ed"]=1;f[t+"d"]=1;f[t+"ing"]=1;
@@ -21409,30 +21414,36 @@ function formsOf(en){
 }
 var cur=null; /* {day,chunk,words,targets,article,step,qs,qi,wrongQ,answered} */
 function buildUnit(day,chunk){
-  var all=dayWordsAll(day),words=chunk===0?all.slice(0,20):all.slice(20);
-  var art=ARTICLES[day+"-"+chunk]||null;
-  var ext=EXT[day+"-"+chunk]||null;
-  var zhOver=Object.assign({},art?art.zh:{},ext?ext.zh:{});
+  chunk=0; /* 不分篇：一個 Day 一次給全部字 */
+  var words=dayWordsAll(day);
+  var art=ARTICLES[day+"-0"]||null;
+  var art2=ARTICLES[day+"-1"]||null;
+  var ext=EXT[day+"-0"]||null;
+  var zhOver=Object.assign({},art?art.zh:{},art2?art2.zh:{},ext?ext.zh:{});
   var targets=words.map(function(w){
     return{en:w.en,zh:zhOver[w.en]||String(w.zh||"").split(/[；;]/)[0],
       homo:w.homo||"",split:w.split||w.en,ipa:w.ipa||"",pos:w.pos||"",
       ex:w.ex||"",exZh:w.exZh||""};
   });
-  var sents;
-  if(art){sents=art.s.map(function(x){return{en:x[0],zh:x[1]};});
-    if(ext&&ext.full)sents=ext.s.map(function(x){return{en:x[0],zh:x[1]};});
-    else if(ext&&ext.s)sents=sents.concat(ext.s.map(function(x){return{en:x[0],zh:x[1]};}));
-  }
-  else{
-    sents=words.filter(function(w){return w.ex;}).map(function(w){
-      return{en:w.ex,zh:w.exZh||""};});
-    if(!sents.length)sents=words.map(function(w){
-      return{en:"We use the word "+w.en+" at work.",zh:"我們在工作時用這個字。"};});
-    /* 直接讀整篇 */
-  }
+  var sents=[];
+  function addSents(list){(list||[]).forEach(function(x){
+    if(!sents.some(function(y){return y.en===x[0];}))sents.push({en:x[0],zh:x[1]});});}
+  if(ext&&ext.full)addSents(ext.s);
+  else{addSents(art?art.s:[]);addSents(ext?ext.s:[]);addSents(art2?art2.s:[]);}
+  /* 文章要含全部字：還沒出現的字，用它的例句補進同一篇文章 */
+  targets.forEach(function(t){
+    var f=formsOf(t.en);
+    var seen=sents.some(function(x){
+      return x.en.toLowerCase().split(/[^a-zà-öø-ÿ']+/).some(function(w){return f[w];});});
+    if(seen)return;
+    if(t.ex&&!sents.some(function(x){return x.en===t.ex;}))
+      sents.push({en:t.ex,zh:t.exZh||""});
+    else if(!t.ex)
+      sents.push({en:'We use "'+t.en+'" at work.',zh:"工作時會用到 "+t.en+"（"+t.zh+"）。"});
+  });
   return{day:day,chunk:chunk,words:words,targets:targets,art:art,sents:sents,
     title:art?art.title:("Day "+String(day).padStart(2,"0")+" Magazine"),
-    zhTitle:art?art.zhTitle:(themeOf(day)+" · 第 "+(chunk+1)+" 篇"),
+    zhTitle:art?art.zhTitle:themeOf(day),
     step:3,phase:"full",qi:0,wrongQ:[],wrongSeen:{},recalled:{},recallQ:null,score:{ok:0,total:0}};
 }
 function targetForms(){
@@ -21684,7 +21695,7 @@ function headHtml(){
 }
 function root(){return document.getElementById("magFlowRoot");}
 function render(html){magRenderedAt=Date.now();if(artPlaying)stopArticle();var r=root();if(r)r.innerHTML='<div class="mag-wrap">'+html+"</div>";
-  window.scrollTo({top:0});}
+  window.scrollTo({top:0,behavior:"instant"});}
 function panelHtml(){
   return '<div class="mag-panel" id="magPanel" hidden></div>';
 }
@@ -22142,7 +22153,6 @@ function articleImgHtml(){
     +'<figcaption>'+esc(scene)+"</figcaption></figure>";
 }
 function nextAfterCur(){
-  if(cur.chunk+1<chunksOf(cur.day))return{day:cur.day,chunk:cur.chunk+1};
   if(cur.day<30)return{day:cur.day+1,chunk:0};
   return null;
 }
@@ -22155,13 +22165,30 @@ function renderFull(){
       +'</p><p class="mag-zhpara mag-zh-under">'+esc(grp.map(function(x){return x.zh;}).join(""))+"</p>");
   }
   var nx=nextAfterCur();
+  var wordRows=cur.targets.map(function(t,i){
+    var homo=t.homo?esc(t.split||t.en)+" → "+esc(String(t.homo).replace(/-/g,"－")):"";
+    return '<li><button type="button" class="mag-allword" data-mag-say="'+esc(t.en)
+      +'" aria-label="聽發音：'+esc(t.en)+'">'
+      +'<span class="aw-no">'+(i+1)+'</span>'
+      +'<span class="aw-main"><span class="aw-en">'+esc(t.en)
+      +(t.pos?' <small class="aw-pos">'+esc(t.pos)+"</small>":"")+"</span>"
+      +'<span class="aw-zh">'+esc(t.zh)+"</span>"
+      +(homo?'<span class="aw-homo">諧音 '+homo+"</span>":"")
+      +'</span><span class="aw-spk" aria-hidden="true">🔊</span></button></li>';
+  }).join("");
   render(headHtml()
-    +'<article class="mag-card"><p class="mag-kicker">整篇文章 · DAY '
+    +'<section class="mag-card mag-words" aria-label="本單元全部單字">'
+    +'<p class="mag-kicker">先看單字 · DAY '+String(cur.day).padStart(2,"0")
+    +" "+esc(themeOf(cur.day))+" · 全部 "+cur.targets.length+" 個字</p>"
+    +'<h1 class="mag-title">全部單字</h1>'
+    +'<p class="mag-full-how">先把全部單字看一遍：英文、中文、諧音都在這裡。點喇叭聽發音，看完往下才是文章。</p>'
+    +'<ol class="mag-allwords">'+wordRows+"</ol></section>"
+    +'<article class="mag-card mag-article"><p class="mag-kicker">再看文章 · DAY '
     +String(cur.day).padStart(2,"0")+" "+esc(themeOf(cur.day))+"</p>"
     +articleImgHtml()
-    +'<h1 class="mag-title">'+esc(cur.title)+"</h1>"
+    +'<h2 class="mag-title">'+esc(cur.title)+"</h2>"
     +'<p class="mag-zhtitle">'+esc(cur.zhTitle)+"</p>"
-    +'<p class="mag-full-how">先看每段下面的中文看懂，再讀英文。藍字點下去，直接看中文和諧音。</p>'
+    +'<p class="mag-full-how">文章裡有上面全部的字。先看每段下面的中文看懂，再讀英文。藍字點下去，直接看中文和諧音。</p>'
     +'<hr class="mag-rule">'
     +'<div class="mag-readbar" aria-label="整篇朗讀">'
     +'<button type="button" class="mag-read-btn primary" data-mag-read="0.82">▶ 整篇朗讀</button>'
@@ -22173,7 +22200,7 @@ function renderFull(){
     +belowHtml()
     +panelHtml()
     +'<div class="mag-nav">'
-    +(nx?'<button class="btn primary" data-mag-finish-next>看完了，下一課 · '
+    +(nx?'<button class="btn primary" data-mag-finish-next>看完了，下一天 · '
         +esc(unitLabel(nx))+" →</button>"
       :'<button class="btn primary" data-mag-finish-home>看完了，全部學完，回首頁</button>')
     +'<button class="btn" data-mag-home>回首頁</button></div>');
@@ -22201,7 +22228,7 @@ function buildReadingQs(){
   var qs=[];
   var picks=shuffle(cur.targets).slice(0,3);
   picks.forEach(function(t){qs.push(meaningQ(t,cur.targets));});
-  var ext=EXT[cur.day+"-"+cur.chunk];
+  var ext=EXT[cur.day+"-0"];
   if(ext&&ext.comp2&&cur.art&&cur.art.comp){
     var main=ext.comp2[0],detail=cur.art.comp[1]||cur.art.comp[0],infer=ext.comp2[1];
     qs.push({kind:"閱讀理解 · 主旨 Main idea",q:main[0],opts:main[1],a:main[2],why:main[3],word:null});
@@ -22717,14 +22744,14 @@ function renderDone(){
     +panelHtml()
     +'<div class="mag-nav">'
     +(next.allDone?'<button class="btn primary" data-mag-home>全部學完了，回首頁</button>'
-      :'<button class="btn primary" data-mag-start-next>下一篇 · '
+      :'<button class="btn primary" data-mag-start-next>下一天 · '
         +esc(unitLabel(next))+" →</button>")
     +'<button class="btn" data-mag-home>回首頁</button></div>'
     +"</div>");
   syncHome();
 }
 function startUnit(day,chunk){
-  cur=buildUnit(day,chunk);
+  cur=buildUnit(day,0);
   if(typeof showView==="function")showView("magflow");
   renderFull();
 }
@@ -22732,10 +22759,7 @@ function renderDayList(){
   var box=document.getElementById("dayList");if(!box)return;
   var done=st().done,u=nextUnit(),html="";
   for(var d=1;d<=30;d++){
-    var total=chunksOf(d),doneCnt=0,chunk=0;
-    for(var c=0;c<total;c++){if(done[d+"-"+c])doneCnt++;else if(chunk===0&&doneCnt===c)chunk=c;}
-    var allDone=doneCnt>=total;
-    if(allDone)chunk=0;
+    var chunk=0,allDone=!!done[d+"-0"];
     var words=dayWordsAll(d).length;
     var isNext=!u.allDone&&u.day===d;
     html+='<button type="button" class="day-item'+(isNext?" is-next":"")+(allDone?" is-done":"")+'"'
@@ -22743,18 +22767,17 @@ function renderDayList(){
       +(isNext?'<span class="dl-badge">今天</span>':"")
       +'<span class="dl-day">Day '+String(d).padStart(2,"0")+"</span>"
       +'<span class="dl-theme">'+esc(themeOf(d))+"</span>"
-      +"<small>"+(allDone?"✓ 已完成 · 再學一次"
-        :(doneCnt>0?"第 "+(chunk+1)+" 篇 · "+words+" 個字"
-        :total+" 篇 · "+words+" 個字"))+"</small></button>";
+      +"<small>"+(allDone?"✓ 已完成 · 再學一次 · ":"")
+        +words+" 個字一次看完</small></button>";
   }
   box.innerHTML=html;
 }
 function syncHome(){
   var u=nextUnit();
   var t=document.getElementById("todayTitle");
-  if(t)t.textContent=(u.allDone?"全部學完，再複習一次 · ":"")+unitLabel(u)+" · 雜誌閱讀";
+  if(t)t.textContent=(u.allDone?"全部學完，再複習一次 · ":"")+unitLabel(u);
   var p=document.getElementById("practiceMagTitle");
-  if(p)p.textContent=unitLabel(u)+" · 情境文章＋中文翻譯";
+  if(p)p.textContent=unitLabel(u)+" · 先看全部單字，再看文章";
   renderDayList();
 }
 function ensureView(){
@@ -23729,7 +23752,7 @@ function planText(){
   if(!hasDiag()){
     var title=document.getElementById("todayTitle");
     var m=title&&title.textContent.match(/Day\s*\d+/);
-    return "先直接學 "+(m?m[0]:"Day 01")+"，文章＋中文翻譯，點字直接看意思";
+    return "先直接學 "+(m?m[0]:"Day 01")+"，先看全部單字，再看文章";
   }
   var o=weakOrder();
   return "照你不會的排：先練"+CAT[o[0]]+"，再"+CAT[o[1]]+"、"+CAT[o[2]]+"、"+CAT[o[3]];
