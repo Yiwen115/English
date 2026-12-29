@@ -7244,3 +7244,37 @@ html.homo-off .zq-homo{display:none!important}
 .mag-zhquiz-next{margin-top:14px;min-height:54px;font-size:16.5px}
 .zq-done{font-weight:900;font-size:19px;line-height:1.7;margin:20px 0 4px}
 @media (max-width:560px){.zq-opts{grid-template-columns:1fr}.mag-zhquiz-start,.mag-zhquiz-next{width:100%}}
+/* ===== Day 分層：選單 → 單字／文章／考中文，各自一頁 ===== */
+.mag-menu-list{display:grid;gap:14px;margin-top:24px}
+.mag-menu-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+  background:var(--surface2,var(--surface));border:1.5px solid var(--card-border,var(--line));
+  border-radius:18px!important;padding:20px 22px;cursor:pointer;color:var(--ink);font-family:inherit}
+.mag-menu-item:hover{border-color:var(--teal,#1746c8)}
+.mag-menu-item span:first-child{flex:1;min-width:0}
+.mag-menu-item b{display:block;font-size:24px;line-height:1.35}
+.mag-menu-item small{display:block;color:var(--muted);font-weight:700;font-size:15px;margin-top:4px;line-height:1.6}
+.mag-menu-item>span:last-child{font-size:28px;color:var(--muted);flex:none}
+.mag-layer-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}
+.mag-layer-tabs button{border:1.5px solid var(--card-border,var(--line));background:var(--surface);
+  color:var(--ink);border-radius:999px!important;padding:12px 8px;font-weight:900;font-size:17px;
+  min-height:52px;cursor:pointer;font-family:inherit}
+.mag-layer-tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* ===== 文章字距／行距拉開，單字不要黏在一起 ===== */
+.mag-article .mag-para{line-height:2.3!important;word-spacing:.22em;letter-spacing:.02em;
+  margin:0 0 22px!important}
+.mag-article .mag-para .mag-word{padding:2px 3px!important;margin:0 1px!important}
+.mag-article .mag-para .mag-word.target{padding:2px 8px!important;margin:0 2px!important}
+.mag-article .mag-zhpara{line-height:2.05;margin:-8px 0 30px!important;letter-spacing:.04em}
+.mag-allwords li{padding:2px 0}
+.mag-allword{padding:17px 6px!important;gap:16px!important;line-height:1.65}
+.aw-main{gap:5px 16px!important}
+.aw-en{letter-spacing:.02em}
+.aw-homo{line-height:1.65;margin-top:2px}
+@media (min-width:900px){.mag-allwords{column-gap:60px}}
+@media (max-width:560px){
+  .mag-menu-item{padding:17px 18px}
+  .mag-menu-item b{font-size:22px}
+  .mag-layer-tabs button{font-size:16px;padding:11px 4px}
+  .mag-article .mag-para{line-height:2.25!important;word-spacing:.16em}
+  .mag-allword{padding:15px 2px!important;gap:11px!important}
+}

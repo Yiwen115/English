@@ -22970,9 +22970,14 @@ function zhQuizHtml(){
     +'<button type="button" class="btn primary mag-zhquiz-start" data-mag-zhquiz-start>開始考中文 →</button>'
     +"</div></section>";
 }
+var lastZhOrder="",lastZhOpts="";
 function startZhQuiz(){
   var pool=cur.targets.filter(function(t){return t&&t.en&&t.zh;});
-  zhQuiz={queue:shuffle(pool),total:pool.length,done:0,wrong:0,answered:false,opts:[],a:0};
+  /* 每次開始都洗牌，而且保證跟上一次順序不一樣 */
+  var q=shuffle(pool),guard=0;
+  while(pool.length>1&&q.map(function(t){return t.en;}).join("|")===lastZhOrder&&guard++<20)q=shuffle(pool);
+  lastZhOrder=q.map(function(t){return t.en;}).join("|");
+  zhQuiz={queue:q,total:pool.length,done:0,wrong:0,answered:false,opts:[],a:0};
   renderZhQuiz();
 }
 function renderZhQuiz(){
@@ -22989,7 +22994,12 @@ function renderZhQuiz(){
   shuffle(cur.targets).forEach(function(x){
     if(distract.length>=3||!x.zh||x.zh===t.zh||seen[x.zh])return;
     seen[x.zh]=1;distract.push(x.zh);});
+  /* 選項順序也每次洗牌，不跟上一題同一種排法 */
   zhQuiz.opts=shuffle([t.zh].concat(distract));
+  var og=0;
+  while(zhQuiz.opts.length>1&&zhQuiz.opts.join("|")===lastZhOpts&&og++<20)
+    zhQuiz.opts=shuffle(zhQuiz.opts);
+  lastZhOpts=zhQuiz.opts.join("|");
   zhQuiz.a=zhQuiz.opts.indexOf(t.zh);
   zhQuiz.answered=false;
   body.innerHTML='<p class="zq-progress">已答對 '+zhQuiz.done+" / "+zhQuiz.total
@@ -23035,15 +23045,39 @@ function nextZhQuiz(){
   zhQuiz.queue.splice(Math.min(3,zhQuiz.queue.length),0,t);
   renderZhQuiz();
 }
+function layerHead(active){
+  var tabs=[["words","單字"],["article","文章"],["quiz","考中文"]];
+  return '<div class="mag-top"><button class="back-btn" data-mag-layer-menu>‹ 返回 Day '
+    +String(cur.day).padStart(2,"0")+'</button>'
+    +'<span class="mag-meta">'+esc(unitLabel(cur))+" · "+cur.targets.length+" 個字</span></div>"
+    +'<nav class="mag-layer-tabs" aria-label="Day 內容選單">'
+    +tabs.map(function(t){
+      return '<button type="button" data-mag-layer="'+t[0]+'"'
+        +(t[0]===active?' aria-current="page" class="on"':"")+">"+t[1]+"</button>";}).join("")
+    +"</nav>";
+}
 function renderFull(){
-  cur.step=3;cur.phase="full";
-  var paras=[];
-  for(var i=0;i<cur.sents.length;i+=5){
-    var grp=cur.sents.slice(i,i+5);
-    paras.push('<p class="mag-para">'+grp.map(function(s){return tapSentence(s.en);}).join(" ")
-      +'</p><p class="mag-zhpara mag-zh-under">'+esc(grp.map(function(x){return x.zh;}).join(""))+"</p>");
-  }
+  /* Day 選單層：先選單字／文章／考中文，不再全部擠同一頁 */
+  cur.step=3;cur.phase="full";zhQuiz=null;
   var nx=nextAfterCur();
+  render(headHtml()
+    +'<section class="mag-card mag-menu" aria-label="Day 選單">'
+    +'<p class="mag-kicker">DAY '+String(cur.day).padStart(2,"0")+" "+esc(themeOf(cur.day))+"</p>"
+    +'<h1 class="mag-title">Day '+String(cur.day).padStart(2,"0")+" "+esc(themeOf(cur.day))+"</h1>"
+    +'<p class="mag-full-how">選一個進去看，看完可以返回這一層。</p>'
+    +'<div class="mag-menu-list">'
+    +'<button type="button" class="mag-menu-item" data-mag-layer="words"><span><b>單字</b><small>全部 '+cur.targets.length+' 個字，英文＋中文＋諧音</small></span><span aria-hidden="true">›</span></button>'
+    +'<button type="button" class="mag-menu-item" data-mag-layer="article"><span><b>文章</b><small>'+esc(cur.title)+'，中文翻譯在下面</small></span><span aria-hidden="true">›</span></button>'
+    +'<button type="button" class="mag-menu-item" data-mag-layer="quiz"><span><b>考中文</b><small>看英文選中文，每次題目順序都不一樣</small></span><span aria-hidden="true">›</span></button>'
+    +"</div></section>"
+    +'<div class="mag-nav">'
+    +(nx?'<button class="btn primary" data-mag-finish-next>看完了，下一天 · '
+        +esc(unitLabel(nx))+" →</button>"
+      :'<button class="btn primary" data-mag-finish-home>看完了，全部學完，回首頁</button>')
+    +'<button class="btn" data-mag-home>回首頁</button></div>');
+}
+function renderWordsLayer(){
+  cur.step=3;cur.phase="full";
   var wordRows=cur.targets.map(function(t,i){
     var homo=t.homo?esc(t.split||t.en)+" → "+esc(String(t.homo).replace(/-/g,"－")):"";
     return '<li><button type="button" class="mag-allword" data-mag-say="'+esc(t.en)
@@ -23055,24 +23089,36 @@ function renderFull(){
       +(homo?'<span class="aw-homo">諧音 '+homo+"</span>":"")
       +'</span><span class="aw-spk" aria-hidden="true">🔊</span></button></li>';
   }).join("");
-  render(headHtml()
+  render(layerHead("words")
     +'<div class="mag-toggles" role="group" aria-label="諧音與單字中文開關">'
     +'<button type="button" class="mag-toggle" data-mag-toggle-homo aria-pressed="true">諧音：開</button>'
     +'<button type="button" class="mag-toggle" data-mag-toggle-wordzh aria-pressed="true">單字中文：開</button></div>'
     +'<section class="mag-card mag-words" aria-label="本單元全部單字">'
-    +'<p class="mag-kicker">先看單字 · DAY '+String(cur.day).padStart(2,"0")
+    +'<p class="mag-kicker">單字 · DAY '+String(cur.day).padStart(2,"0")
     +" "+esc(themeOf(cur.day))+" · 全部 "+cur.targets.length+" 個字</p>"
     +'<h1 class="mag-title">全部單字</h1>'
-    +'<p class="mag-full-how">先把全部單字看一遍。上面可以關單字中文、關諧音，點喇叭聽發音，看完往下才是文章。</p>'
+    +'<p class="mag-full-how">上面可以關單字中文、關諧音，點喇叭聽發音。</p>'
     +'<ol class="mag-allwords">'+wordRows+"</ol></section>"
-    +'<article class="mag-card mag-article"><p class="mag-kicker">再看文章 · DAY '
+    +'<div class="mag-nav"><button class="btn primary" data-mag-layer="article">去看文章 →</button>'
+    +'<button class="btn" data-mag-layer-menu>返回 Day 選單</button></div>');
+}
+function renderArticleLayer(){
+  cur.step=3;cur.phase="full";
+  var paras=[];
+  for(var i=0;i<cur.sents.length;i+=5){
+    var grp=cur.sents.slice(i,i+5);
+    paras.push('<p class="mag-para">'+grp.map(function(s){return tapSentence(s.en);}).join(" ")
+      +'</p><p class="mag-zhpara mag-zh-under">'+esc(grp.map(function(x){return x.zh;}).join(""))+"</p>");
+  }
+  render(layerHead("article")
+    +'<article class="mag-card mag-article"><p class="mag-kicker">文章 · DAY '
     +String(cur.day).padStart(2,"0")+" "+esc(themeOf(cur.day))+"</p>"
     +'<div class="mag-toggles mag-article-toggles" role="group" aria-label="中文翻譯開關">'
     +'<button type="button" class="mag-toggle" data-mag-toggle-zh aria-pressed="true">中文翻譯：開</button></div>'
     +articleImgHtml()
     +'<h2 class="mag-title">'+esc(cur.title)+"</h2>"
     +'<p class="mag-zhtitle">'+esc(cur.zhTitle)+"</p>"
-    +'<p class="mag-full-how">文章裡有上面全部的字。中文翻譯在每段下面，上面開關可以關掉。藍字點下去，直接看中文和諧音。</p>'
+    +'<p class="mag-full-how">文章裡有今天全部的字。中文翻譯在每段下面，上面開關可以關掉。藍字點下去，直接看中文和諧音。</p>'
     +'<hr class="mag-rule">'
     +'<div class="mag-readbar" aria-label="整篇朗讀">'
     +'<button type="button" class="mag-read-btn primary" data-mag-read="0.82">▶ 整篇朗讀</button>'
@@ -23082,13 +23128,15 @@ function renderFull(){
     +paras.join("")
     +"</article>"
     +belowHtml()
-    +zhQuizHtml()
     +panelHtml()
-    +'<div class="mag-nav">'
-    +(nx?'<button class="btn primary" data-mag-finish-next>看完了，下一天 · '
-        +esc(unitLabel(nx))+" →</button>"
-      :'<button class="btn primary" data-mag-finish-home>看完了，全部學完，回首頁</button>')
-    +'<button class="btn" data-mag-home>回首頁</button></div>');
+    +'<div class="mag-nav"><button class="btn primary" data-mag-layer="quiz">去考中文 →</button>'
+    +'<button class="btn" data-mag-layer-menu>返回 Day 選單</button></div>');
+}
+function renderQuizLayer(){
+  cur.step=3;cur.phase="full";zhQuiz=null;
+  render(layerHead("quiz")
+    +zhQuizHtml()
+    +'<div class="mag-nav"><button class="btn" data-mag-layer-menu>返回 Day 選單</button></div>');
 }
 function renderStep2(){renderGrammar();}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){
@@ -23678,7 +23726,14 @@ document.addEventListener("click",function(e){
   var readBtn=e.target.closest("[data-mag-read]");
   if(readBtn){playArticle(parseFloat(readBtn.dataset.magRead)||0.82);return;}
   if(e.target.closest("[data-mag-read-stop]")){stopArticle("已停止");return;}
-  if(artPlaying&&e.target.closest("[data-mag-day],[data-mag-home],[data-mag-word],[data-mag-say],[data-mag-step],#todayStartBtn,#practiceMagBtn,[data-mag-start-next],[data-mag-finish-next],[data-mag-finish-home]"))stopArticle();
+  if(artPlaying&&e.target.closest("[data-mag-day],[data-mag-home],[data-mag-word],[data-mag-say],[data-mag-step],[data-mag-layer],[data-mag-layer-menu],#todayStartBtn,#practiceMagBtn,[data-mag-start-next],[data-mag-finish-next],[data-mag-finish-home]"))stopArticle();
+  var layerBtn=e.target.closest("[data-mag-layer]");
+  if(layerBtn){var ly=layerBtn.dataset.magLayer;
+    if(ly==="words")renderWordsLayer();
+    else if(ly==="article")renderArticleLayer();
+    else if(ly==="quiz")renderQuizLayer();
+    return;}
+  if(e.target.closest("[data-mag-layer-menu]")){renderFull();return;}
   var dayBtn=e.target.closest("[data-mag-day]");
   if(dayBtn){var dp=dayBtn.dataset.magDay.split("-");
     startUnit(parseInt(dp[0],10),parseInt(dp[1],10)||0);return;}
