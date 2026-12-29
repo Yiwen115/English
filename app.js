@@ -22882,7 +22882,7 @@ function headHtml(){
     +stepsHtml();
 }
 function root(){return document.getElementById("magFlowRoot");}
-function render(html){magRenderedAt=Date.now();if(artPlaying)stopArticle();var r=root();if(r)r.innerHTML='<div class="mag-wrap">'+html+"</div>";
+function render(html){magRenderedAt=Date.now();if(artPlaying)stopArticle();stopDayEar();var r=root();if(r)r.innerHTML='<div class="mag-wrap">'+html+"</div>";
   window.scrollTo({top:0,behavior:"instant"});}
 function panelHtml(){
   return '<div class="mag-panel" id="magPanel" hidden></div>';
@@ -23508,7 +23508,7 @@ function nextZhQuiz(){
   renderZhQuiz();
 }
 function layerHead(active){
-  var tabs=[["words","單字"],["article","文章"],["quiz","考中文"]];
+  var tabs=[["words","單字"],["article","文章"],["quiz","考中文"],["ear","磨耳朵"]];
   return '<div class="mag-top"><button class="back-btn" data-mag-layer-menu>‹ 返回 Day '
     +String(cur.day).padStart(2,"0")+'</button>'
     +'<span class="mag-meta">'+esc(unitLabel(cur))+" · "+cur.targets.length+" 個字</span></div>"
@@ -23531,6 +23531,7 @@ function renderFull(){
     +'<button type="button" class="mag-menu-item" data-mag-layer="words"><span><b>單字</b><small>全部 '+cur.targets.length+' 個字，英文＋中文＋諧音</small></span><span aria-hidden="true">›</span></button>'
     +'<button type="button" class="mag-menu-item" data-mag-layer="article"><span><b>文章</b><small>'+esc(cur.title)+'，中文翻譯在下面</small></span><span aria-hidden="true">›</span></button>'
     +'<button type="button" class="mag-menu-item" data-mag-layer="quiz"><span><b>考中文</b><small>看英文選中文，答對加星、答錯減星，不熟的可以重考</small></span><span aria-hidden="true">›</span></button>'
+    +'<button type="button" class="mag-menu-item" data-mag-layer="ear"><span><b>磨耳朵</b><small>全部 '+cur.targets.length+' 個字，英文 → 中文 → 例句一直循環唸，不用手按</small></span><span aria-hidden="true">›</span></button>'
     +"</div></section>"
     +'<div class="mag-nav">'
     +(nx?'<button class="btn primary" data-mag-finish-next>看完了，下一天 · '
@@ -23606,6 +23607,180 @@ function renderQuizLayer(){
   render(layerHead("quiz")
     +zhQuizHtml()
     +'<div class="mag-nav"><button class="btn" data-mag-layer-menu>返回 Day 選單</button></div>');
+}
+
+/* ===== Day 磨耳朵：唸這個 Day 全部單字，英文→中文→例句（慢速＋正常），循環 ===== */
+var dayEar={idx:0,round:1,playing:false,started:false,finished:false,speed:1,loop:true,token:0,timer:null,wake:null};
+function dayEarWord(){return cur&&cur.targets?cur.targets[dayEar.idx]||null:null;}
+function dayEarEx(t){
+  if(t.ex)return{en:t.ex,zh:t.exZh||""};
+  var f=formsOf(t.en);
+  for(var i=0;i<cur.sents.length;i++){
+    var ws=cur.sents[i].en.toLowerCase().split(/[^a-zà-öø-ÿ']+/);
+    if(ws.some(function(w){return f[w];}))return cur.sents[i];
+  }
+  return{en:"",zh:""};
+}
+function stopDayEar(){
+  if(!dayEar)return;
+  dayEar.playing=false;dayEar.token++;
+  if(dayEar.timer)clearTimeout(dayEar.timer);
+  try{if("speechSynthesis" in window)speechSynthesis.cancel();}catch(e){}
+  if(dayEar.wake){try{dayEar.wake.release();}catch(e){}dayEar.wake=null;}
+}
+function dayEarPaint(step){
+  var t=dayEarWord();if(!t)return;
+  var ex=dayEarEx(t);
+  var set=function(id,txt){var el=document.getElementById(id);if(el)el.textContent=txt;};
+  set("magEarPos","第 "+(dayEar.idx+1)+" / "+cur.targets.length+" 字 · 第 "+dayEar.round+" 輪"
+    +(dayEar.finished?" · 唸完了":""));
+  set("magEarWord",t.en);
+  set("magEarSub",[t.ipa||"",t.pos||"",t.homo?"諧音 "+String(t.homo).replace(/-/g,"－"):""]
+    .filter(Boolean).join("　"));
+  set("magEarZh",t.zh);
+  set("magEarEx",ex.en);
+  set("magEarExZh",ex.zh);
+  var bar=document.getElementById("magEarBar");
+  if(bar)bar.style.width=((dayEar.idx+(dayEar.finished?1:0))/cur.targets.length*100)+"%";
+  var play=document.getElementById("magEarPlay");
+  if(play){play.textContent=dayEar.playing?"❚❚ 暫停"
+      :(dayEar.finished?"▶ 再唸一次":(dayEar.started?"▶ 繼續":"▶ 開始唸"));
+    play.setAttribute("aria-pressed",String(dayEar.playing));}
+  var sp=document.getElementById("magEarSpeed");
+  if(sp)sp.textContent="速度 "+dayEar.speed+"x";
+  var lp=document.getElementById("magEarLoop");
+  if(lp){lp.textContent="循環 "+(dayEar.loop?"開":"關");
+    lp.setAttribute("aria-pressed",String(dayEar.loop));}
+  [["magEarWord","en"],["magEarZh","zh"],["magEarEx","ex"]].forEach(function(pr){
+    var el=document.getElementById(pr[0]);
+    if(el)el.classList.toggle("on",step===pr[1]);
+  });
+  document.querySelectorAll("[data-mag-ear-jump]").forEach(function(b,i){
+    b.classList.toggle("on",i===dayEar.idx);
+    if(i===dayEar.idx)b.setAttribute("aria-current","true");
+    else b.removeAttribute("aria-current");
+  });
+}
+function dayEarVoice(lang){
+  var voices=[];try{voices=speechSynthesis.getVoices();}catch(e){}
+  if(lang.indexOf("zh")===0)
+    return voices.find(function(v){return v.lang==="zh-TW";})
+      ||voices.find(function(v){return v.lang&&v.lang.indexOf("zh")===0;})||null;
+  return voices.find(function(v){return v.lang==="en-US";})
+    ||voices.find(function(v){return v.lang&&v.lang.indexOf("en")===0;})||null;
+}
+function dayEarSpeak(text,lang,rate,token,done){
+  var finished=false;
+  var finish=function(){if(finished||token!==dayEar.token)return;finished=true;done();};
+  try{
+    if(!("speechSynthesis" in window))throw new Error("no tts");
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang=lang;u.rate=rate;
+    var v=dayEarVoice(lang);if(v)u.voice=v;
+    u.onend=finish;u.onerror=finish;
+    if(speechSynthesis.paused)speechSynthesis.resume();
+    speechSynthesis.speak(u);
+    var units=lang.indexOf("zh")===0?String(text).length
+      :String(text).split(/\s+/).filter(Boolean).length;
+    var per=lang.indexOf("zh")===0?460:820;
+    setTimeout(finish,units*per/rate+1600);
+  }catch(e){setTimeout(finish,600);}
+}
+function dayEarAlive(){
+  var el=document.getElementById("magEarWord");
+  return !!(el&&el.closest(".view.active"));
+}
+function dayEarPlayWord(){
+  var t=dayEarWord();
+  if(!dayEar.playing||!t)return;
+  if(!dayEarAlive()){stopDayEar();return;}
+  var ex=dayEarEx(t),s=dayEar.speed,token=++dayEar.token;
+  var steps=[
+    ["en",t.en,"en-US",0.85*s,420],
+    ["zh",t.zh,"zh-TW",0.98*s,520],
+    ["ex",ex.en,"en-US",0.55*s,560],
+    ["ex",ex.en,"en-US",0.92*s,1500]
+  ].filter(function(st){return st[1];});
+  var i=0;
+  var next=function(){
+    if(token!==dayEar.token||!dayEar.playing)return;
+    if(!dayEarAlive()){stopDayEar();return;}
+    if(i>=steps.length){dayEarAdvance();return;}
+    var st=steps[i++];
+    dayEarPaint(st[0]);
+    dayEarSpeak(st[1],st[2],st[3],token,function(){
+      dayEar.timer=setTimeout(next,st[4]);
+    });
+  };
+  dayEarPaint("en");
+  next();
+}
+function dayEarAdvance(){
+  if(dayEar.idx<cur.targets.length-1){dayEar.idx++;dayEarPlayWord();return;}
+  if(dayEar.loop){dayEar.round++;dayEar.idx=0;dayEarPlayWord();return;}
+  dayEar.finished=true;dayEar.playing=false;dayEar.token++;
+  if(dayEar.wake){try{dayEar.wake.release();}catch(e){}dayEar.wake=null;}
+  dayEarPaint("");
+}
+function dayEarSetPlaying(on){
+  if(on){
+    if(dayEar.finished){dayEar.finished=false;dayEar.idx=0;dayEar.round=1;}
+    dayEar.playing=true;dayEar.started=true;
+    try{if("wakeLock" in navigator&&!dayEar.wake)
+      navigator.wakeLock.request("screen").then(function(l){dayEar.wake=l;
+        l.addEventListener("release",function(){dayEar.wake=null;});})
+        .catch(function(){});}catch(e){}
+    dayEarPlayWord();
+  }else{
+    stopDayEar();dayEarPaint("");
+  }
+}
+function dayEarStep(dir){
+  if(!cur||!cur.targets.length)return;
+  dayEar.finished=false;
+  dayEar.idx=(dayEar.idx+dir+cur.targets.length)%cur.targets.length;
+  if(dayEar.playing)dayEarPlayWord();else dayEarPaint("");
+}
+function renderEarLayer(){
+  cur.step=3;cur.phase="full";zhQuiz=null;
+  stopDayEar();
+  dayEar.idx=0;dayEar.round=1;dayEar.started=false;dayEar.finished=false;
+  var list=cur.targets.map(function(t,i){
+    return '<button type="button" class="mag-ear-item" data-mag-ear-jump="'+i
+      +'" aria-label="從 '+esc(t.en)+' 開始唸">'
+      +'<span class="mei-no">'+(i+1)+'</span><span class="mei-en">'+esc(t.en)+'</span>'
+      +'<small>'+esc(t.zh)+'</small></button>';
+  }).join("");
+  render(layerHead("ear")
+    +'<section class="mag-card mag-ear" aria-label="Day 磨耳朵">'
+    +'<p class="mag-kicker">磨耳朵 · DAY '+String(cur.day).padStart(2,"0")
+    +" "+esc(themeOf(cur.day))+'</p>'
+    +'<h1 class="mag-title">磨耳朵</h1>'
+    +'<p class="mag-full-how">唸這個 Day 全部 '+cur.targets.length
+    +' 個字：英文 → 中文 → 例句（慢速一次、正常一次），唸完自動從頭循環。'
+    +'按開始就不用管它，點下面的字可以跳過去唸。</p>'
+    +'<div class="mag-ear-player">'
+    +'<div class="mag-ear-pos" id="magEarPos"></div>'
+    +'<div class="mag-ear-word" id="magEarWord">—</div>'
+    +'<div class="mag-ear-sub" id="magEarSub"></div>'
+    +'<div class="mag-ear-zh" id="magEarZh"></div>'
+    +'<div class="mag-ear-ex" id="magEarEx"></div>'
+    +'<div class="mag-ear-exzh" id="magEarExZh"></div>'
+    +'<div class="mag-ear-bar"><i id="magEarBar"></i></div>'
+    +'<div class="mag-ear-controls">'
+    +'<button type="button" class="btn" data-mag-ear-prev aria-label="上一個字">← 上一字</button>'
+    +'<button type="button" class="btn primary mag-ear-play" id="magEarPlay" data-mag-ear-play aria-pressed="false">▶ 開始唸</button>'
+    +'<button type="button" class="btn" data-mag-ear-next aria-label="下一個字">下一字 →</button>'
+    +'</div>'
+    +'<div class="mag-ear-opts">'
+    +'<button type="button" class="btn" id="magEarSpeed" data-mag-ear-speed aria-label="切換速度">速度 1x</button>'
+    +'<button type="button" class="btn" id="magEarLoop" data-mag-ear-loop aria-pressed="true">循環 開</button>'
+    +'</div></div>'
+    +'<div class="mag-ear-list" aria-label="這個 Day 全部單字，點了跳過去唸">'+list+'</div>'
+    +'</section>'
+    +'<div class="mag-nav"><button class="btn" data-mag-layer-menu>返回 Day 選單</button></div>');
+  dayEarPaint("");
 }
 function renderStep2(){renderGrammar();}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){
@@ -24202,7 +24377,19 @@ document.addEventListener("click",function(e){
     if(ly==="words")renderWordsLayer();
     else if(ly==="article")renderArticleLayer();
     else if(ly==="quiz")renderQuizLayer();
+    else if(ly==="ear")renderEarLayer();
     return;}
+  if(e.target.closest("[data-mag-ear-play]")){dayEarSetPlaying(!dayEar.playing);return;}
+  if(e.target.closest("[data-mag-ear-prev]")){dayEarStep(-1);return;}
+  if(e.target.closest("[data-mag-ear-next]")){dayEarStep(1);return;}
+  if(e.target.closest("[data-mag-ear-speed]")){
+    dayEar.speed=dayEar.speed===1?0.75:(dayEar.speed===0.75?0.55:1);
+    if(dayEar.playing)dayEarPlayWord();else dayEarPaint("");return;}
+  if(e.target.closest("[data-mag-ear-loop]")){
+    dayEar.loop=!dayEar.loop;dayEarPaint("");return;}
+  var earJump=e.target.closest("[data-mag-ear-jump]");
+  if(earJump){dayEar.idx=parseInt(earJump.dataset.magEarJump,10)||0;
+    dayEar.finished=false;dayEarSetPlaying(true);return;}
   if(e.target.closest("[data-mag-layer-menu]")){renderFull();return;}
   var dayBtn=e.target.closest("[data-mag-day]");
   if(dayBtn){var dp=dayBtn.dataset.magDay.split("-");
