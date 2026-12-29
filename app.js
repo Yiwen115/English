@@ -22191,7 +22191,7 @@ function st(){if(!S.magFlow||typeof S.magFlow!=="object")S.magFlow={done:{},wron
   if(S.magFlow.v!==3){var oldDone=S.magFlow.done||{},keepDone={};
     for(var dd=1;dd<=30;dd++)if(oldDone[dd+"-0"]&&oldDone[dd+"-1"])keepDone[dd+"-0"]=1;
     S.magFlow.done=keepDone;S.magFlow.v=3;}
-  if(!S.magFlow.done)S.magFlow.done={};if(!S.magFlow.wrong)S.magFlow.wrong={};return S.magFlow;}
+  if(!S.magFlow.done)S.magFlow.done={};if(!S.magFlow.wrong)S.magFlow.wrong={};if(!S.magFlow.stars||typeof S.magFlow.stars!=="object")S.magFlow.stars={};if(!S.magFlow.flagged||typeof S.magFlow.flagged!=="object")S.magFlow.flagged={};return S.magFlow;}
 function dayWordsAll(d){return (window.__bookDay&&window.__bookDay.words)?window.__bookDay.words(d):[];}
 function themeOf(d){return (window.__bookDay&&window.__bookDay.themes)?window.__bookDay.themes[d-1]:"";}
 function chunksOf(d){return 1;} /* 一個 Day 一次全部字，不分篇 */
@@ -22957,36 +22957,101 @@ function nextAfterCur(){
   if(cur.day<30)return{day:cur.day+1,chunk:0};
   return null;
 }
-/* ===== 考中文：看英文選中文意思（當天 Day 全部字，答錯同輪再出現） ===== */
+/* ===== 考中文：看英文選中文意思（當天 Day 全部字，答錯同輪再出現） =====
+   熟練度星星：每字 0–5 星，答對 +1、答錯 −1，存在瀏覽器（S.magFlow.stars）。
+   星星可以自己點來調；另外可以「標不熟」（S.magFlow.flagged）。
+   「重考不熟的」只抽標記過、或考過但只有 0–2 星的字，洗牌出題。 */
 var zhQuiz=null;
+function starKey(t){return String((t&&t.en)||"").toLowerCase();}
+function starOf(t){var v=st().stars[starKey(t)];
+  return typeof v==="number"?Math.max(0,Math.min(5,v)):0;}
+function isFlagged(t){return !!st().flagged[starKey(t)];}
+function isWeak(t){return isFlagged(t)||(starKey(t) in st().stars&&starOf(t)<=2);}
+function weakTargets(){return cur.targets.filter(function(t){return t&&t.en&&t.zh&&isWeak(t);});}
+function sylOf(t){
+  if(t._syl)return t._syl;
+  var out=String(t.split||"").trim();
+  if(out.indexOf("-")<0&&/^[A-Za-z][A-Za-z' ]*$/.test(t.en)){
+    try{if(typeof libSplitInfo==="function"){
+      var si=libSplitInfo({en:t.en,key:starKey(t),zh:t.zh,pos:t.pos||"",ipa:t.ipa||"",homo:""});
+      if(si&&si.parts&&si.parts.length>1)out=si.parts.join("-");
+    }}catch(e){}
+  }
+  t._syl=out||t.en;return t._syl;
+}
+function starText(t){var n=starOf(t),out="";
+  for(var i=1;i<=5;i++)out+=i<=n?"★":"☆";return out;}
+function starsHtml(t){
+  var n=starOf(t),flag=isFlagged(t),html='<span class="star-label">熟練度</span>'
+    +'<span class="star-btns" role="group" aria-label="'+esc(t.en)+' 熟練度，目前 '+n+' 星，點星星自己調">';
+  for(var i=1;i<=5;i++)
+    html+='<button type="button" class="star-btn'+(i<=n?" on":"")+'" data-mag-star="'
+      +esc(t.en)+"|"+i+'" aria-label="把 '+esc(t.en)+' 設成 '+i+' 星" aria-pressed="'
+      +(i<=n)+'">'+(i<=n?"★":"☆")+"</button>";
+  html+='</span><span class="star-num">'+n+' / 5 星</span>'
+    +'<button type="button" class="flag-btn'+(flag?" on":"")+'" data-mag-flag="'+esc(t.en)
+    +'" aria-pressed="'+flag+'">'+(flag?"★ 已標不熟":"☆ 標不熟")+"</button>";
+  return html;
+}
+function targetByEn(en){var k=String(en||"").toLowerCase(),hit=null;
+  cur.targets.forEach(function(t){if(starKey(t)===k)hit=t;});return hit;}
+function refreshStars(en){
+  var t=targetByEn(en);if(!t)return;
+  document.querySelectorAll("[data-mag-stars-for]").forEach(function(box){
+    if(String(box.dataset.magStarsFor).toLowerCase()===starKey(t))box.innerHTML=starsHtml(t);});
+  refreshWeakUI();
+}
+function refreshWeakUI(){
+  var n=weakTargets().length;
+  document.querySelectorAll("[data-mag-weak-count]").forEach(function(el){el.textContent=n;});
+  document.querySelectorAll("[data-mag-zhquiz-weak]").forEach(function(b){
+    b.disabled=n===0;
+    b.textContent="重考不熟的（"+n+" 個）";});
+}
 function zhQuizHtml(){
+  var weak=weakTargets().length;
   return '<section class="mag-card mag-zhquiz" aria-label="考中文練習">'
     +'<p class="mag-kicker">練習 · DAY '+String(cur.day).padStart(2,"0")
     +" "+esc(themeOf(cur.day))+"</p>"
     +'<h2 class="mag-title">考中文</h2>'
-    +'<p class="mag-full-how">看英文，選中文意思。用今天全部 '+cur.targets.length
-    +' 個字出題，答錯的字等一下會再出現。</p>'
-    +'<div id="magZhQuizBody">'
-    +'<button type="button" class="btn primary mag-zhquiz-start" data-mag-zhquiz-start>開始考中文 →</button>'
+    +'<p class="mag-full-how">看英文，選中文意思。題目英文會拆音節（像 cre-a-tive），'
+    +'答對 +1 星、答錯 −1 星（0–5 星）。不熟的字可以點星星自己調，或按「標不熟」，'
+    +'再用「重考不熟的」只抽那些字重考。</p>'
+    +'<div id="magZhQuizBody"><div class="zq-start-row">'
+    +'<button type="button" class="btn primary mag-zhquiz-start" data-mag-zhquiz-start>開始考中文（全部 '
+    +cur.targets.length+' 個）→</button>'
+    +'<button type="button" class="btn mag-zhquiz-weak" data-mag-zhquiz-weak'
+    +(weak?"":" disabled")+'>重考不熟的（'+weak+' 個）</button>'
+    +"</div>"
+    +(weak?"":'<p class="zq-weak-hint">現在還沒有不熟的字：考過答錯、星星 0–2 星、或自己標不熟的字，會進到這裡。</p>')
     +"</div></section>";
 }
 var lastZhOrder="",lastZhOpts="";
-function startZhQuiz(){
-  var pool=cur.targets.filter(function(t){return t&&t.en&&t.zh;});
+function startZhQuiz(weakOnly){
+  var pool=weakOnly?weakTargets()
+    :cur.targets.filter(function(t){return t&&t.en&&t.zh;});
+  if(!pool.length)return;
   /* 每次開始都洗牌，而且保證跟上一次順序不一樣 */
   var q=shuffle(pool),guard=0;
   while(pool.length>1&&q.map(function(t){return t.en;}).join("|")===lastZhOrder&&guard++<20)q=shuffle(pool);
   lastZhOrder=q.map(function(t){return t.en;}).join("|");
-  zhQuiz={queue:q,total:pool.length,done:0,wrong:0,answered:false,opts:[],a:0};
+  zhQuiz={queue:q,total:pool.length,done:0,wrong:0,answered:false,opts:[],a:0,weak:!!weakOnly};
   renderZhQuiz();
 }
 function renderZhQuiz(){
   var body=document.getElementById("magZhQuizBody");
   if(!body||!zhQuiz)return;
   if(!zhQuiz.queue.length){
-    body.innerHTML='<p class="zq-done">考完了 ✓ 今天 '+zhQuiz.total+' 個字都答對了'
+    var weakLeft=weakTargets().length;
+    body.innerHTML='<p class="zq-done">考完了 ✓ '+(zhQuiz.weak?"不熟的 ":"今天 ")
+      +zhQuiz.total+' 個字都答對了'
       +(zhQuiz.wrong?"（答錯過 "+zhQuiz.wrong+" 次，都再考過了）":"")+"</p>"
-      +'<button type="button" class="btn primary mag-zhquiz-start" data-mag-zhquiz-start>再考一次</button>';
+      +'<p class="zq-weak-hint">不熟的字還剩 <span data-mag-weak-count>'+weakLeft+"</span> 個"
+      +"（0–2 星或標不熟）。星星到 3 星以上、又沒標不熟，就不會再被抽到重考。</p>"
+      +'<div class="zq-start-row">'
+      +'<button type="button" class="btn primary mag-zhquiz-start" data-mag-zhquiz-start>再考一次（全部）</button>'
+      +'<button type="button" class="btn mag-zhquiz-weak" data-mag-zhquiz-weak'
+      +(weakLeft?"":" disabled")+'>重考不熟的（'+weakLeft+" 個）</button></div>";
     return;
   }
   var t=zhQuiz.queue[0];
@@ -23002,12 +23067,15 @@ function renderZhQuiz(){
   lastZhOpts=zhQuiz.opts.join("|");
   zhQuiz.a=zhQuiz.opts.indexOf(t.zh);
   zhQuiz.answered=false;
+  var syl=sylOf(t);
   body.innerHTML='<p class="zq-progress">已答對 '+zhQuiz.done+" / "+zhQuiz.total
-    +" · 還剩 "+zhQuiz.queue.length+" 個字</p>"
-    +'<div class="zq-wordrow"><span class="zq-word">'+esc(t.en)+"</span>"
+    +" · 還剩 "+zhQuiz.queue.length+" 個字"+(zhQuiz.weak?" · 重考不熟的":"")+"</p>"
+    +'<div class="zq-wordrow"><span class="zq-word zq-syl">'+esc(syl)+"</span>"
     +(t.pos?'<span class="zq-pos">'+esc(t.pos)+"</span>":"")
     +'<button type="button" class="zq-spk" data-mag-say="'+esc(t.en)
     +'" aria-label="聽發音：'+esc(t.en)+'">🔊</button></div>'
+    +(syl!==t.en?'<p class="zq-en-plain">'+esc(t.en)+"</p>":"")
+    +'<div class="star-row" data-mag-stars-for="'+esc(t.en)+'">'+starsHtml(t)+"</div>"
     +'<p class="zq-ask">這個英文是什麼意思？</p>'
     +'<div class="zq-opts">'+zhQuiz.opts.map(function(o,i){
         return '<button type="button" class="zq-opt" data-mag-zhquiz-opt="'+i+'">'
@@ -23023,17 +23091,23 @@ function answerZhQuiz(i){
     if(j===zhQuiz.a)b.classList.add("correct");
     else if(j===i)b.classList.add("wrong");});
   var fb=document.getElementById("magZhQuizFb");
+  var before=starOf(t);
+  st().stars[starKey(t)]=Math.max(0,Math.min(5,before+(ok?1:-1)));save();
+  refreshStars(t.en);
+  var starNote='<span class="zq-starnote">熟練度 '+starText(t)+"（"+starOf(t)+" / 5 星"
+    +(starOf(t)>before?"，+1 星":starOf(t)<before?"，−1 星":"")+"）</span>";
   if(ok){
     zhQuiz.queue.shift();zhQuiz.done++;
-    if(fb)fb.innerHTML='<p class="zq-fb ok">答對了 ✓</p>';
+    if(fb)fb.innerHTML='<p class="zq-fb ok">答對了 ✓ '+starNote+"</p>";
     var keep=zhQuiz;
     setTimeout(function(){
-      if(zhQuiz===keep&&document.getElementById("magZhQuizBody"))renderZhQuiz();},650);
+      if(zhQuiz===keep&&document.getElementById("magZhQuizBody"))renderZhQuiz();},900);
   }else{
     zhQuiz.wrong++;
     var homo=t.homo?esc(t.split||t.en)+" → "+esc(String(t.homo).replace(/-/g,"－")):"";
-    if(fb)fb.innerHTML='<div class="zq-fb no"><b>'+esc(t.en)+" 是「"+esc(t.zh)+"」</b>"
+    if(fb)fb.innerHTML='<div class="zq-fb no"><b>'+esc(sylOf(t))+" 是「"+esc(t.zh)+"」</b>"
       +(homo?'<span class="zq-homo">諧音 '+homo+"</span>":"")
+      +starNote
       +'<span>這個字等一下會再出現一次。</span></div>'
       +'<button type="button" class="btn primary mag-zhquiz-next" data-mag-zhquiz-next>下一題 →</button>';
   }
@@ -23068,7 +23142,7 @@ function renderFull(){
     +'<div class="mag-menu-list">'
     +'<button type="button" class="mag-menu-item" data-mag-layer="words"><span><b>單字</b><small>全部 '+cur.targets.length+' 個字，英文＋中文＋諧音</small></span><span aria-hidden="true">›</span></button>'
     +'<button type="button" class="mag-menu-item" data-mag-layer="article"><span><b>文章</b><small>'+esc(cur.title)+'，中文翻譯在下面</small></span><span aria-hidden="true">›</span></button>'
-    +'<button type="button" class="mag-menu-item" data-mag-layer="quiz"><span><b>考中文</b><small>看英文選中文，每次題目順序都不一樣</small></span><span aria-hidden="true">›</span></button>'
+    +'<button type="button" class="mag-menu-item" data-mag-layer="quiz"><span><b>考中文</b><small>看英文選中文，答對加星、答錯減星，不熟的可以重考</small></span><span aria-hidden="true">›</span></button>'
     +"</div></section>"
     +'<div class="mag-nav">'
     +(nx?'<button class="btn primary" data-mag-finish-next>看完了，下一天 · '
@@ -23079,15 +23153,18 @@ function renderFull(){
 function renderWordsLayer(){
   cur.step=3;cur.phase="full";
   var wordRows=cur.targets.map(function(t,i){
-    var homo=t.homo?esc(t.split||t.en)+" → "+esc(String(t.homo).replace(/-/g,"－")):"";
-    return '<li><button type="button" class="mag-allword" data-mag-say="'+esc(t.en)
+    var syl=sylOf(t);
+    var homo=t.homo?esc(String(t.homo).replace(/-/g,"－")):"";
+    return '<li class="aw-item"><button type="button" class="mag-allword" data-mag-say="'+esc(t.en)
       +'" aria-label="聽發音：'+esc(t.en)+'">'
       +'<span class="aw-no">'+(i+1)+'</span>'
       +'<span class="aw-main"><span class="aw-en">'+esc(t.en)
       +(t.pos?' <small class="aw-pos">'+esc(t.pos)+"</small>":"")+"</span>"
+      +(syl!==t.en?'<span class="aw-syl">'+esc(syl)+"</span>":"")
       +'<span class="aw-zh">'+esc(t.zh)+"</span>"
-      +(homo?'<span class="aw-homo">諧音 '+homo+"</span>":"")
-      +'</span><span class="aw-spk" aria-hidden="true">🔊</span></button></li>';
+      +(homo?'<span class="aw-homo">諧音 '+esc(syl)+" → "+homo+"</span>":"")
+      +'</span><span class="aw-spk" aria-hidden="true">🔊</span></button>'
+      +'<div class="star-row aw-stars" data-mag-stars-for="'+esc(t.en)+'">'+starsHtml(t)+"</div></li>";
   }).join("");
   render(layerHead("words")
     +'<div class="mag-toggles" role="group" aria-label="諧音與單字中文開關">'
@@ -23097,7 +23174,10 @@ function renderWordsLayer(){
     +'<p class="mag-kicker">單字 · DAY '+String(cur.day).padStart(2,"0")
     +" "+esc(themeOf(cur.day))+" · 全部 "+cur.targets.length+" 個字</p>"
     +'<h1 class="mag-title">全部單字</h1>'
-    +'<p class="mag-full-how">上面可以關單字中文、關諧音，點喇叭聽發音。</p>'
+    +'<p class="mag-full-how">上面可以關單字中文、關諧音，點喇叭聽發音。'
+    +'每個字下面有熟練度星星，可以自己點；不熟的按「標不熟」，之後重考只抽那些字。</p>'
+    +'<div class="zq-start-row aw-weak-row"><button type="button" class="btn mag-zhquiz-weak" data-mag-zhquiz-weak'
+    +(weakTargets().length?"":" disabled")+'>重考不熟的（'+weakTargets().length+" 個）</button></div>"
     +'<ol class="mag-allwords">'+wordRows+"</ol></section>"
     +'<div class="mag-nav"><button class="btn primary" data-mag-layer="article">去看文章 →</button>'
     +'<button class="btn" data-mag-layer-menu>返回 Day 選單</button></div>');
@@ -23754,7 +23834,20 @@ document.addEventListener("click",function(e){
   if(e.target.closest("[data-mag-toggle-homo]")){window.__magToggle&&window.__magToggle("homo");return;}
   if(e.target.closest("[data-mag-toggle-wordzh]")){window.__magToggle&&window.__magToggle("wordzh");return;}
   if(e.target.closest("[data-mag-toggle-zh]")){window.__magToggle&&window.__magToggle("zh");return;}
-  if(e.target.closest("[data-mag-zhquiz-start]")){startZhQuiz();return;}
+  var starBtn=e.target.closest("[data-mag-star]");
+  if(starBtn){var sp=String(starBtn.dataset.magStar),cut=sp.lastIndexOf("|");
+    var sEn=sp.slice(0,cut),sN=parseInt(sp.slice(cut+1),10),sT=targetByEn(sEn);
+    if(sT&&sN>=1&&sN<=5){st().stars[starKey(sT)]=(starOf(sT)===sN?sN-1:sN);save();refreshStars(sEn);}
+    return;}
+  var flagBtn=e.target.closest("[data-mag-flag]");
+  if(flagBtn){var fEn=flagBtn.dataset.magFlag,fT=targetByEn(fEn);
+    if(fT){if(isFlagged(fT))delete st().flagged[starKey(fT)];
+      else st().flagged[starKey(fT)]=1;save();refreshStars(fEn);}
+    return;}
+  if(e.target.closest("[data-mag-zhquiz-start]")){startZhQuiz(false);return;}
+  if(e.target.closest("[data-mag-zhquiz-weak]")){
+    if(!document.getElementById("magZhQuizBody"))renderQuizLayer();
+    startZhQuiz(true);return;}
   if(e.target.closest("[data-mag-zhquiz-next]")){nextZhQuiz();return;}
   var zqOpt=e.target.closest("[data-mag-zhquiz-opt]");
   if(zqOpt){answerZhQuiz(parseInt(zqOpt.dataset.magZhquizOpt,10));return;}
