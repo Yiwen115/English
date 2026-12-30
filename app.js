@@ -10165,14 +10165,21 @@ const LIB_MNEMO_OVERRIDE={
  taiwan:"「台灣」珍奶發源地——taiwan 就是台灣。",japan:"「傑潘」日本壽司，好吃——japan 就是日本。",
  canada:"「開呢達」加拿大楓葉——canada 就是加拿大。"
 };
-/* 文案不放諧音梗句：拆音節的諧音跟音走，講話的說明文案跟內容意思走，不硬湊。
-   （原型、組成字、詞根、使用情境這類意思說明照常顯示。） */
+/* 諧音梗句：用字庫裡寫好的梗句（LIB_MNEMO_OVERRIDE），有就顯示 */
 function libPunSentence(w,optZh){
-  return "";
+  if(!w)return "";
+  var k=String(w.key||w.en||"").toLowerCase().replace(/_/g," ");
+  return (typeof LIB_MNEMO_OVERRIDE!=="undefined"&&LIB_MNEMO_OVERRIDE[k])||"";
 }
-/* 諧音梗句已全刪，這裡永遠不顯示，避免任何舊資料再冒出來 */
 function punDisplayHtml(en,sentence){
-  return "";
+  if(!sentence)return "";
+  var html=esc(sentence).replace(/「([^」]+)」/g,'<span class="pun-homo">「$1」</span>');
+  var word=String(en||"").trim();
+  if(word){
+    var re=new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i");
+    html=html.replace(re,'<b class="pun-en">$&</b>');
+  }
+  return html;
 }
 function libMnemo(w,optZh){return libPunSentence(w,optZh);}
 function libIsFav(w){return !!(S.libFav&&S.libFav[w.key]);}
@@ -16632,17 +16639,26 @@ var BOOK_DAYS={
 ["turnover", 1, "n.", "營業額；人員流動", "/ˈtɜːrnoʊvər/", "turn-o-ver", "騰-歐-佛爾", "", "Turnover grew this quarter.", "這一季營業額成長。"]
 ],
 };
+function punOf(en,own){
+  if(DAY_PUN[en])return DAY_PUN[en];
+  if(own&&own.indexOf("「")>=0)return own;
+  if(typeof libMnemo==="function"){
+    var p=libMnemo({en:en,key:String(en).toLowerCase()});
+    if(p)return p;
+  }
+  return ""; /* own 可能是相關字欄位，不是梗句就不顯示 */
+}
 function dayWords(d){
   if(BOOK_DAYS[d])return BOOK_DAYS[d].map(function(a){return{en:a[0],stars:a[1],pos:a[2],zh:a[3],ipa:a[4],
-    split:a[5],homo:a[6],pun:"",rel:a[7],ex:a[8],exZh:a[9]};});
+    split:a[5],homo:a[6],pun:punOf(a[0],a[7]),rel:a[7],ex:a[8],exZh:a[9]};});
   if(d===27)return DAY27.map(function(a){return{en:a[0],stars:a[1],pos:a[2],zh:a[3],ipa:a[4],
-    split:a[5],homo:a[6],pun:"",rel:a[7],ex:a[8],exZh:a[9]};});
+    split:a[5],homo:a[6],pun:punOf(a[0],a[7]),rel:a[7],ex:a[8],exZh:a[9]};});
   var ws;
   if(d===1)ws=DAY1.map(function(a){return{en:a[0],stars:a[1],pos:a[2],zh:a[3],ipa:a[4],
-    split:a[5],homo:a[6],pun:"",rel:a[8],ex:a[9],exZh:a[10]};});
+    split:a[5],homo:a[6],pun:punOf(a[0],a[7]),rel:a[8],ex:a[9],exZh:a[10]};});
   else ws=DAY_WORDS[d].split(" ").map(function(en,i){
     if(DAY_EXTRA[en]){var a=DAY_EXTRA[en];return{en:a[0],stars:a[1],pos:a[2],zh:a[3],ipa:a[4],
-      split:a[5],homo:a[6],pun:"",rel:a[8],ex:a[9],exZh:a[10]};}
+      split:a[5],homo:a[6],pun:punOf(a[0],a[7]),rel:a[8],ex:a[9],exZh:a[10]};}
     var w=(typeof LIB_ALL!=="undefined"&&LIB_ALL[en])||{en:en,key:en,zh:"",pos:"",ipa:""};
     if(DAY_IPA[en]){w=Object.assign({},w,{ipa:DAY_IPA[en],libRawIpa:DAY_IPA[en].replace(/\//g,"")});delete w._splitInfo;}
     var info=(typeof libSplitInfo==="function")?libSplitInfo(w):{splitText:en,homos:[]};
@@ -16655,7 +16671,7 @@ function dayWords(d){
     var fix=DAY_FIX[en];
     return{en:en.replace(/_/g," "),stars:(DAY_STARS[d]&&DAY_STARS[d][en])||(i<10?3:(i<25?2:1)),pos:(fix&&fix[1])||posNorm(w.pos),zh:fix?fix[0]:String(w.zh||""),
       ipa:w.ipa||"",split:info.splitText,homo:info.homos.join("－"),
-      pun:"",rel:rel,ex:ex.ex,exZh:ex.exZh};
+      pun:punOf(en,""),rel:rel,ex:ex.ex,exZh:ex.exZh};
   });
   return ws;
 }
@@ -22696,7 +22712,7 @@ function buildUnit(day,chunk){
   var targets=words.map(function(w){
     return{en:w.en,zh:zhOver[w.en]||String(w.zh||"").split(/[；;]/)[0],
       homo:w.homo||"",split:w.split||w.en,ipa:w.ipa||"",pos:w.pos||"",
-      ex:w.ex||"",exZh:w.exZh||""};
+      pun:w.pun||"",ex:w.ex||"",exZh:w.exZh||""};
   });
   var sents=[];
   function addSents(list){(list||[]).forEach(function(x){
@@ -22943,7 +22959,10 @@ function lookupWord(raw){
     entry={en:raw,zh:parts.join("＋"),homo:"",split:"",pos:""};
   }
   if(!entry)entry={en:raw,zh:"",homo:"",split:"",pos:""};
-  return{raw:raw,en:entry.en,zh:entry.zh,homo:entry.homo,split:entry.split,
+  var pun=entry.pun||(t&&t.pun)||"";
+  if(!pun&&typeof libMnemo==="function")
+    pun=libMnemo({en:entry.en,key:String(entry.en||base).toLowerCase()})||"";
+  return{raw:raw,en:entry.en,zh:entry.zh,homo:entry.homo,split:entry.split,pun:pun,
     pos:entry.pos||posHint||"",target:!!t,form:form};
 }
 function tapSentence(text){
@@ -23070,7 +23089,10 @@ function showPanel(raw,anchor){
   var cardHtml=formLine
     +'<div class="mp-zh"><b>'+esc(info.zh||"（這個字先聽發音，看整句中文）")+"</b>"
     +(info.pos?' <span class="mp-pos">'+esc(info.pos)+"</span>":"")+"</div>"
-    +homoLine+chips;
+    +homoLine
+    +(info.pun?'<div class="mp-pun">'+(typeof punDisplayHtml==="function"
+        ?punDisplayHtml(info.en,info.pun):esc(info.pun))+"</div>":"")
+    +chips;
   pendingGuess=null;
   p.innerHTML=rowHtml+cardHtml;
   /* 固定在畫面下方的彈出面板：不插進文章、不捲動頁面，讀到哪就停在哪 */
@@ -23578,8 +23600,12 @@ function answerZhQuiz(i){
   }else{
     zhQuiz.wrong++;
     var homo=t.homo?esc(t.split||t.en)+" → "+esc(String(t.homo).replace(/-/g,"－")):"";
-    if(fb)fb.innerHTML='<div class="zq-fb no"><b>'+esc(t.en)+" 是「"+esc(t.zh)+"」</b>"
+    if(fb)fb.innerHTML='<div class="zq-fb no"><span class="zq-wrong-label">答錯了，正確答案是</span>'
+      +'<b class="zq-answer-en">'+esc(t.en)+"</b>"
+      +'<span class="zq-answer-zh">「'+esc(t.zh)+"」</span>"
       +(homo?'<span class="zq-homo">諧音 '+homo+"</span>":"")
+      +(t.pun?'<span class="zq-pun">'+(typeof punDisplayHtml==="function"
+          ?punDisplayHtml(t.en,t.pun):esc(t.pun))+"</span>":"")
       +starNote
       +'<span>這個字等一下會再出現一次。</span></div>'
       +'<button type="button" class="btn primary mag-zhquiz-next" data-mag-zhquiz-next>下一題 →</button>';
@@ -23638,6 +23664,8 @@ function renderWordsLayer(){
       +(syl!==t.en?'<span class="aw-syl">'+esc(syl)+"</span>":"")
       +'<span class="aw-zh">'+esc(t.zh)+"</span>"
       +(homo?'<span class="aw-homo">諧音 '+homo+"</span>":"")
+      +(t.pun?'<span class="aw-pun">'+(typeof punDisplayHtml==="function"
+          ?punDisplayHtml(t.en,t.pun):esc(t.pun))+"</span>":"")
       +'</span><span class="aw-spk" aria-hidden="true">🔊</span></button>'
       +'<div class="star-row aw-stars" data-mag-stars-for="'+esc(t.en)+'">'+starsHtml(t)+"</div></li>";
   }).join("");

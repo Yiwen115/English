@@ -7363,6 +7363,20 @@ html.homo-off .zq-homo{display:none!important}
 .aw-stars{margin:0 0 10px;padding-left:46px}
 .aw-stars .star-btn{font-size:26px;min-height:40px;min-width:32px}
 .aw-weak-row{margin:0 0 18px}
+/* 諧音梗回來：單字列表／點字面板／考中文答錯都顯示；諧音關閉時一起藏 */
+.aw-pun{display:block;flex-basis:100%;margin-top:6px;padding:8px 12px;border-radius:12px;
+  background:var(--accent-soft,#fdf3e3);font-size:14.5px;font-weight:600;line-height:1.65;
+  color:var(--ink);overflow-wrap:anywhere;text-align:left}
+.mp-pun{margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--accent-soft,#fdf3e3);
+  font-size:15px;font-weight:600;line-height:1.65;color:var(--ink);overflow-wrap:anywhere}
+.zq-fb.no .zq-wrong-label{display:block;font-weight:800;font-size:15px}
+.zq-fb.no .zq-answer-en{display:block;font-size:34px;line-height:1.25;font-weight:900;
+  letter-spacing:.01em;margin:2px 0;overflow-wrap:anywhere}
+.zq-fb.no .zq-answer-zh{display:block;font-size:19px;font-weight:900}
+.zq-fb.no .zq-pun{display:block;margin-top:8px;padding:9px 13px;border-radius:12px;
+  background:var(--surface,#fff);font-size:15px;font-weight:600;line-height:1.65;color:var(--ink)}
+html.homo-off .aw-pun,html.homo-off .mp-pun,html.homo-off .zq-pun{display:none!important}
+@media (max-width:560px){.zq-fb.no .zq-answer-en{font-size:30px}.aw-pun{font-size:14px}}
 @media (max-width:560px){
   .zq-start-row .btn{flex:1 1 100%}
   .aw-stars{padding-left:36px;gap:6px}
