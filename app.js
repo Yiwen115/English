@@ -22664,7 +22664,7 @@ function st(){if(!S.magFlow||typeof S.magFlow!=="object")S.magFlow={done:{},wron
   if(S.magFlow.v!==3){var oldDone=S.magFlow.done||{},keepDone={};
     for(var dd=1;dd<=30;dd++)if(oldDone[dd+"-0"]&&oldDone[dd+"-1"])keepDone[dd+"-0"]=1;
     S.magFlow.done=keepDone;S.magFlow.v=3;}
-  if(!S.magFlow.done)S.magFlow.done={};if(!S.magFlow.wrong)S.magFlow.wrong={};if(!S.magFlow.stars||typeof S.magFlow.stars!=="object")S.magFlow.stars={};if(!S.magFlow.flagged||typeof S.magFlow.flagged!=="object")S.magFlow.flagged={};return S.magFlow;}
+  if(!S.magFlow.done||typeof S.magFlow.done!=="object")S.magFlow.done={};if(!S.magFlow.wrong||typeof S.magFlow.wrong!=="object")S.magFlow.wrong={};if(!S.magFlow.stars||typeof S.magFlow.stars!=="object")S.magFlow.stars={};if(!S.magFlow.flagged||typeof S.magFlow.flagged!=="object")S.magFlow.flagged={};return S.magFlow;}
 function dayWordsAll(d){return (window.__bookDay&&window.__bookDay.words)?window.__bookDay.words(d):[];}
 function themeOf(d){return (window.__bookDay&&window.__bookDay.themes)?window.__bookDay.themes[d-1]:"";}
 function chunksOf(d){return 1;} /* 一個 Day 一次全部字，不分篇 */
@@ -24414,9 +24414,12 @@ function renderDone(){
   syncHome();
 }
 function startUnit(day,chunk){
+  day=Math.min(30,Math.max(1,parseInt(day,10)||1));
   cur=buildUnit(day,0);
   if(typeof showView==="function")showView("magflow");
-  renderFull();
+  /* 按「開始」像以前一樣直接進全部單字，不先停在選單層；
+     文章／考中文／磨耳朵用上面分頁或「返回 Day 選單」切換 */
+  try{renderWordsLayer();}catch(e){renderFull();}
 }
 function renderDayList(){
   var box=document.getElementById("dayList");if(!box)return;
@@ -25358,23 +25361,9 @@ function startDayFlow(){
   if(b)b.click();
 }
 function startToday(){
-  /* 沒做診斷也能學：先照 Day 順序直接讀整篇，不擋在測驗前面 */
-  if(!hasDiag()){startDayFlow();return;}
-  var order=weakOrder(),counts=[5,4,3,2],queue=[];
-  order.forEach(function(cat,ci){
-    var n=counts[ci],items=[];
-    if(cat==="word")items=wordQuestions(n);
-    else if(cat==="grammar")items=grammarQuestions(n);
-    else if(cat==="read")items=readQuestions(n);
-    else{
-      items=listenQuestions(n,[2,3,2,4,2]);
-      var keys=[];
-      items.forEach(function(it){(it.keys||[]).forEach(function(k){keys.push(k);});});
-      queue.push({learn:true,keys:keys});
-    }
-    items.forEach(function(it){it.tag="今日 · "+CAT[cat]+(ci===0?"補強":"");queue.push(it);});
-  });
-  startSession("today",queue,"今日學習 · 先"+CAT[order[0]]);
+  /* 按開始就直接學今天的 Day：先看全部單字，再看文章，不先考試、不先選 */
+  try{startDayFlow();}
+  catch(e){var b=document.getElementById("todayStartBtn");if(b)b.click();}
 }
 
 /* ---------- Part 1–7 ---------- */
@@ -25456,8 +25445,9 @@ function planText(){
     var m=title&&title.textContent.match(/Day\s*\d+/);
     return "先直接學 "+(m?m[0]:"Day 01")+"，先看全部單字，再看文章";
   }
-  var o=weakOrder();
-  return "照你不會的排：先練"+CAT[o[0]]+"，再"+CAT[o[1]]+"、"+CAT[o[2]]+"、"+CAT[o[3]];
+  var title2=document.getElementById("todayTitle");
+  var m2=title2&&title2.textContent.match(/Day\s*\d+/);
+  return "先直接學 "+(m2?m2[0]:"Day 01")+"，先看全部單字，再看文章";
 }
 function refreshHomeBtn(){
   var sub=document.getElementById("tcTodaySub");
