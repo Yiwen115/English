@@ -7412,3 +7412,9 @@ html.homo-off .aw-pun,html.homo-off .mp-pun,html.homo-off .zq-pun{display:none!i
 @media (min-width:1400px){
   .day-list{grid-template-columns:repeat(6,1fr)!important}
 }
+
+/* ===== 手機小修（2026-12-31）：標籤不被切、點字好按 ===== */
+.lesson>summary{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{max-width:100%;white-space:normal}
+.tap-word{padding:5px 3px!important}
+@media (max-width:560px){.tap-word{padding:6px 4px!important}}

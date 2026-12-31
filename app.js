@@ -1564,7 +1564,10 @@ try{const raw=localStorage.getItem(LS_KEY);if(raw){const p=JSON.parse(raw);
   ["listenDone","listenQuiz","listenFill","listenShadow","songDone","songShadow","readingDone","readingQuiz"].forEach(k=>{if(!S[k])S[k]={};});
   if(!Array.isArray(S.customSongs))S.customSongs=[];
   if(!S.libFav)S.libFav={};if(!S.libNotes)S.libNotes={};if(!Array.isArray(S.libCustom))S.libCustom=[];if(!S.libHomo)S.libHomo={};if(!S.libSel)S.libSel={track:"basic",unit:0};if(!S.resume||typeof S.resume!=="object")S.resume={last:null,byCtx:{}};if(!S.resume.byCtx)S.resume.byCtx={};}}catch(e){}
-function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
+var _saveFailWarned=false;
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}
+  catch(e){if(!_saveFailWarned){_saveFailWarned=true;
+    try{if(typeof toast==="function")toast("紀錄存不進去：瀏覽器空間滿了，先去「我的進度」匯出備份");}catch(_){}}}}
 let IMM=false;try{localStorage.removeItem("pxEnglish.immersion");}catch(e){}
 
 /* ================= 自動保存上次讀到哪＋跨頁返回路徑 =================
@@ -14781,7 +14784,7 @@ function nativeRenderMap(){
     const preview=l.words.filter(w=>["phonics","sight","word","color","number"].indexOf(w.t)>=0&&w.en.length<=14)
       .slice(0,4).map(w=>w.en).join(" · ");
     html+='<button class="card native-lesson'+(i===next?" next":"")+'" data-native-start="'+i+'">'
-      +(picItem?'<img src="assets/native/'+picItem.photo+'.jpg" alt="" loading="lazy">'
+      +(picItem?'<img src="assets/native/'+picItem.photo+'.jpg" alt="" loading="lazy" onerror="this.remove()">'
         :'<span class="nl-badge">'+badge+'</span>')
       +'<span class="nl-body" style="display:block"><span class="nl-no">LESSON '+(i+1)+' · '+l.words.length+' 個</span>'
       +'<span class="nl-name" style="display:block">'+esc(l.name)+'</span>'
@@ -14810,11 +14813,11 @@ function nativeCapHtml(w){
 function nativeItemHtml(w){
   let visual="";
   const cap=w.photo?nativeCapHtml(w):"";
-  if(w.photo)visual='<div class="native-photo"><img src="assets/native/'+w.photo+'.jpg" alt="'+esc(w.photo)+'">'
+  if(w.photo)visual='<div class="native-photo"><img src="assets/native/'+w.photo+'.jpg" alt="'+esc(w.photo)+'" onerror="this.remove()">'
     +(cap?'<div class="native-cap">'+cap+'</div>':"")
     +(w.swatch?'<div class="native-swatchbar" style="background:'+w.swatch+'"></div>':"")+'</div>';
   else if(!w.swatch&&!w.dots&&nativeScenePhotoFor({key:w.target||w.key}))
-    visual='<div class="native-photo"><img src="'+nativeScenePhotoFor({key:w.target||w.key}).src+'" alt="'+esc(w.target||w.en)+'"></div>';
+    visual='<div class="native-photo"><img src="'+nativeScenePhotoFor({key:w.target||w.key}).src+'" alt="'+esc(w.target||w.en)+'" onerror="this.parentNode.remove()"></div>';
   else if(w.swatch)visual='<div class="native-swatch" style="background:'+w.swatch+'" role="img" aria-label="'+esc(w.en)+'"></div>';
   else if(w.dots)visual='<div class="native-dots" aria-label="'+w.dots+'">'
     +Array.from({length:w.dots},()=>'<i></i>').join("")+'</div>';
@@ -14915,7 +14918,7 @@ function nativeRenderQuiz(){
     +'<div class="native-controls"><button class="btn sunny" data-native-quiz-listen>聽發音，選'+(q.usePhoto?"照片":"單字")+'</button></div>'
     +'<div class="native-quiz-opts">'
     +q.opts.map(o=>q.usePhoto
-      ?'<button class="native-quiz-opt" data-native-quiz-opt="'+esc(o.key)+'"><img src="assets/native/'+o.photo+'.jpg" alt=""></button>'
+      ?'<button class="native-quiz-opt" data-native-quiz-opt="'+esc(o.key)+'"><img src="assets/native/'+o.photo+'.jpg" alt="'+esc(o.key)+'" onerror="this.outerHTML=&quot;<span class=native-quiz-word>&quot;+this.alt+&quot;</span>&quot;"></button>'
       :'<button class="native-quiz-opt word-opt" data-native-quiz-opt="'+esc(o.key)+'">'+esc(o.en)+'</button>').join("")
     +'</div><div id="nativeQuizFb" style="text-align:center;font-weight:900;font-size:19px;margin-top:14px;min-height:30px"></div>'
     +'</div></div>';
@@ -24261,7 +24264,10 @@ function renderZhQuiz(){
       +'<p class="zq-weak-hint">不熟的字還剩 <span data-mag-weak-count>'+weakLeft+"</span> 個"
       +"（0–2 星或標不熟）。星星到 3 星以上、又沒標不熟，就不會再被抽到重考。</p>"
       +'<div class="zq-start-row">'
-      +'<button type="button" class="btn primary mag-zhquiz-start" data-mag-zhquiz-start>再考一次（全部）</button>'
+      +(nextAfterCur()?'<button type="button" class="btn primary" data-mag-finish-next>這天學完了，下一天 · '
+          +esc(unitLabel(nextAfterCur()))+' →</button>'
+        :'<button type="button" class="btn primary" data-mag-finish-home>這天學完了，全部學完，回首頁</button>')
+      +'<button type="button" class="btn mag-zhquiz-start" data-mag-zhquiz-start>再考一次（全部）</button>'
       +'<button type="button" class="btn mag-zhquiz-weak" data-mag-zhquiz-weak'
       +(weakLeft?"":" disabled")+'>重考不熟的（'+weakLeft+" 個）</button></div>";
     return;
@@ -24612,7 +24618,11 @@ function renderEarLayer(){
     +'</div></div>'
     +'<div class="mag-ear-list" aria-label="這個 Day 全部單字，點了跳過去唸">'+list+'</div>'
     +'</section>'
-    +'<div class="mag-nav"><button class="btn" data-mag-layer-menu>返回 Day 選單</button></div>');
+    +'<div class="mag-nav">'
+    +(nextAfterCur()?'<button class="btn primary" data-mag-finish-next>這天學完了，下一天 · '
+        +esc(unitLabel(nextAfterCur()))+' →</button>'
+      :'<button class="btn primary" data-mag-finish-home>這天學完了，全部學完，回首頁</button>')
+    +'<button class="btn" data-mag-layer-menu>返回 Day 選單</button></div>');
   dayEarPaint("");
 }
 function renderStep2(){renderGrammar();}
@@ -25385,7 +25395,7 @@ function renderIntro(){
 function start(timed){
   var listen=shuffle(LISTEN).slice(0,10).map(function(q){
     var opts=shuffle(q[1]);
-    return{kind:"聽力題 · 聽對話選答案 · 只播一次",audio:q[0],q:q[0],opts:opts,a:opts.indexOf(q[1][q[2]]),why:q[3],listen:true};});
+    return{kind:"聽力題 · 聽對話選答案 · "+(timed?"只播一次":"練習可重播"),audio:q[0],q:q[0],opts:opts,a:opts.indexOf(q[1][q[2]]),why:q[3],listen:true};});
   var art=READING[Math.floor(Date.now()/86400000)%READING.length];
   var read=art.qs.map(function(q){
     return{kind:"閱讀理解",q:q[0],opts:q[1],a:q[2],why:q[3],listen:false};});
@@ -25394,9 +25404,9 @@ function start(timed){
   if(timed)cur.timer=setInterval(tick,1000);
   renderQ();
 }
-function tick(){
+function tick(decrement){
   if(!cur||cur.left==null)return;
-  cur.left--;
+  if(decrement!==false)cur.left--;
   var el=document.getElementById("mockTimer");
   if(el)el.textContent="剩下 "+Math.floor(cur.left/60)+":"+String(cur.left%60).padStart(2,"0");
   if(cur.left<=0){clearInterval(cur.timer);renderResult(true);}
@@ -25412,13 +25422,13 @@ function renderQ(){
       +'<hr class="mag-rule">':"")
     +(!isListen&&cur.qi>10?'<p class="mag-hint" style="margin:0 0 12px">文章：'+esc(cur.art.title)
       +'（上一題有完整文章，可以往回想）</p>':"")
-    +(isListen?'<button type="button" class="mock-play" data-mock-play>▶ 播放（只播一次）</button>'
-      +'<p class="mag-hint">先聽完，再選答案。播完就不能重播。</p>'
+    +(isListen?'<button type="button" class="mock-play" data-mock-play>▶ 播放（'+(cur.timed?"只播一次":"練習可重播")+'）</button>'
+      +'<p class="mag-hint">'+(cur.timed?"先聽完，再選答案。播完就不能重播。":"先聽完，再選答案。沒聽清楚可以再播。")+'</p>'
       :'<p class="mock-q">'+esc(q.q)+"</p>")
     +'<div class="mag-opts">'+q.opts.map(function(o,i){
         return '<button type="button" class="mag-opt" data-mock-opt="'+i+'">'+esc(o)+"</button>";}).join("")
     +"</div><div id=\"mockFb\"></div></div>");
-  tick();
+  tick(false);
 }
 function answer(i){
   var q=cur.qs[cur.qi];if(q.answered)return;q.answered=true;
@@ -25480,7 +25490,9 @@ document.addEventListener("click",function(e){
   if(st){start(st.dataset.mockStart==="timed");return;}
   if(e.target.closest("[data-mock-again]")){renderIntro();return;}
   var play=e.target.closest("[data-mock-play]");
-  if(play){if(play.disabled)return;play.disabled=true;play.textContent="播放中…不能重播";
+  if(play){if(play.disabled)return;
+    if(cur.timed){play.disabled=true;play.textContent="播放中…不能重播";}
+    else play.textContent="▶ 再播一次（練習可重播）";
     if(typeof speakText==="function")speakText(cur.qs[cur.qi].audio,1);return;}
   var opt=e.target.closest("[data-mock-opt]");
   if(opt){answer(parseInt(opt.dataset.mockOpt,10));return;}
