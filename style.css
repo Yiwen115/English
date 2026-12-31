@@ -7382,3 +7382,16 @@ html.homo-off .aw-pun,html.homo-off .mp-pun,html.homo-off .zq-pun{display:none!i
   .aw-stars{padding-left:36px;gap:6px}
   .star-btn{font-size:28px;min-width:34px}
 }
+/* ===== 一字多義：全部常用意思一起顯示，長中文要能換行不擠爆 ===== */
+.aw-zh,.zq-opt,.zq-fb.no .zq-answer-zh,.compact-row .zh,.rw-zh,.td-zh,.bk-recall-zh{
+  overflow-wrap:anywhere;line-height:1.65}
+.mag-panel .mp-zh b{font-size:20px;line-height:1.6;overflow-wrap:anywhere}
+.fam-chip{max-width:100%}
+.fam-chip .f-zh{line-height:1.55;overflow-wrap:anywhere}
+.compact-row .main{min-width:0}
+.zq-fb.no .zq-answer-zh{font-size:18px}
+.mag-ear-zh{line-height:1.55;overflow-wrap:anywhere}
+@media (max-width:560px){
+  .mag-panel .mp-zh b{font-size:18.5px}
+  .zq-fb.no .zq-answer-zh{font-size:17px}
+}
