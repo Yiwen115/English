@@ -3825,7 +3825,7 @@ nav.tabs button,.sfx-toggle,.theme-toggle{border-radius:10px!important}
 .native-dots i{width:52px;height:52px;border-radius:50%;background:#e5484d;box-shadow:inset -6px -8px 0 rgba(0,0,0,.18)}
 .native-swatch{min-height:min(46vh,440px);margin-top:14px;border-radius:18px;border:1px solid var(--border)}
 
-/* 諧音＋諧音梗：單字下方小字、梗句、句子目標字 chips */
+/* 諧音：單字下方小字、句子目標字 chips */
 .native-homo{display:flex;justify-content:center;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:8px;line-height:1.5}
 .native-homo .nh-split{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-size:20px;font-weight:700;color:var(--muted);letter-spacing:.02em}
 .native-homo .nh-sound{font-size:20px;font-weight:800;color:var(--ink);background:var(--sun-soft);border-radius:999px;padding:2px 16px}
@@ -7363,7 +7363,7 @@ html.homo-off .zq-homo{display:none!important}
 .aw-stars{margin:0 0 10px;padding-left:46px}
 .aw-stars .star-btn{font-size:26px;min-height:40px;min-width:32px}
 .aw-weak-row{margin:0 0 18px}
-/* 諧音梗回來：單字列表／點字面板／考中文答錯都顯示；諧音關閉時一起藏 */
+/* 諧音梗句已全刪：以下樣式保留但不再有內容顯示 */
 .aw-pun{display:block;flex-basis:100%;margin-top:6px;padding:8px 12px;border-radius:12px;
   background:var(--accent-soft,#fdf3e3);font-size:14.5px;font-weight:600;line-height:1.65;
   color:var(--ink);overflow-wrap:anywhere;text-align:left}
