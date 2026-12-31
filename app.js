@@ -23398,7 +23398,11 @@ function dayWordsAll(d){return (window.__bookDay&&window.__bookDay.words)?window
 function themeOf(d){return (window.__bookDay&&window.__bookDay.themes)?window.__bookDay.themes[d-1]:"";}
 function chunksOf(d){return 1;} /* 一個 Day 一次全部字，不分篇 */
 function nextUnit(){
-  var done=st().done;
+  var mf=st(),done=mf.done;
+  /* 上次學到一半的 Day 優先續學：沒按完成就關掉，下次回來還是同一天，
+     不會每天被丟回第一個未完成 Day；完成後才進下一個未完成 Day */
+  var last=parseInt(mf.lastDay,10);
+  if(last>=1&&last<=30&&!done[last+"-0"])return{day:last,chunk:0,resume:true};
   for(var d=1;d<=30;d++)for(var c=0;c<chunksOf(d);c++)
     if(!done[d+"-"+c])return{day:d,chunk:c};
   return{day:1,chunk:0,allDone:true};
@@ -24396,6 +24400,9 @@ function renderWordsLayer(){
     +(weakTargets().length?"":" disabled")+'>重考不熟的（'+weakTargets().length+" 個）</button></div>"
     +'<ol class="mag-allwords">'+wordRows+"</ol></section>"
     +'<div class="mag-nav"><button class="btn primary" data-mag-layer="article">去看文章 →</button>'
+    +(nextAfterCur()?'<button class="btn" data-mag-finish-next>這天學完了，下一天 · '
+        +esc(unitLabel(nextAfterCur()))+' →</button>'
+      :'<button class="btn" data-mag-finish-home>這天學完了，全部學完，回首頁</button>')
     +'<button class="btn" data-mag-layer-menu>返回 Day 選單</button></div>');
 }
 function renderArticleLayer(){
@@ -25156,6 +25163,10 @@ function renderDone(){
 }
 function startUnit(day,chunk){
   day=Math.min(30,Math.max(1,parseInt(day,10)||1));
+  /* 記住這台裝置上次學到哪個 Day（存在瀏覽器，舊紀錄不動） */
+  var mf=st();mf.lastDay=day;
+  mf.lastDate=(typeof todayKey==="function")?todayKey():new Date().toISOString().slice(0,10);
+  save();
   cur=buildUnit(day,0);
   if(typeof showView==="function")showView("magflow");
   /* 按「開始」像以前一樣直接進全部單字，不先停在選單層；
@@ -25183,6 +25194,11 @@ function syncHome(){
   var u=nextUnit();
   var t=document.getElementById("todayTitle");
   if(t)t.textContent=(u.allDone?"全部學完，再複習一次 · ":"")+unitLabel(u);
+  var card=document.getElementById("todayStartBtn");
+  var kick=card?card.querySelector(".today-kicker"):null;
+  if(kick)kick.textContent=u.resume?"繼續學這個":"今天學這個";
+  var sub=document.getElementById("todaySub");
+  if(sub)sub.textContent=u.resume?"上次學到這裡，繼續看全部單字":"先看全部單字，再看文章";
   var p=document.getElementById("practiceMagTitle");
   if(p)p.textContent=unitLabel(u)+" · 先看全部單字，再看文章";
   renderDayList();
