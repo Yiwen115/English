@@ -8,7 +8,9 @@
       setTimeout(function(){clearInterval(t);waiting=false;b.removeAttribute("aria-busy");
         if(go&&!window.__magFlow)go.textContent="再按一次開始 →";},30000);});})();
 
-/* ===== 一字多義：常用意思全部顯示，不要只有一種；詞性不同分開標 =====
+/* ===== 一字多義：常用意思全部保留，但顯示分主次——
+   最常見的意思正常大小，其他意思小字寫在旁邊（見檔尾 zh-extra）；
+   詞性不同分開標 =====
    有寫在下面表的字，用表裡的全部常用意思；沒寫的字，把站內各字庫
    （Day 單字／LIB_ALL／LIB_ZH_FIX／ROOT_ZH／TOPIC_ZH）的中文合併去重，
    不再只取第一個意思。Day 單字、點字面板、考中文答錯、字根字尾例字共用。 */
@@ -14118,7 +14120,10 @@ function earLoad(){
   if(!earList.length)toast(IMM?"No words in this unit yet — pick another":"這個單元還沒有單字，換一個試試");
 }
 function earWord(){return earList[earIdx]||null;}
-/* 拼字母：逐字唸字母名，畫面同步逐個亮起（resume → r-e-s-u-m-e） */
+/* 拼字母：一個一個唸字母名（c、o、m），短停頓、正常腔調。
+   不要每個字母各開一個 utterance——那樣每字母都變句尾拖長怪腔；
+   用逗號串成一句 "C, O, M"，語音引擎會自然逐個唸、短停頓。
+   畫面亮字靠 onboundary 對位置，沒有 boundary 的裝置用計時估。 */
 function spellSay(ch){
   if(/[a-z]/i.test(ch))return ch.toUpperCase();
   if(ch==="-")return "hyphen";
@@ -14126,6 +14131,23 @@ function spellSay(ch){
   if(ch==="/")return "slash";
   if(ch===" ")return "";
   return ch;
+}
+function spellUtterance(en){
+  const src=String(en||"");
+  let text="",offset=0;
+  const positions=[];
+  src.split("").forEach((ch,i)=>{
+    if(ch===" "){
+      if(text&&!/[; ]$/.test(text)){text+="; ";offset+=2;}
+      return;
+    }
+    const say=spellSay(ch);
+    if(!say)return;
+    if(text&&!/[; ]$/.test(text)){text+=", ";offset+=2;}
+    positions.push({at:offset,i:i});
+    text+=say;offset+=say.length;
+  });
+  return {text:text,positions:positions,count:positions.length};
 }
 function spellHtml(en,cls){
   return String(en||"").split("").map((ch,i)=>{
@@ -14176,25 +14198,30 @@ function earVoice(lang){
   if(lang.indexOf("zh")===0)
     return voices.find(v=>v.lang==="zh-TW")||voices.find(v=>v.lang&&v.lang.indexOf("zh-Hant")===0)
       ||voices.find(v=>v.lang&&v.lang.indexOf("zh")===0)||null;
-  return voices.find(v=>v.lang==="en-US")||voices.find(v=>v.lang&&v.lang.indexOf("en")===0)||null;
+  const en=voices.filter(v=>v.lang==="en-US");
+  return en.find(v=>v.default)
+    ||en.find(v=>/Google US English|Samantha|Aria|Jenny|Zira/i.test(v.name||""))
+    ||en[0]||voices.find(v=>v.lang&&v.lang.indexOf("en")===0)||null;
 }
-function earSpeak(text,lang,rate,token,done){
+function earSpeak(text,lang,rate,token,done,opts){
   let finished=false;
   const finish=()=>{if(finished||token!==earToken)return;finished=true;done();};
   try{
     if(!("speechSynthesis" in window))throw new Error("no tts");
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
-    u.lang=lang;u.rate=rate;
+    u.lang=lang;u.rate=rate;u.pitch=1;
     const v=earVoice(lang);if(v)u.voice=v;
     u.onend=finish;u.onerror=finish;
+    if(opts&&opts.onBoundary)
+      u.onboundary=e=>{if(token===earToken)opts.onBoundary(e.charIndex||0);};
     if(speechSynthesis.paused)speechSynthesis.resume();
     speechSynthesis.speak(u);
+    if(opts&&opts.estMs){setTimeout(finish,opts.estMs);return;}
     const units=lang.indexOf("zh")===0?String(text).length
       :String(text).split(/\s+/).filter(Boolean).length;
     const per=lang.indexOf("zh")===0?460:820;
-    const isLetter=/^[A-Za-z]$/.test(String(text).trim());
-    setTimeout(finish,isLetter?1150/rate:units*per/rate+1600);
+    setTimeout(finish,units*per/rate+1600);
   }catch(e){setTimeout(finish,600);}
 }
 function earWait(ms,token,done){
@@ -14205,13 +14232,10 @@ function earPlayWord(){
   if(!earPlaying||!w)return;
   earRender();
   const token=++earToken,s=earSpeed;
-  const letters=String(w.en||"").split("").map((ch,i)=>({say:spellSay(ch),i:i,
-      gap:String(w.en)[i+1]===" "?520:200}))
-    .filter(x=>x.say)
-    .map(x=>[x.say,"en-US",0.9*s,x.gap,x.i]);
+  const spell=spellUtterance(w.en);
   const steps=[].concat(
     [[w.en,"en-US",0.85*s,460,-1]],
-    letters,
+    spell.text?[[spell.text,"en-US",1.0*s,420,-1,spell]]:[],
     [[w.en,"en-US",0.85*s,460,-1]],
     IMM?[[w.def,"en-US",0.85*s,1500,-1]]
        :[[String(w.zh||"").replace(/（[^）]*）/g,"").replace(/；/g,"、"),"zh-TW",0.98*s,1500,-1]]
@@ -14223,6 +14247,24 @@ function earPlayWord(){
     const st=steps[i++];
     earLetterOn=(typeof st[4]==="number")?st[4]:-1;
     earPaintLetters();
+    if(st[5]){
+      const sp=st[5];let boundarySeen=false;const timers=[];
+      const light=li=>{if(token!==earToken||!earPlaying)return;
+        earLetterOn=li;earPaintLetters();};
+      sp.positions.forEach((pos,k)=>{
+        timers.push(setTimeout(()=>{if(!boundarySeen)light(pos.i);},
+          k*520/st[2]));});
+      earSpeak(st[0],st[1],st[2],token,()=>{
+        timers.forEach(clearTimeout);earWait(st[3],token,next);
+      },{estMs:sp.count*640/st[2]+900,
+        onBoundary:at=>{
+          boundarySeen=true;
+          let cur=sp.positions[0];
+          sp.positions.forEach(pos=>{if(pos.at<=at)cur=pos;});
+          if(cur)light(cur.i);
+        }});
+      return;
+    }
     earSpeak(st[0],st[1],st[2],token,()=>earWait(st[3],token,next));
   };
   next();
@@ -24521,30 +24563,29 @@ function dayEarPaint(step,letterOn){
   });
 }
 function dayEarVoice(lang){
+  if(typeof earVoice==="function")return earVoice(lang);
   var voices=[];try{voices=speechSynthesis.getVoices();}catch(e){}
-  if(lang.indexOf("zh")===0)
-    return voices.find(function(v){return v.lang==="zh-TW";})
-      ||voices.find(function(v){return v.lang&&v.lang.indexOf("zh")===0;})||null;
-  return voices.find(function(v){return v.lang==="en-US";})
-    ||voices.find(function(v){return v.lang&&v.lang.indexOf("en")===0;})||null;
+  return voices.find(function(v){return v.lang===lang;})||null;
 }
-function dayEarSpeak(text,lang,rate,token,done){
+function dayEarSpeak(text,lang,rate,token,done,opts){
   var finished=false;
   var finish=function(){if(finished||token!==dayEar.token)return;finished=true;done();};
   try{
     if(!("speechSynthesis" in window))throw new Error("no tts");
     speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(text);
-    u.lang=lang;u.rate=rate;
+    u.lang=lang;u.rate=rate;u.pitch=1;
     var v=dayEarVoice(lang);if(v)u.voice=v;
     u.onend=finish;u.onerror=finish;
+    if(opts&&opts.onBoundary)
+      u.onboundary=function(e){if(token===dayEar.token)opts.onBoundary(e.charIndex||0);};
     if(speechSynthesis.paused)speechSynthesis.resume();
     speechSynthesis.speak(u);
+    if(opts&&opts.estMs){setTimeout(finish,opts.estMs);return;}
     var units=lang.indexOf("zh")===0?String(text).length
       :String(text).split(/\s+/).filter(Boolean).length;
     var per=lang.indexOf("zh")===0?460:820;
-    var isLetter=/^[A-Za-z]$/.test(String(text).trim());
-    setTimeout(finish,isLetter?1150/rate:units*per/rate+1600);
+    setTimeout(finish,units*per/rate+1600);
   }catch(e){setTimeout(finish,600);}
 }
 function dayEarAlive(){
@@ -24556,12 +24597,9 @@ function dayEarPlayWord(){
   if(!dayEar.playing||!t)return;
   if(!dayEarAlive()){stopDayEar();return;}
   var s=dayEar.speed,token=++dayEar.token;
-  var letters=String(t.en||"").split("").map(function(ch,i){
-      return{say:(typeof spellSay==="function")?spellSay(ch):ch.toUpperCase(),i:i,
-        gap:String(t.en)[i+1]===" "?520:200};})
-    .filter(function(x){return x.say;})
-    .map(function(x){return["spell",x.say,"en-US",0.9*s,x.gap,x.i];});
-  var steps=[["en",t.en,"en-US",0.85*s,460,-1]].concat(letters,[
+  var spell=(typeof spellUtterance==="function")?spellUtterance(t.en):null;
+  var steps=[["en",t.en,"en-US",0.85*s,460,-1]].concat(
+    spell&&spell.text?[["spell",spell.text,"en-US",1.0*s,420,-1,spell]]:[],[
     ["en",t.en,"en-US",0.85*s,460,-1],
     ["zh",String(t.zh||"").replace(/（[^）]*）/g,"").replace(/；/g,"、"),"zh-TW",0.98*s,1500,-1]
   ]).filter(function(st){return st[1];});
@@ -24572,6 +24610,26 @@ function dayEarPlayWord(){
     if(i>=steps.length){dayEarAdvance();return;}
     var st=steps[i++];
     dayEarPaint(st[0],st[5]);
+    if(st[6]){
+      var sp=st[6],boundarySeen=false,timers=[];
+      var light=function(li){
+        if(token!==dayEar.token||!dayEar.playing)return;
+        dayEarPaint("spell",li);};
+      sp.positions.forEach(function(pos,k){
+        timers.push(setTimeout(function(){if(!boundarySeen)light(pos.i);},
+          k*520/st[3]));});
+      dayEarSpeak(st[1],st[2],st[3],token,function(){
+        timers.forEach(clearTimeout);
+        dayEar.timer=setTimeout(next,st[4]);
+      },{estMs:sp.count*640/st[3]+900,
+        onBoundary:function(at){
+          boundarySeen=true;
+          var cur=sp.positions[0];
+          sp.positions.forEach(function(pos){if(pos.at<=at)cur=pos;});
+          if(cur)light(cur.i);
+        }});
+      return;
+    }
     dayEarSpeak(st[1],st[2],st[3],token,function(){
       dayEar.timer=setTimeout(next,st[4]);
     });
@@ -26328,4 +26386,79 @@ if(typeof showView==="function"&&!window.__tcWrapped){
   paint();
   /* 面板/列表重繪後，新按鈕也要顯示正確開關狀態 */
   new MutationObserver(function(){paint();}).observe(document.body,{childList:true,subtree:true});
+})();
+
+
+/* 單字中文分主次：資料不變（考題／發音照用全部意思），只改顯示——
+   第一個意思（最常見）留正常大小；同一組超過兩個近義詞時只留前兩個，
+   其餘意思縮小、變淡，寫在旁邊。涵蓋 Day 單字、全部單字、字庫列表／
+   詳情、單字卡、考中文選項、點字面板、磨耳朵、字根字尾例字。 */
+(function(){
+  var SEL=".zh-big,.compact-row .zh,.word-mini .zh,.td-zh,.aw-zh,.rw-zh,.wd-zh,"
+    +".native-zh,.preteach .zh,.lib-word-head .zh,.mp-zh b,.word-confirm b,"
+    +".bk-recall-zh b,.bk-zh-txt,.zq-opt,.zq-answer-zh,.option,.match-card,"
+    +".q-main,.peek-zh,.sx-zh,.ear-zh,.f-zh,.mag-ear-zh";
+  function splitTop(s,sep){
+    var out=[],depth=0,cur="";
+    for(var i=0;i<s.length;i++){
+      var c=s[i];
+      if(c==="（"||c==="(")depth++;
+      else if(c==="）"||c===")")depth=Math.max(0,depth-1);
+      if(c===sep&&depth===0){out.push(cur);cur="";}
+      else cur+=c;
+    }
+    out.push(cur);
+    return out.map(function(x){return x.trim();}).filter(Boolean);
+  }
+  function parse(text){
+    var t=String(text||"").trim();
+    if(t.length<3||t.length>70)return null;
+    if(!/[㐀-鿿]/.test(t))return null;          /* 英文定義不動 */
+    if(/[。！？]/.test(t))return null;          /* 整句翻譯不動 */
+    var segs=t.split(/[；;]/).map(function(x){return x.trim();}).filter(Boolean);
+    if(!segs.length)return null;
+    var items=splitTop(segs[0],"、");
+    var main,extra=[];
+    if(items.length>2){main=items.slice(0,2).join("、");extra.push(items.slice(2).join("、"));}
+    else main=segs[0];
+    extra=extra.concat(segs.slice(1));
+    if(!extra.length)return null;
+    return {main:main,extra:extra.join("；")};
+  }
+  function fragOf(p){
+    var f=document.createDocumentFragment();
+    var m=document.createElement("span");m.className="zh-main";m.textContent=p.main;
+    var x=document.createElement("span");x.className="zh-extra";x.textContent=p.extra;
+    f.appendChild(m);f.appendChild(x);
+    return f;
+  }
+  function transform(el){
+    if(el.querySelector(":scope > .zh-extra"))return;
+    var node=null,text="";
+    if(el.children.length){
+      /* td-zh 這種「中文＋<small>詞性</small>」：只換第一個文字節點 */
+      if(!el.firstChild||el.firstChild.nodeType!==3)return;
+      node=el.firstChild;text=node.nodeValue;
+    }else{
+      text=el.textContent;
+    }
+    var p=parse(text);
+    if(!p)return;
+    if(node)el.replaceChild(fragOf(p),node);
+    else{el.textContent="";el.appendChild(fragOf(p));}
+  }
+  var scheduled=false;
+  function scan(){
+    scheduled=false;
+    try{document.querySelectorAll(SEL).forEach(transform);}catch(e){}
+  }
+  function queue(){
+    if(scheduled)return;
+    scheduled=true;
+    if(window.requestAnimationFrame)requestAnimationFrame(scan);
+    else setTimeout(scan,30);
+  }
+  scan();
+  new MutationObserver(queue).observe(document.body,
+    {childList:true,subtree:true,characterData:true});
 })();

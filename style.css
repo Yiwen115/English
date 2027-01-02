@@ -7405,3 +7405,8 @@ html.homo-off .aw-pun,html.homo-off .mp-pun,html.homo-off .zq-pun{display:none!i
   .mag-panel .mp-zh b{font-size:18.5px}
   .zq-fb.no .zq-answer-zh{font-size:17px}
 }
+
+
+/* ===== 單字中文分主次：最常見的意思正常大小，其他意思小字在旁邊 ===== */
+.zh-extra{font-size:max(11.5px,.68em);font-weight:600;color:inherit;opacity:.62;
+  margin-left:.45em;line-height:1.5;overflow-wrap:anywhere}
