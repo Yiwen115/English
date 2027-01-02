@@ -1564,10 +1564,7 @@ try{const raw=localStorage.getItem(LS_KEY);if(raw){const p=JSON.parse(raw);
   ["listenDone","listenQuiz","listenFill","listenShadow","songDone","songShadow","readingDone","readingQuiz"].forEach(k=>{if(!S[k])S[k]={};});
   if(!Array.isArray(S.customSongs))S.customSongs=[];
   if(!S.libFav)S.libFav={};if(!S.libNotes)S.libNotes={};if(!Array.isArray(S.libCustom))S.libCustom=[];if(!S.libHomo)S.libHomo={};if(!S.libSel)S.libSel={track:"basic",unit:0};if(!S.resume||typeof S.resume!=="object")S.resume={last:null,byCtx:{}};if(!S.resume.byCtx)S.resume.byCtx={};}}catch(e){}
-var _saveFailWarned=false;
-function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}
-  catch(e){if(!_saveFailWarned){_saveFailWarned=true;
-    try{if(typeof toast==="function")toast("紀錄存不進去：瀏覽器空間滿了，先去「我的進度」匯出備份");}catch(_){}}}}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
 let IMM=false;try{localStorage.removeItem("pxEnglish.immersion");}catch(e){}
 
 /* ================= 自動保存上次讀到哪＋跨頁返回路徑 =================
@@ -13009,7 +13006,7 @@ const I18N_EXACT={
 "跳過太簡單的字，每天一點點收集真正用得到的英文。":"Collect useful English a little every day — pictures first, no translation.",
 "先看今日任務，再選一個想練的就好。":"Check today's quest, then pick one thing to practice.",
 "點一個入口直接開始，不用自己排課程。":"Tap one card and start. No planning needed.",
-"一鍵循環唸單字＋例句，免手操作":"Hands-free loop: word, meaning, example",
+"一鍵循環唸單字＋拼字母＋中文，免手操作":"Hands-free loop: word, spelling, meaning",
 "季節・時間・天氣・食物…照主題背":"Seasons, time, weather, food… learn by topic",
 "翻卡看中文，點卡片聽發音":"Flip the card, tap to hear it",
 "聽問句選回答、聽短對話選答案":"Answer questions and short talks",
@@ -14029,10 +14026,10 @@ $("floatSource").addEventListener("change",()=>{
 })();
 
 /* ================= 上班磨耳朵 =================
-   一鍵開始後免手操作：單字 → 中文意思 → 例句慢速 → 例句正常速度，
-   整單元播完自動重播（循環可關）。黑屏省電防誤觸，點一下喚醒。
+   一鍵開始後免手操作：單字 → 逐個字母（畫面逐個亮）→ 單字 → 中文意思，
+   不唸例句。整單元播完自動重播（循環可關）。黑屏省電防誤觸，點一下喚醒。
    Media Session 讓鎖屏／耳機線控可暫停（支援的瀏覽器）。 */
-let earInit=false,earList=[],earIdx=0,earPlaying=false,earRound=1,earPlayed=0,
+let earInit=false,earList=[],earIdx=0,earPlaying=false,earRound=1,earPlayed=0,earLetterOn=-1,
     earToken=0,earTimer=null,earFinished=false,earUnitLabel="",
     earSpeed=1,earLoop=true,earSilentAudio=null,earWakeLock=null,earResumeTimer=null;
 
@@ -14121,6 +14118,28 @@ function earLoad(){
   if(!earList.length)toast(IMM?"No words in this unit yet — pick another":"這個單元還沒有單字，換一個試試");
 }
 function earWord(){return earList[earIdx]||null;}
+/* 拼字母：逐字唸字母名，畫面同步逐個亮起（resume → r-e-s-u-m-e） */
+function spellSay(ch){
+  if(/[a-z]/i.test(ch))return ch.toUpperCase();
+  if(ch==="-")return "hyphen";
+  if(ch==="'")return "apostrophe";
+  if(ch==="/")return "slash";
+  if(ch===" ")return "";
+  return ch;
+}
+function spellHtml(en,cls){
+  return String(en||"").split("").map((ch,i)=>{
+    const safe=ch===" "?"&nbsp;":ch.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    return '<span class="'+cls+'" data-spell-i="'+i+'">'+safe+"</span>";
+  }).join("");
+}
+function earPaintLetters(){
+  document.querySelectorAll("#earWord .ear-letter,#earBlackWord .ear-letter").forEach(el=>{
+    const i=parseInt(el.dataset.spellI,10);
+    el.classList.toggle("on",i===earLetterOn);
+    el.classList.toggle("done",earLetterOn>=0&&i<earLetterOn);
+  });
+}
 function earRender(){
   const w=earWord();
   $("earUnitName").textContent=earUnitLabel;
@@ -14130,7 +14149,8 @@ function earRender(){
   $("earPlayed").textContent=IMM?earPlayed+" played":"已播 "+earPlayed+" 字";
   $("earPic").hidden=!IMM;
   $("earPic").innerHTML=IMM&&w?pxSceneHtml(w,"big"):"";
-  $("earWord").textContent=w?w.en:"—";
+  earLetterOn=-1;
+  $("earWord").innerHTML=w?spellHtml(w.en,"ear-letter"):"—";
   $("earSub").textContent=w?(IMM?w.ipa:[w.ipa,w.homo?w.en+" → "+w.homo:""].filter(Boolean).join("　")):"";
   $("earZh").textContent=w?(IMM?w.def:w.zh):"";
   $("earZh").classList.toggle("ear-def",IMM);
@@ -14147,7 +14167,7 @@ function earRender(){
   const loop=$("earLoop");
   loop.textContent=IMM?"Loop "+(earLoop?"on":"off"):"循環 "+(earLoop?"開":"關");
   loop.setAttribute("aria-pressed",String(earLoop));
-  $("earBlackWord").textContent=w?w.en:"";
+  $("earBlackWord").innerHTML=w?spellHtml(w.en,"ear-letter"):"";
   $("earBlackZh").textContent=w?(IMM?w.def:w.zh):"";
   earSyncMediaSession();
 }
@@ -14173,7 +14193,8 @@ function earSpeak(text,lang,rate,token,done){
     const units=lang.indexOf("zh")===0?String(text).length
       :String(text).split(/\s+/).filter(Boolean).length;
     const per=lang.indexOf("zh")===0?460:820;
-    setTimeout(finish,units*per/rate+1600);
+    const isLetter=/^[A-Za-z]$/.test(String(text).trim());
+    setTimeout(finish,isLetter?1150/rate:units*per/rate+1600);
   }catch(e){setTimeout(finish,600);}
 }
 function earWait(ms,token,done){
@@ -14184,22 +14205,24 @@ function earPlayWord(){
   if(!earPlaying||!w)return;
   earRender();
   const token=++earToken,s=earSpeed;
-  const steps=(IMM?[
-    [w.en,"en-US",0.85*s,420],
-    [w.def,"en-US",0.85*s,520],
-    [w.ex,"en-US",0.55*s,560],
-    [w.ex,"en-US",0.92*s,1500]
-  ]:[
-    [w.en,"en-US",0.85*s,420],
-    [w.zh,"zh-TW",0.98*s,520],
-    [w.ex,"en-US",0.55*s,560],
-    [w.ex,"en-US",0.92*s,1500]
-  ]).filter(st=>st[0]);
+  const letters=String(w.en||"").split("").map((ch,i)=>({say:spellSay(ch),i:i,
+      gap:String(w.en)[i+1]===" "?520:200}))
+    .filter(x=>x.say)
+    .map(x=>[x.say,"en-US",0.9*s,x.gap,x.i]);
+  const steps=[].concat(
+    [[w.en,"en-US",0.85*s,460,-1]],
+    letters,
+    [[w.en,"en-US",0.85*s,460,-1]],
+    IMM?[[w.def,"en-US",0.85*s,1500,-1]]
+       :[[String(w.zh||"").replace(/（[^）]*）/g,"").replace(/；/g,"、"),"zh-TW",0.98*s,1500,-1]]
+  ).filter(st=>st[0]);
   let i=0;
   const next=()=>{
     if(token!==earToken||!earPlaying)return;
     if(i>=steps.length){earAdvance();return;}
     const st=steps[i++];
+    earLetterOn=(typeof st[4]==="number")?st[4]:-1;
+    earPaintLetters();
     earSpeak(st[0],st[1],st[2],token,()=>earWait(st[3],token,next));
   };
   next();
@@ -14784,7 +14807,7 @@ function nativeRenderMap(){
     const preview=l.words.filter(w=>["phonics","sight","word","color","number"].indexOf(w.t)>=0&&w.en.length<=14)
       .slice(0,4).map(w=>w.en).join(" · ");
     html+='<button class="card native-lesson'+(i===next?" next":"")+'" data-native-start="'+i+'">'
-      +(picItem?'<img src="assets/native/'+picItem.photo+'.jpg" alt="" loading="lazy" onerror="this.remove()">'
+      +(picItem?'<img src="assets/native/'+picItem.photo+'.jpg" alt="" loading="lazy">'
         :'<span class="nl-badge">'+badge+'</span>')
       +'<span class="nl-body" style="display:block"><span class="nl-no">LESSON '+(i+1)+' · '+l.words.length+' 個</span>'
       +'<span class="nl-name" style="display:block">'+esc(l.name)+'</span>'
@@ -14813,11 +14836,11 @@ function nativeCapHtml(w){
 function nativeItemHtml(w){
   let visual="";
   const cap=w.photo?nativeCapHtml(w):"";
-  if(w.photo)visual='<div class="native-photo"><img src="assets/native/'+w.photo+'.jpg" alt="'+esc(w.photo)+'" onerror="this.remove()">'
+  if(w.photo)visual='<div class="native-photo"><img src="assets/native/'+w.photo+'.jpg" alt="'+esc(w.photo)+'">'
     +(cap?'<div class="native-cap">'+cap+'</div>':"")
     +(w.swatch?'<div class="native-swatchbar" style="background:'+w.swatch+'"></div>':"")+'</div>';
   else if(!w.swatch&&!w.dots&&nativeScenePhotoFor({key:w.target||w.key}))
-    visual='<div class="native-photo"><img src="'+nativeScenePhotoFor({key:w.target||w.key}).src+'" alt="'+esc(w.target||w.en)+'" onerror="this.parentNode.remove()"></div>';
+    visual='<div class="native-photo"><img src="'+nativeScenePhotoFor({key:w.target||w.key}).src+'" alt="'+esc(w.target||w.en)+'"></div>';
   else if(w.swatch)visual='<div class="native-swatch" style="background:'+w.swatch+'" role="img" aria-label="'+esc(w.en)+'"></div>';
   else if(w.dots)visual='<div class="native-dots" aria-label="'+w.dots+'">'
     +Array.from({length:w.dots},()=>'<i></i>').join("")+'</div>';
@@ -14918,7 +14941,7 @@ function nativeRenderQuiz(){
     +'<div class="native-controls"><button class="btn sunny" data-native-quiz-listen>聽發音，選'+(q.usePhoto?"照片":"單字")+'</button></div>'
     +'<div class="native-quiz-opts">'
     +q.opts.map(o=>q.usePhoto
-      ?'<button class="native-quiz-opt" data-native-quiz-opt="'+esc(o.key)+'"><img src="assets/native/'+o.photo+'.jpg" alt="'+esc(o.key)+'" onerror="this.outerHTML=&quot;<span class=native-quiz-word>&quot;+this.alt+&quot;</span>&quot;"></button>'
+      ?'<button class="native-quiz-opt" data-native-quiz-opt="'+esc(o.key)+'"><img src="assets/native/'+o.photo+'.jpg" alt=""></button>'
       :'<button class="native-quiz-opt word-opt" data-native-quiz-opt="'+esc(o.key)+'">'+esc(o.en)+'</button>').join("")
     +'</div><div id="nativeQuizFb" style="text-align:center;font-weight:900;font-size:19px;margin-top:14px;min-height:30px"></div>'
     +'</div></div>';
@@ -23401,11 +23424,7 @@ function dayWordsAll(d){return (window.__bookDay&&window.__bookDay.words)?window
 function themeOf(d){return (window.__bookDay&&window.__bookDay.themes)?window.__bookDay.themes[d-1]:"";}
 function chunksOf(d){return 1;} /* 一個 Day 一次全部字，不分篇 */
 function nextUnit(){
-  var mf=st(),done=mf.done;
-  /* 上次學到一半的 Day 優先續學：沒按完成就關掉，下次回來還是同一天，
-     不會每天被丟回第一個未完成 Day；完成後才進下一個未完成 Day */
-  var last=parseInt(mf.lastDay,10);
-  if(last>=1&&last<=30&&!done[last+"-0"])return{day:last,chunk:0,resume:true};
+  var done=st().done;
   for(var d=1;d<=30;d++)for(var c=0;c<chunksOf(d);c++)
     if(!done[d+"-"+c])return{day:d,chunk:c};
   return{day:1,chunk:0,allDone:true};
@@ -24264,10 +24283,7 @@ function renderZhQuiz(){
       +'<p class="zq-weak-hint">不熟的字還剩 <span data-mag-weak-count>'+weakLeft+"</span> 個"
       +"（0–2 星或標不熟）。星星到 3 星以上、又沒標不熟，就不會再被抽到重考。</p>"
       +'<div class="zq-start-row">'
-      +(nextAfterCur()?'<button type="button" class="btn primary" data-mag-finish-next>這天學完了，下一天 · '
-          +esc(unitLabel(nextAfterCur()))+' →</button>'
-        :'<button type="button" class="btn primary" data-mag-finish-home>這天學完了，全部學完，回首頁</button>')
-      +'<button type="button" class="btn mag-zhquiz-start" data-mag-zhquiz-start>再考一次（全部）</button>'
+      +'<button type="button" class="btn primary mag-zhquiz-start" data-mag-zhquiz-start>再考一次（全部）</button>'
       +'<button type="button" class="btn mag-zhquiz-weak" data-mag-zhquiz-weak'
       +(weakLeft?"":" disabled")+'>重考不熟的（'+weakLeft+" 個）</button></div>";
     return;
@@ -24365,7 +24381,7 @@ function renderFull(){
     +'<button type="button" class="mag-menu-item" data-mag-layer="words"><span><b>單字</b><small>全部 '+cur.targets.length+' 個字，英文＋中文＋諧音</small></span><span aria-hidden="true">›</span></button>'
     +'<button type="button" class="mag-menu-item" data-mag-layer="article"><span><b>文章</b><small>'+esc(cur.title)+'，中文翻譯在下面</small></span><span aria-hidden="true">›</span></button>'
     +'<button type="button" class="mag-menu-item" data-mag-layer="quiz"><span><b>考中文</b><small>看英文選中文，答對加星、答錯減星，不熟的可以重考</small></span><span aria-hidden="true">›</span></button>'
-    +'<button type="button" class="mag-menu-item" data-mag-layer="ear"><span><b>磨耳朵</b><small>全部 '+cur.targets.length+' 個字，英文 → 中文 → 例句一直循環唸，不用手按</small></span><span aria-hidden="true">›</span></button>'
+    +'<button type="button" class="mag-menu-item" data-mag-layer="ear"><span><b>磨耳朵</b><small>全部 '+cur.targets.length+' 個字，英文 → 逐個字母 → 英文 → 中文一直循環唸，不用手按</small></span><span aria-hidden="true">›</span></button>'
     +"</div></section>"
     +'<div class="mag-nav">'
     +(nx?'<button class="btn primary" data-mag-finish-next>看完了，下一天 · '
@@ -24406,9 +24422,6 @@ function renderWordsLayer(){
     +(weakTargets().length?"":" disabled")+'>重考不熟的（'+weakTargets().length+" 個）</button></div>"
     +'<ol class="mag-allwords">'+wordRows+"</ol></section>"
     +'<div class="mag-nav"><button class="btn primary" data-mag-layer="article">去看文章 →</button>'
-    +(nextAfterCur()?'<button class="btn" data-mag-finish-next>這天學完了，下一天 · '
-        +esc(unitLabel(nextAfterCur()))+' →</button>'
-      :'<button class="btn" data-mag-finish-home>這天學完了，全部學完，回首頁</button>')
     +'<button class="btn" data-mag-layer-menu>返回 Day 選單</button></div>');
 }
 function renderArticleLayer(){
@@ -24448,7 +24461,7 @@ function renderQuizLayer(){
     +'<div class="mag-nav"><button class="btn" data-mag-layer-menu>返回 Day 選單</button></div>');
 }
 
-/* ===== Day 磨耳朵：唸這個 Day 全部單字，英文→中文→例句（慢速＋正常），循環 ===== */
+/* ===== Day 磨耳朵：唸這個 Day 全部單字，英文→逐個字母（逐個亮）→英文→中文，不唸例句，循環 ===== */
 var dayEar={idx:0,round:1,playing:false,started:false,finished:false,speed:1,loop:true,token:0,timer:null,wake:null};
 function dayEarWord(){return cur&&cur.targets?cur.targets[dayEar.idx]||null:null;}
 function dayEarEx(t){
@@ -24467,13 +24480,20 @@ function stopDayEar(){
   try{if("speechSynthesis" in window)speechSynthesis.cancel();}catch(e){}
   if(dayEar.wake){try{dayEar.wake.release();}catch(e){}dayEar.wake=null;}
 }
-function dayEarPaint(step){
+function dayEarPaint(step,letterOn){
   var t=dayEarWord();if(!t)return;
   var ex=dayEarEx(t);
   var set=function(id,txt){var el=document.getElementById(id);if(el)el.textContent=txt;};
   set("magEarPos","第 "+(dayEar.idx+1)+" / "+cur.targets.length+" 字 · 第 "+dayEar.round+" 輪"
     +(dayEar.finished?" · 唸完了":""));
-  set("magEarWord",t.en);
+  var wordEl=document.getElementById("magEarWord");
+  if(wordEl)wordEl.innerHTML=(typeof spellHtml==="function")
+    ?spellHtml(t.en,"mag-ear-letter"):t.en;
+  document.querySelectorAll("#magEarWord .mag-ear-letter").forEach(function(el){
+    var li=parseInt(el.dataset.spellI,10);
+    el.classList.toggle("on",li===letterOn);
+    el.classList.toggle("done",typeof letterOn==="number"&&letterOn>=0&&li<letterOn);
+  });
   set("magEarSub",[t.ipa||"",t.pos||"",t.homo?"諧音 "+String(t.homo).replace(/-/g,"－"):""]
     .filter(Boolean).join("　"));
   set("magEarZh",t.zh);
@@ -24490,7 +24510,7 @@ function dayEarPaint(step){
   var lp=document.getElementById("magEarLoop");
   if(lp){lp.textContent="循環 "+(dayEar.loop?"開":"關");
     lp.setAttribute("aria-pressed",String(dayEar.loop));}
-  [["magEarWord","en"],["magEarZh","zh"],["magEarEx","ex"]].forEach(function(pr){
+  [["magEarWord","en"],["magEarZh","zh"]].forEach(function(pr){
     var el=document.getElementById(pr[0]);
     if(el)el.classList.toggle("on",step===pr[1]);
   });
@@ -24523,7 +24543,8 @@ function dayEarSpeak(text,lang,rate,token,done){
     var units=lang.indexOf("zh")===0?String(text).length
       :String(text).split(/\s+/).filter(Boolean).length;
     var per=lang.indexOf("zh")===0?460:820;
-    setTimeout(finish,units*per/rate+1600);
+    var isLetter=/^[A-Za-z]$/.test(String(text).trim());
+    setTimeout(finish,isLetter?1150/rate:units*per/rate+1600);
   }catch(e){setTimeout(finish,600);}
 }
 function dayEarAlive(){
@@ -24534,20 +24555,23 @@ function dayEarPlayWord(){
   var t=dayEarWord();
   if(!dayEar.playing||!t)return;
   if(!dayEarAlive()){stopDayEar();return;}
-  var ex=dayEarEx(t),s=dayEar.speed,token=++dayEar.token;
-  var steps=[
-    ["en",t.en,"en-US",0.85*s,420],
-    ["zh",String(t.zh||"").replace(/（[^）]*）/g,"").replace(/；/g,"、"),"zh-TW",0.98*s,520],
-    ["ex",ex.en,"en-US",0.55*s,560],
-    ["ex",ex.en,"en-US",0.92*s,1500]
-  ].filter(function(st){return st[1];});
+  var s=dayEar.speed,token=++dayEar.token;
+  var letters=String(t.en||"").split("").map(function(ch,i){
+      return{say:(typeof spellSay==="function")?spellSay(ch):ch.toUpperCase(),i:i,
+        gap:String(t.en)[i+1]===" "?520:200};})
+    .filter(function(x){return x.say;})
+    .map(function(x){return["spell",x.say,"en-US",0.9*s,x.gap,x.i];});
+  var steps=[["en",t.en,"en-US",0.85*s,460,-1]].concat(letters,[
+    ["en",t.en,"en-US",0.85*s,460,-1],
+    ["zh",String(t.zh||"").replace(/（[^）]*）/g,"").replace(/；/g,"、"),"zh-TW",0.98*s,1500,-1]
+  ]).filter(function(st){return st[1];});
   var i=0;
   var next=function(){
     if(token!==dayEar.token||!dayEar.playing)return;
     if(!dayEarAlive()){stopDayEar();return;}
     if(i>=steps.length){dayEarAdvance();return;}
     var st=steps[i++];
-    dayEarPaint(st[0]);
+    dayEarPaint(st[0],st[5]);
     dayEarSpeak(st[1],st[2],st[3],token,function(){
       dayEar.timer=setTimeout(next,st[4]);
     });
@@ -24597,7 +24621,7 @@ function renderEarLayer(){
     +" "+esc(themeOf(cur.day))+'</p>'
     +'<h1 class="mag-title">磨耳朵</h1>'
     +'<p class="mag-full-how">唸這個 Day 全部 '+cur.targets.length
-    +' 個字：英文 → 中文 → 例句（慢速一次、正常一次），唸完自動從頭循環。'
+    +' 個字：英文 → 逐個字母（畫面跟著亮）→ 英文 → 中文，唸完自動從頭循環。'
     +'按開始就不用管它，點下面的字可以跳過去唸。</p>'
     +'<div class="mag-ear-player">'
     +'<div class="mag-ear-pos" id="magEarPos"></div>'
@@ -24618,11 +24642,7 @@ function renderEarLayer(){
     +'</div></div>'
     +'<div class="mag-ear-list" aria-label="這個 Day 全部單字，點了跳過去唸">'+list+'</div>'
     +'</section>'
-    +'<div class="mag-nav">'
-    +(nextAfterCur()?'<button class="btn primary" data-mag-finish-next>這天學完了，下一天 · '
-        +esc(unitLabel(nextAfterCur()))+' →</button>'
-      :'<button class="btn primary" data-mag-finish-home>這天學完了，全部學完，回首頁</button>')
-    +'<button class="btn" data-mag-layer-menu>返回 Day 選單</button></div>');
+    +'<div class="mag-nav"><button class="btn" data-mag-layer-menu>返回 Day 選單</button></div>');
   dayEarPaint("");
 }
 function renderStep2(){renderGrammar();}
@@ -25173,10 +25193,6 @@ function renderDone(){
 }
 function startUnit(day,chunk){
   day=Math.min(30,Math.max(1,parseInt(day,10)||1));
-  /* 記住這台裝置上次學到哪個 Day（存在瀏覽器，舊紀錄不動） */
-  var mf=st();mf.lastDay=day;
-  mf.lastDate=(typeof todayKey==="function")?todayKey():new Date().toISOString().slice(0,10);
-  save();
   cur=buildUnit(day,0);
   if(typeof showView==="function")showView("magflow");
   /* 按「開始」像以前一樣直接進全部單字，不先停在選單層；
@@ -25204,11 +25220,6 @@ function syncHome(){
   var u=nextUnit();
   var t=document.getElementById("todayTitle");
   if(t)t.textContent=(u.allDone?"全部學完，再複習一次 · ":"")+unitLabel(u);
-  var card=document.getElementById("todayStartBtn");
-  var kick=card?card.querySelector(".today-kicker"):null;
-  if(kick)kick.textContent=u.resume?"繼續學這個":"今天學這個";
-  var sub=document.getElementById("todaySub");
-  if(sub)sub.textContent=u.resume?"上次學到這裡，繼續看全部單字":"先看全部單字，再看文章";
   var p=document.getElementById("practiceMagTitle");
   if(p)p.textContent=unitLabel(u)+" · 先看全部單字，再看文章";
   renderDayList();
@@ -25395,7 +25406,7 @@ function renderIntro(){
 function start(timed){
   var listen=shuffle(LISTEN).slice(0,10).map(function(q){
     var opts=shuffle(q[1]);
-    return{kind:"聽力題 · 聽對話選答案 · "+(timed?"只播一次":"練習可重播"),audio:q[0],q:q[0],opts:opts,a:opts.indexOf(q[1][q[2]]),why:q[3],listen:true};});
+    return{kind:"聽力題 · 聽對話選答案 · 只播一次",audio:q[0],q:q[0],opts:opts,a:opts.indexOf(q[1][q[2]]),why:q[3],listen:true};});
   var art=READING[Math.floor(Date.now()/86400000)%READING.length];
   var read=art.qs.map(function(q){
     return{kind:"閱讀理解",q:q[0],opts:q[1],a:q[2],why:q[3],listen:false};});
@@ -25404,9 +25415,9 @@ function start(timed){
   if(timed)cur.timer=setInterval(tick,1000);
   renderQ();
 }
-function tick(decrement){
+function tick(){
   if(!cur||cur.left==null)return;
-  if(decrement!==false)cur.left--;
+  cur.left--;
   var el=document.getElementById("mockTimer");
   if(el)el.textContent="剩下 "+Math.floor(cur.left/60)+":"+String(cur.left%60).padStart(2,"0");
   if(cur.left<=0){clearInterval(cur.timer);renderResult(true);}
@@ -25422,13 +25433,13 @@ function renderQ(){
       +'<hr class="mag-rule">':"")
     +(!isListen&&cur.qi>10?'<p class="mag-hint" style="margin:0 0 12px">文章：'+esc(cur.art.title)
       +'（上一題有完整文章，可以往回想）</p>':"")
-    +(isListen?'<button type="button" class="mock-play" data-mock-play>▶ 播放（'+(cur.timed?"只播一次":"練習可重播")+'）</button>'
-      +'<p class="mag-hint">'+(cur.timed?"先聽完，再選答案。播完就不能重播。":"先聽完，再選答案。沒聽清楚可以再播。")+'</p>'
+    +(isListen?'<button type="button" class="mock-play" data-mock-play>▶ 播放（只播一次）</button>'
+      +'<p class="mag-hint">先聽完，再選答案。播完就不能重播。</p>'
       :'<p class="mock-q">'+esc(q.q)+"</p>")
     +'<div class="mag-opts">'+q.opts.map(function(o,i){
         return '<button type="button" class="mag-opt" data-mock-opt="'+i+'">'+esc(o)+"</button>";}).join("")
     +"</div><div id=\"mockFb\"></div></div>");
-  tick(false);
+  tick();
 }
 function answer(i){
   var q=cur.qs[cur.qi];if(q.answered)return;q.answered=true;
@@ -25490,9 +25501,7 @@ document.addEventListener("click",function(e){
   if(st){start(st.dataset.mockStart==="timed");return;}
   if(e.target.closest("[data-mock-again]")){renderIntro();return;}
   var play=e.target.closest("[data-mock-play]");
-  if(play){if(play.disabled)return;
-    if(cur.timed){play.disabled=true;play.textContent="播放中…不能重播";}
-    else play.textContent="▶ 再播一次（練習可重播）";
+  if(play){if(play.disabled)return;play.disabled=true;play.textContent="播放中…不能重播";
     if(typeof speakText==="function")speakText(cur.qs[cur.qi].audio,1);return;}
   var opt=e.target.closest("[data-mock-opt]");
   if(opt){answer(parseInt(opt.dataset.mockOpt,10));return;}

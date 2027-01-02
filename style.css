@@ -7293,6 +7293,16 @@ html.homo-off .zq-homo{display:none!important}
   max-width:34ch;color:var(--ink)}
 .mag-ear-exzh{color:var(--muted);font-weight:700;font-size:15px;line-height:1.7;margin-top:4px}
 .mag-ear-word.on,.mag-ear-zh.on,.mag-ear-ex.on{color:var(--teal-dark,var(--teal,#1746c8))}
+/* 拼字母：唸到哪個字母，哪個就亮起來；唸過的變色 */
+.ear-letter,.mag-ear-letter{display:inline-block;border-radius:8px;padding:0 .015em;
+  transition:background-color .12s ease,color .12s ease,transform .12s ease}
+.ear-letter.done,.mag-ear-letter.done{color:var(--teal-dark,var(--teal,#0a7a63))}
+.ear-letter.on,.mag-ear-letter.on{background:var(--sun,#ffc400);color:#1d1d4e;
+  transform:scale(1.22);box-shadow:0 3px 0 rgba(29,29,78,.35)}
+.ear-black .ear-letter.done{color:#5a6274}
+.ear-black .ear-letter.on{background:#2c3038;color:#aab2c4;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.ear-letter,.mag-ear-letter{transition:none}
+  .ear-letter.on,.mag-ear-letter.on{transform:none}}
 .mag-ear-bar{height:7px;border-radius:999px;background:var(--line);margin:20px 0 4px;overflow:hidden}
 .mag-ear-bar i{display:block;height:100%;width:0;background:var(--teal,#1746c8);
   border-radius:999px;transition:width .3s ease}
@@ -7395,26 +7405,3 @@ html.homo-off .aw-pun,html.homo-off .mp-pun,html.homo-off .zq-pun{display:none!i
   .mag-panel .mp-zh b{font-size:18.5px}
   .zq-fb.no .zq-answer-zh{font-size:17px}
 }
-
-/* ===== 電腦版自適應（2026-12-31）：寬螢幕放寬，手機版面不變 ===== */
-@media (min-width:1024px){
-  .wrap{max-width:1180px!important;padding-left:28px;padding-right:28px}
-  .topbar-in{max-width:1180px}
-  .simple-home{max-width:1120px!important}
-  .day-list{grid-template-columns:repeat(5,1fr)!important;gap:16px!important}
-  .day-item{min-height:128px!important}
-  .home-pair{grid-template-columns:1fr 1fr}
-  .mag-wrap{max-width:1180px!important}
-  .mag-card{padding:36px 44px!important}
-  .mag-allwords{columns:3;column-gap:56px}
-  .mag-article .mag-para{max-width:72ch}
-}
-@media (min-width:1400px){
-  .day-list{grid-template-columns:repeat(6,1fr)!important}
-}
-
-/* ===== 手機小修（2026-12-31）：標籤不被切、點字好按 ===== */
-.lesson>summary{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.chip{max-width:100%;white-space:normal}
-.tap-word{padding:5px 3px!important}
-@media (max-width:560px){.tap-word{padding:6px 4px!important}}

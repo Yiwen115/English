@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
-<meta name="app-version" content="2026-12-31-4" />
+<meta name="app-version" content="2026-12-30-1" />
 <meta http-equiv="Cache-Control" content="no-cache" />
 
 <link rel="icon" href="data:," />
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Jua&family=Quicksand:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="style.css?v=20261231-4"></head>
+<link rel="stylesheet" href="style.css?v=20270102-1"></head>
 <body>
 <header class="topbar">
   <div class="topbar-in">
@@ -68,6 +68,18 @@
     </section>
     <p class="sh-other">其他入口</p>
     <div class="sh-list">
+      <div class="sh-entry sh-day">
+        <div class="sh-row">
+          <span class="sh-ico" aria-hidden="true">D1</span>
+          <span class="sh-txt"><b>Day 課程</b><small>一個 Day 全部單字一次看完</small></span>
+        </div>
+        <button class="btn primary home-main-btn" id="homeStartBtn" data-bk-start="1-0">開始學習 · Day 01 雇用<span aria-hidden="true">→</span></button>
+      </div>
+      <button class="sh-entry" data-go-view="roots">
+        <span class="sh-ico" aria-hidden="true">-er</span>
+        <span class="sh-txt"><b>字根字尾</b><small>-ment 名詞 · re- 再 · port 搬運</small></span>
+        <span class="sh-go" aria-hidden="true">›</span>
+      </button>
       <button class="sh-entry" data-go-view="talk" data-talk-open="listen">
         <span class="sh-ico" aria-hidden="true">?</span>
         <span class="sh-txt"><b>聽懂問句</b><small>who · what · where · when · why · how</small></span>
@@ -105,7 +117,7 @@
   </div>
   <div class="feature-grid">
     <button class="card feature-tile" data-go-view="toeicday"><span class="ico">D1</span><h3>多益 Day 課程</h3><p>照書順序，每 Day 全部單字一次看完</p></button>
-    <button class="card feature-tile" data-go-view="ear"><span class="ico">ER</span><h3>上班磨耳朵</h3><p>一鍵循環唸單字＋例句，免手操作</p></button>
+    <button class="card feature-tile" data-go-view="ear"><span class="ico">ER</span><h3>上班磨耳朵</h3><p>一鍵循環唸單字＋拼字母＋中文，免手操作</p></button>
     <button class="card feature-tile" data-go-view="library"><span class="ico">BK</span><h3>分級單字庫</h3><p>7000字、全民英檢、多益等分級字表</p></button>
     <button class="card feature-tile" data-go-view="topics"><span class="ico">TM</span><h3>主題分類</h3><p>季節・時間・天氣・食物…照主題背</p></button>
     <button class="card feature-tile" data-go-view="cards"><span class="ico">CD</span><h3>單字卡</h3><p>翻卡看中文，點卡片聽發音</p></button>
@@ -779,7 +791,7 @@
 <!-- ============ 懸浮小窗 ============ -->
 <div class="float-widget" id="floatWidget" hidden role="complementary" aria-label="懸浮單字小窗">
   <div class="float-head" id="floatHead">
-    <b> 多益小窗</b>
+    <b> 英文學習小窗</b>
     <button id="floatPopBtn" title="跳出成懸浮窗，蓋在其他畫面上" aria-label="跳出成懸浮窗">▦</button>
     <button id="floatMinBtn" title="縮小" aria-label="縮小小窗">－</button>
     <button id="floatCloseBtn" title="關閉" aria-label="關閉小窗">✕</button>
@@ -915,6 +927,6 @@
 
 
 
-<script src="app.js?v=20261231-4"></script></body>
+<script src="app.js?v=20270102-1"></script></body>
 </html>
 
